@@ -95,7 +95,7 @@ $modules = [
     [
         'title' => 'Grocery Lists',
         'path'  => 'lists/',
-        'built' => false,
+        'built' => true,
         'roles' => ['owner', 'member'],
         'owner'  => 'Create grocery lists and assign a shopper.',
         'member' => 'View the lists shared with you.',

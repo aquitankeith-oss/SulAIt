@@ -17,10 +17,10 @@ $lists = [];
 
 try {
     if ($isOwner) {
-        $stmt = $pdo->prepare("SELECT budget_id, budget_name, amount
+        $stmt = $pdo->prepare("SELECT budget_id, budget_name, amount, status
             FROM budgets
-            WHERE household_id = :household_id AND status = 'active'
-            ORDER BY period_start DESC, budget_name");
+            WHERE household_id = :household_id
+            ORDER BY CASE WHEN status = 'active' THEN 0 ELSE 1 END, period_start DESC, budget_name");
         $stmt->execute([':household_id' => $householdId]);
         $budgets = $stmt->fetchAll();
 
@@ -99,11 +99,11 @@ require __DIR__ . '/../includes/header.php';
                 <div class="col-md-6">
                     <label for="budget_id" class="form-label">Household Budget</label>
                     <select class="form-select" id="budget_id" name="budget_id" required>
-                        <option value="">Select an active budget</option>
+                        <option value="">Select a budget</option>
                         <?php foreach ($budgets as $budget): ?>
                             <option value="<?= e($budget['budget_id']) ?>"
                                 <?= selected_attr(old('budget_id'), $budget['budget_id']) ?>>
-                                <?= e($budget['budget_name']) ?> — <?= e(format_money($budget['amount'])) ?>
+                                <?= e($budget['budget_name']) ?> — <?= e(format_money($budget['amount'])) ?> (<?= e(ucfirst($budget['status'])) ?>)
                             </option>
                         <?php endforeach; ?>
                     </select>

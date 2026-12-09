@@ -30,6 +30,57 @@ require_household_owner($householdId);
 
 $action = post_string('action');
 
+// ===================== UPDATE PRODUCT =====================
+if ($action === 'update') {
+    $productId = post_int('product_id');
+    $productName = post_string('product_name');
+    $categoryId = post_int('category_id');
+    $defaultUnit = post_string('default_unit');
+    $isActive = isset($_POST['is_active']) && $_POST['is_active'] === '1' ? 1 : 0;
+    $allowedUnits = ['pcs','kg','g','L','mL','pack','bottle','can','box','sack','dozen'];
+    $errors = [];
+
+    if ($productId === null) $errors[] = 'Invalid product.';
+    if (!length_between($productName, 2, 100)) $errors[] = 'Product name must be between 2 and 100 characters.';
+    if ($categoryId === null) $errors[] = 'Select a valid category.';
+    if (!in_list($defaultUnit, $allowedUnits)) $errors[] = 'Select a valid default unit.';
+
+    if ($errors) {
+        flash_errors($errors);
+        redirect('products/');
+    }
+
+    $stmt = $pdo->prepare('SELECT product_id FROM products WHERE product_id = :id AND household_id = :household_id LIMIT 1');
+    $stmt->execute([':id' => $productId, ':household_id' => $householdId]);
+    if ($stmt->fetchColumn() === false) abort(404);
+
+    $stmt = $pdo->prepare('SELECT 1 FROM categories WHERE category_id = :id LIMIT 1');
+    $stmt->execute([':id' => $categoryId]);
+    if ($stmt->fetchColumn() === false) {
+        flash_error('The selected category does not exist.');
+        redirect('products/');
+    }
+
+    // Do not rewrite product details that are already part of a confirmed purchase.
+    $stmt = $pdo->prepare('SELECT 1 FROM grocery_list_items i JOIN purchase_items pi ON pi.list_item_id = i.list_item_id WHERE i.product_id = :id LIMIT 1');
+    $stmt->execute([':id' => $productId]);
+    if ($stmt->fetchColumn() !== false) {
+        flash_error('This product is linked to a completed purchase and cannot be edited.');
+        redirect('products/');
+    }
+
+    try {
+        $stmt = $pdo->prepare('UPDATE products SET product_name = :name, category_id = :category, default_unit = :unit, is_active = :active WHERE product_id = :id AND household_id = :household_id');
+        $stmt->execute([':name'=>$productName, ':category'=>$categoryId, ':unit'=>$defaultUnit, ':active'=>$isActive, ':id'=>$productId, ':household_id'=>$householdId]);
+        flash_success('Product updated successfully.');
+    } catch (PDOException $ex) {
+        if ($ex->getCode() === '23000') flash_error('A product with the same name and unit already exists in this household.');
+        else { log_exception($ex, 'update household product'); flash_error('The product could not be updated.'); }
+    }
+    redirect('products/');
+}
+
+
 if ($action !== 'create') {
     flash_error('Invalid product action.');
     redirect('products/');

@@ -16,6 +16,68 @@ require_household_owner($householdId);
 
 $action = post_string('action');
 
+if ($action === 'update_list') {
+    $listId = post_int('list_id');
+    $listName = post_string('list_name');
+    $budgetId = post_int('budget_id');
+    if ($listId === null || !length_between($listName, 2, 100) || $budgetId === null) {
+        flash_error('Enter a valid list name and household budget.');
+        redirect('lists/');
+    }
+    $stmt = $pdo->prepare("SELECT list_id FROM grocery_lists WHERE list_id=:id AND household_id=:household_id AND created_by=:owner_id AND status='draft'");
+    $stmt->execute([':id'=>$listId, ':household_id'=>$householdId, ':owner_id'=>$userId]);
+    if ($stmt->fetchColumn() === false) abort(404);
+    $stmt = $pdo->prepare("SELECT budget_id FROM budgets WHERE budget_id=:budget_id AND household_id=:household_id AND status='active'");
+    $stmt->execute([':budget_id'=>$budgetId, ':household_id'=>$householdId]);
+    if ($stmt->fetchColumn() === false) {
+        flash_error('Choose an active budget belonging to this household.');
+        redirect('lists/view.php?id='.$listId);
+    }
+    try {
+        $stmt = $pdo->prepare("UPDATE grocery_lists SET list_name=:name, budget_id=:budget WHERE list_id=:id AND household_id=:household_id AND created_by=:owner_id AND status='draft'");
+        $stmt->execute([':name'=>$listName, ':budget'=>$budgetId, ':id'=>$listId, ':household_id'=>$householdId, ':owner_id'=>$userId]);
+        flash_success('Grocery list updated.');
+    } catch (PDOException $ex) {
+        log_exception($ex, 'update grocery list');
+        flash_error('The grocery list could not be updated.');
+    }
+    redirect('lists/view.php?id='.$listId);
+}
+
+if ($action === 'update_item') {
+    $listId = post_int('list_id');
+    $itemId = post_int('list_item_id');
+    $plannedQty = post_decimal('planned_qty', 0.01, 99999999.99);
+    $priceRaw = post_string('estimated_price');
+    $estimatedPrice = $priceRaw === '' ? null : post_decimal('estimated_price', 0, 99999999.99);
+    $priority = post_string('priority');
+    if ($listId === null || $itemId === null || $plannedQty === null || ($priceRaw !== '' && $estimatedPrice === null) || !in_list($priority, ['essential','optional'])) {
+        flash_error('Enter a valid quantity, estimated price, and priority.');
+        redirect('lists/');
+    }
+    $stmt = $pdo->prepare("SELECT l.list_id, l.status FROM grocery_lists l JOIN grocery_list_items i ON i.list_id=l.list_id WHERE l.list_id=:list_id AND i.list_item_id=:item_id AND l.household_id=:household_id AND l.created_by=:owner_id LIMIT 1");
+    $stmt->execute([':list_id'=>$listId, ':item_id'=>$itemId, ':household_id'=>$householdId, ':owner_id'=>$userId]);
+    $itemList = $stmt->fetch();
+    if (!$itemList) abort(404);
+    if ($itemList['status'] !== 'draft') {
+        flash_error('Items on ready, completed, or cancelled lists cannot be edited.');
+        redirect('lists/view.php?id='.$listId);
+    }
+    try {
+        $stmt = $pdo->prepare("UPDATE grocery_list_items i JOIN grocery_lists l ON l.list_id=i.list_id SET i.planned_qty=:qty, i.estimated_price=:price, i.priority=:priority WHERE i.list_item_id=:item_id AND l.list_id=:list_id AND l.household_id=:household_id AND l.created_by=:owner_id AND l.status='draft' AND i.item_status='pending' AND NOT EXISTS (SELECT 1 FROM purchase_items pi WHERE pi.list_item_id=i.list_item_id)");
+        $stmt->execute([':qty'=>number_format($plannedQty,2,'.',''), ':price'=>$estimatedPrice===null?null:number_format($estimatedPrice,2,'.',''), ':priority'=>$priority, ':item_id'=>$itemId, ':list_id'=>$listId, ':household_id'=>$householdId, ':owner_id'=>$userId]);
+        if ($stmt->rowCount() !== 1) {
+            flash_error('This item is immutable or could not be updated.');
+        } else {
+            flash_success('Grocery list item updated.');
+        }
+    } catch (PDOException $ex) {
+        log_exception($ex, 'update grocery list item');
+        flash_error('The grocery list item could not be updated.');
+    }
+    redirect('lists/view.php?id='.$listId);
+}
+
 if ($action === 'create_list') {
     $listName = post_string('list_name');
     $budgetId = post_int('budget_id');

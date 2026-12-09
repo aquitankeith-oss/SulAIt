@@ -378,6 +378,7 @@ require __DIR__ . '/../includes/header.php';
                             <th>Category</th>
                             <th>Default Unit</th>
                             <th>Status</th>
+                            <?php if ($isOwner): ?><th>Actions</th><?php endif; ?>
                         </tr>
                     </thead>
 
@@ -403,6 +404,37 @@ require __DIR__ . '/../includes/header.php';
                                         ? status_badge('active')
                                         : '<span class="badge text-bg-secondary">Inactive</span>' ?>
                                 </td>
+                                <?php if ($isOwner): ?>
+                                <td>
+                                    <details>
+                                        <summary class="btn btn-sm btn-outline-primary">Edit</summary>
+                                        <form method="post" action="<?= e(url('products/process.php')) ?>" class="border rounded p-3 mt-2 bg-light">
+                                            <?= csrf_field() ?>
+                                            <input type="hidden" name="action" value="update">
+                                            <input type="hidden" name="product_id" value="<?= e($product['product_id']) ?>">
+                                            <label class="form-label">Product Name</label>
+                                            <input class="form-control mb-2" name="product_name" maxlength="100" value="<?= e($product['product_name']) ?>" required>
+                                            <label class="form-label">Category</label>
+                                            <select class="form-select mb-2" name="category_id" required>
+                                                <?php foreach ($categories as $category): ?>
+                                                    <option value="<?= e($category['category_id']) ?>" <?= selected_attr($product['category_id'], $category['category_id']) ?>><?= e($category['category_name']) ?></option>
+                                                <?php endforeach; ?>
+                                            </select>
+                                            <label class="form-label">Default Unit</label>
+                                            <select class="form-select mb-2" name="default_unit" required>
+                                                <?php foreach (['pcs','kg','g','L','mL','pack','bottle','can','box','sack','dozen'] as $unit): ?>
+                                                    <option value="<?= e($unit) ?>" <?= selected_attr($product['default_unit'], $unit) ?>><?= e($unit) ?></option>
+                                                <?php endforeach; ?>
+                                            </select>
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" name="is_active" value="1" id="active_<?= e($product['product_id']) ?>" <?= (int)$product['is_active'] === 1 ? 'checked' : '' ?>>
+                                                <label class="form-check-label" for="active_<?= e($product['product_id']) ?>">Active product</label>
+                                            </div>
+                                            <button class="btn btn-primary btn-sm" type="submit">Save Changes</button>
+                                        </form>
+                                    </details>
+                                </td>
+                                <?php endif; ?>
                             </tr>
 
                         <?php endforeach; ?>

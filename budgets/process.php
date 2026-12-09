@@ -29,6 +29,46 @@ require_household_owner($householdId);
 
 $action = post_string('action');
 
+if ($action === 'update') {
+    $budgetId = post_int('budget_id');
+    $budgetName = post_string('budget_name');
+    $periodType = post_string('period_type');
+    $amount = post_decimal('amount', 0.01, 99999999.99);
+    $periodStart = post_string('period_start');
+    $periodEnd = post_string('period_end');
+    $status = post_string('status');
+    $errors = [];
+    if ($budgetId === null) $errors[] = 'Invalid budget.';
+    if (!length_between($budgetName, 2, 100)) $errors[] = 'Budget name must be between 2 and 100 characters.';
+    if (!in_list($periodType, ['weekly','monthly','custom'])) $errors[] = 'Select a valid period type.';
+    if ($amount === null || $amount <= 0) $errors[] = 'Budget amount must be greater than zero.';
+    if (!is_valid_date($periodStart) || !is_valid_date($periodEnd)) $errors[] = 'Enter valid period dates.';
+    if (is_valid_date($periodStart) && is_valid_date($periodEnd) && $periodEnd < $periodStart) $errors[] = 'Period end cannot be earlier than period start.';
+    if (!in_list($status, ['active','closed'])) $errors[] = 'Select a valid budget status.';
+    if ($errors) { flash_errors($errors); redirect('budgets/'); }
+
+    $stmt = $pdo->prepare('SELECT budget_id FROM budgets WHERE budget_id = :id AND household_id = :household_id');
+    $stmt->execute([':id'=>$budgetId, ':household_id'=>$householdId]);
+    if ($stmt->fetchColumn() === false) abort(404);
+
+    // Changing the coverage or limit after money has been recorded could rewrite history.
+    $stmt = $pdo->prepare('SELECT 1 FROM expenses WHERE budget_id = :id AND household_id = :household_id LIMIT 1');
+    $stmt->execute([':id'=>$budgetId, ':household_id'=>$householdId]);
+    if ($stmt->fetchColumn() !== false) {
+        flash_error('This budget has recorded expenses and can no longer be edited.');
+        redirect('budgets/');
+    }
+    try {
+        $stmt = $pdo->prepare('UPDATE budgets SET budget_name=:name, period_type=:period, amount=:amount, period_start=:start, period_end=:end, status=:status WHERE budget_id=:id AND household_id=:household_id');
+        $stmt->execute([':name'=>$budgetName, ':period'=>$periodType, ':amount'=>number_format($amount,2,'.',''), ':start'=>$periodStart, ':end'=>$periodEnd, ':status'=>$status, ':id'=>$budgetId, ':household_id'=>$householdId]);
+        flash_success('Budget updated successfully.');
+    } catch (PDOException $ex) {
+        log_exception($ex, 'update household budget');
+        flash_error('The budget could not be updated.');
+    }
+    redirect('budgets/');
+}
+
 if ($action !== 'create') {
     flash_error('Invalid budget action.');
     redirect('budgets/');

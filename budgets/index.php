@@ -304,6 +304,7 @@ require __DIR__ . '/../includes/header.php';
                             <th>Total Expenses</th>
                             <th>Remaining Budget</th>
                             <th>Status</th>
+                            <?php if ($isOwner): ?><th>Actions</th><?php endif; ?>
                         </tr>
                     </thead>
 
@@ -362,6 +363,38 @@ require __DIR__ . '/../includes/header.php';
                                 <td>
                                     <?= status_badge($budget['status']) ?>
                                 </td>
+                                <?php if ($isOwner): ?>
+                                <td>
+                                    <details>
+                                        <summary class="btn btn-sm btn-outline-primary">Edit</summary>
+                                        <form method="post" action="<?= e(url('budgets/process.php')) ?>" class="border rounded p-3 mt-2 bg-light" style="min-width:280px">
+                                            <?= csrf_field() ?>
+                                            <input type="hidden" name="action" value="update">
+                                            <input type="hidden" name="budget_id" value="<?= e($budget['budget_id']) ?>">
+                                            <label class="form-label">Budget Name</label>
+                                            <input class="form-control mb-2" name="budget_name" maxlength="100" value="<?= e($budget['budget_name']) ?>" required>
+                                            <label class="form-label">Period</label>
+                                            <select class="form-select mb-2" name="period_type" required>
+                                                <?php foreach (['weekly'=>'Weekly','monthly'=>'Monthly','custom'=>'Custom'] as $v=>$label): ?>
+                                                    <option value="<?= e($v) ?>" <?= selected_attr($budget['period_type'],$v) ?>><?= e($label) ?></option>
+                                                <?php endforeach; ?>
+                                            </select>
+                                            <label class="form-label">Amount (₱)</label>
+                                            <input class="form-control mb-2" type="number" name="amount" min="0.01" max="99999999.99" step="0.01" value="<?= e($budget['amount']) ?>" required>
+                                            <label class="form-label">Start Date</label>
+                                            <input class="form-control mb-2" type="date" name="period_start" value="<?= e($budget['period_start']) ?>" required>
+                                            <label class="form-label">End Date</label>
+                                            <input class="form-control mb-2" type="date" name="period_end" value="<?= e($budget['period_end']) ?>" required>
+                                            <label class="form-label">Status</label>
+                                            <select class="form-select mb-2" name="status" required>
+                                                <option value="active" <?= selected_attr($budget['status'],'active') ?>>Active</option>
+                                                <option value="closed" <?= selected_attr($budget['status'],'closed') ?>>Closed</option>
+                                            </select>
+                                            <button class="btn btn-primary btn-sm" type="submit">Save Changes</button>
+                                        </form>
+                                    </details>
+                                </td>
+                                <?php endif; ?>
 
                             </tr>
 

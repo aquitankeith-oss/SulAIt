@@ -136,6 +136,31 @@ require __DIR__ . '/../includes/header.php';
         </div>
         <?php if ($isOwner && $list['status'] === 'draft'): ?>
             <hr>
+            <h2 class="h6">Edit Grocery List</h2>
+            <?php
+            $stmt = $pdo->prepare("SELECT budget_id, budget_name, amount FROM budgets WHERE household_id=:household_id AND status='active' ORDER BY budget_name");
+            $stmt->execute([':household_id'=>$householdId]);
+            $editableBudgets = $stmt->fetchAll();
+            ?>
+            <form method="post" action="<?= e(url('lists/process.php')) ?>" class="row g-2 mb-3">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="update_list">
+                <input type="hidden" name="list_id" value="<?= e($listId) ?>">
+                <div class="col-md-6">
+                    <label class="form-label" for="edit_list_name">List Name</label>
+                    <input class="form-control" id="edit_list_name" name="list_name" maxlength="100" value="<?= e($list['list_name']) ?>" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="edit_budget_id">Budget</label>
+                    <select class="form-select" id="edit_budget_id" name="budget_id" required>
+                        <?php foreach ($editableBudgets as $editableBudget): ?>
+                            <option value="<?= e($editableBudget['budget_id']) ?>" <?= selected_attr($list['budget_id'], $editableBudget['budget_id']) ?>><?= e($editableBudget['budget_name']) ?> — <?= e(format_money($editableBudget['amount'])) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="col-12"><button class="btn btn-primary btn-sm" type="submit">Save List Changes</button></div>
+            </form>
+            <hr>
             <h2 class="h6">Assign a Household Shopper</h2>
             <?php if (!$members): ?>
                 <p class="text-muted mb-0">No eligible household members are available. Invite a member before marking this list ready.</p>
@@ -233,7 +258,30 @@ require __DIR__ . '/../includes/header.php';
                         <td><?= e(format_qty($item['planned_qty'])) ?> <?= e($item['default_unit']) ?></td>
                         <td><?= e(format_money($item['estimated_price'])) ?></td>
                         <td><?= e(format_money($lineTotal)) ?></td>
-                        <td><?= status_badge($item['priority']) ?></td>
+                        <td>
+                            <?= status_badge($item['priority']) ?>
+                            <?php if ($isOwner && $list['status'] === 'draft' && $item['item_status'] === 'pending'): ?>
+                                <details class="mt-2">
+                                    <summary class="btn btn-sm btn-outline-primary">Edit Item</summary>
+                                    <form method="post" action="<?= e(url('lists/process.php')) ?>" class="border rounded p-2 mt-2 bg-light">
+                                        <?= csrf_field() ?>
+                                        <input type="hidden" name="action" value="update_item">
+                                        <input type="hidden" name="list_id" value="<?= e($listId) ?>">
+                                        <input type="hidden" name="list_item_id" value="<?= e($item['list_item_id']) ?>">
+                                        <label class="form-label">Planned Quantity</label>
+                                        <input class="form-control form-control-sm mb-2" type="number" name="planned_qty" min="0.01" max="99999999.99" step="0.01" value="<?= e($item['planned_qty']) ?>" required>
+                                        <label class="form-label">Estimated Unit Price (₱)</label>
+                                        <input class="form-control form-control-sm mb-2" type="number" name="estimated_price" min="0" max="99999999.99" step="0.01" value="<?= e($item['estimated_price']) ?>" placeholder="Leave blank for no estimate">
+                                        <label class="form-label">Priority</label>
+                                        <select class="form-select form-select-sm mb-2" name="priority" required>
+                                            <option value="essential" <?= selected_attr($item['priority'],'essential') ?>>Essential</option>
+                                            <option value="optional" <?= selected_attr($item['priority'],'optional') ?>>Optional</option>
+                                        </select>
+                                        <button class="btn btn-primary btn-sm" type="submit">Save Item</button>
+                                    </form>
+                                </details>
+                            <?php endif; ?>
+                        </td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>

@@ -87,7 +87,7 @@ $modules = [
     [
         'title' => 'Budgets',
         'path'  => 'budgets/',
-        'built' => false,
+        'built' => true,
         'roles' => ['owner', 'member'],
         'owner'  => 'Create budgets and record manual expenses.',
         'member' => 'See the household budgets.',

@@ -1,0 +1,161 @@
+
+<?php
+/**
+ * SulAIt! - budgets/process.php
+ * Phase 8: Budget Creation Handler
+ *
+ * Only Household Owners can create budgets.
+ * Update and delete actions are intentionally not implemented.
+ */
+
+require_once __DIR__ . '/../includes/bootstrap.php';
+
+require_login();
+require_post_request('budgets/');
+
+csrf_require('budgets/');
+
+/* ===================== AUTHORIZATION ===================== */
+
+// Get the active household and verify its owner.
+$household = require_active_household();
+
+$householdId = (int) $household['household_id'];
+$userId      = current_user_id();
+
+require_household_owner($householdId);
+
+/* ===================== ACTION ===================== */
+
+$action = post_string('action');
+
+if ($action !== 'create') {
+    flash_error('Invalid budget action.');
+    redirect('budgets/');
+}
+
+/* ===================== READ FORM DATA ===================== */
+
+$budgetName = post_string('budget_name');
+$periodType = post_string('period_type');
+$amount     = post_decimal('amount', 0.01, 99999999.99);
+$periodStart = post_string('period_start');
+$periodEnd   = post_string('period_end');
+$status      = post_string('status');
+
+/* ===================== VALIDATION ===================== */
+
+$errors = [];
+
+// Budget name.
+if (!length_between($budgetName, 2, 100)) {
+    $errors[] = 'Budget name must be between 2 and 100 characters.';
+}
+
+// Period type.
+$allowedPeriodTypes = [
+    'weekly',
+    'monthly',
+    'custom',
+];
+
+if (!in_list($periodType, $allowedPeriodTypes)) {
+    $errors[] = 'Please select a valid budget period type.';
+}
+
+// Budget amount.
+if ($amount === null || $amount <= 0) {
+    $errors[] = 'Budget amount must be greater than zero and cannot exceed ₱99,999,999.99.';
+}
+
+// Dates must be valid calendar dates in YYYY-MM-DD format.
+$startIsValid = is_valid_date($periodStart);
+$endIsValid   = is_valid_date($periodEnd);
+
+if (!$startIsValid) {
+    $errors[] = 'Please enter a valid period start date.';
+}
+
+if (!$endIsValid) {
+    $errors[] = 'Please enter a valid period end date.';
+}
+
+// Compare dates only after confirming both are valid.
+if ($startIsValid && $endIsValid && $periodEnd < $periodStart) {
+    $errors[] = 'Period end cannot be earlier than period start.';
+}
+
+// Budget status.
+$allowedStatuses = [
+    'active',
+    'closed',
+];
+
+if (!in_list($status, $allowedStatuses)) {
+    $errors[] = 'Please select a valid budget status.';
+}
+
+/* ===================== HANDLE VALIDATION ERRORS ===================== */
+
+if (!empty($errors)) {
+
+    old_input_save([
+        'budget_name'  => $budgetName,
+        'period_type'  => $periodType,
+        'amount'       => post_string('amount'),
+        'period_start' => $periodStart,
+        'period_end'   => $periodEnd,
+        'status'       => $status,
+    ]);
+
+    flash_errors($errors);
+    redirect('budgets/');
+}
+
+/* ===================== CREATE BUDGET ===================== */
+
+try {
+
+    $stmt = $pdo->prepare(
+        'INSERT INTO budgets (
+            household_id,
+            created_by,
+            budget_name,
+            period_type,
+            amount,
+            period_start,
+            period_end,
+            status
+        ) VALUES (
+            :household_id,
+            :created_by,
+            :budget_name,
+            :period_type,
+            :amount,
+            :period_start,
+            :period_end,
+            :status
+        )'
+    );
+
+    $stmt->execute([
+        ':household_id' => $householdId,
+        ':created_by'   => $userId,
+        ':budget_name'  => $budgetName,
+        ':period_type'  => $periodType,
+        ':amount'       => number_format($amount, 2, '.', ''),
+        ':period_start' => $periodStart,
+        ':period_end'   => $periodEnd,
+        ':status'       => $status,
+    ]);
+
+    flash_success('Budget created successfully.');
+
+} catch (PDOException $ex) {
+
+    log_exception($ex, 'create household budget');
+
+    flash_error('The budget could not be created. Please try again.');
+}
+
+redirect('budgets/');

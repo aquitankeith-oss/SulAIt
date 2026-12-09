@@ -79,7 +79,7 @@ $modules = [
     [
         'title' => 'Products',
         'path'  => 'products/',
-        'built' => false,
+        'built' => true,
         'roles' => ['owner', 'member'],
         'owner'  => 'Add and organise the products your household buys.',
         'member' => 'Browse the household product catalog.',

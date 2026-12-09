@@ -32,11 +32,10 @@ if ($action === 'create_list') {
         $stmt = $pdo->prepare("SELECT budget_id FROM budgets
                                WHERE budget_id = :budget_id
                                  AND household_id = :household_id
-                                 AND status = 'active'
                                LIMIT 1");
         $stmt->execute([':budget_id' => $budgetId, ':household_id' => $householdId]);
         if ($stmt->fetchColumn() === false) {
-            $errors[] = 'The selected budget is not an active budget in this household.';
+            $errors[] = 'The selected budget does not belong to this household.';
         }
     }
 

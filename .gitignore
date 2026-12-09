@@ -1,0 +1,26 @@
+
+# Environment and sensitive configuration
+.env
+.env.*
+!.env.example
+
+# Local database and credentials
+config/local.php
+config/database.local.php
+
+# Dependencies
+/vendor/
+/node_modules/
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Visual Studio Code local settings
+.vscode/

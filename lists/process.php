@@ -64,13 +64,25 @@ if ($action === 'update_item') {
         redirect('lists/view.php?id='.$listId);
     }
     try {
-        $stmt = $pdo->prepare("UPDATE grocery_list_items i JOIN grocery_lists l ON l.list_id=i.list_id SET i.planned_qty=:qty, i.estimated_price=:price, i.priority=:priority WHERE i.list_item_id=:item_id AND l.list_id=:list_id AND l.household_id=:household_id AND l.created_by=:owner_id AND l.status='draft' AND i.item_status='pending' AND NOT EXISTS (SELECT 1 FROM purchase_items pi WHERE pi.list_item_id=i.list_item_id)");
-        $stmt->execute([':qty'=>number_format($plannedQty,2,'.',''), ':price'=>$estimatedPrice===null?null:number_format($estimatedPrice,2,'.',''), ':priority'=>$priority, ':item_id'=>$itemId, ':list_id'=>$listId, ':household_id'=>$householdId, ':owner_id'=>$userId]);
-        if ($stmt->rowCount() !== 1) {
+        // Confirm the item is still pending and has not entered purchase history.
+        $stmt = $pdo->prepare("SELECT 1 FROM grocery_list_items i
+                               JOIN grocery_lists l ON l.list_id=i.list_id
+                               WHERE i.list_item_id=:item_id AND l.list_id=:list_id
+                                 AND l.household_id=:household_id AND l.created_by=:owner_id
+                                 AND l.status='draft' AND i.item_status='pending'
+                                 AND NOT EXISTS (SELECT 1 FROM purchase_items pi WHERE pi.list_item_id=i.list_item_id)
+                               LIMIT 1");
+        $stmt->execute([':item_id'=>$itemId, ':list_id'=>$listId, ':household_id'=>$householdId, ':owner_id'=>$userId]);
+        if ($stmt->fetchColumn() === false) {
             flash_error('This item is immutable or could not be updated.');
-        } else {
-            flash_success('Grocery list item updated.');
+            redirect('lists/view.php?id='.$listId);
         }
+
+        $stmt = $pdo->prepare("UPDATE grocery_list_items
+                               SET planned_qty=:qty, estimated_price=:price, priority=:priority
+                               WHERE list_item_id=:item_id AND list_id=:list_id AND item_status='pending'");
+        $stmt->execute([':qty'=>number_format($plannedQty,2,'.',''), ':price'=>$estimatedPrice===null?null:number_format($estimatedPrice,2,'.',''), ':priority'=>$priority, ':item_id'=>$itemId, ':list_id'=>$listId]);
+        flash_success('Grocery list item updated.');
     } catch (PDOException $ex) {
         log_exception($ex, 'update grocery list item');
         flash_error('The grocery list item could not be updated.');

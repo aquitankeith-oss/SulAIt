@@ -1,0 +1,238 @@
+<?php
+/**
+ * SulAIt! - lists/process.php
+ * Phase 9: Create lists, add items, assign shopper and mark ready.
+ * Update and delete operations are intentionally not implemented.
+ */
+require_once __DIR__ . '/../includes/bootstrap.php';
+require_login();
+require_post_request('lists/');
+csrf_require('lists/');
+
+$household = require_active_household();
+$householdId = (int) $household['household_id'];
+$userId = current_user_id();
+require_household_owner($householdId);
+
+$action = post_string('action');
+
+if ($action === 'create_list') {
+    $listName = post_string('list_name');
+    $budgetId = post_int('budget_id');
+    $errors = [];
+
+    if (!length_between($listName, 2, 100)) {
+        $errors[] = 'List name must be between 2 and 100 characters.';
+    }
+    if ($budgetId === null) {
+        $errors[] = 'Please select a valid household budget.';
+    }
+
+    if ($budgetId !== null) {
+        $stmt = $pdo->prepare("SELECT budget_id FROM budgets
+                               WHERE budget_id = :budget_id
+                                 AND household_id = :household_id
+                                 AND status = 'active'
+                               LIMIT 1");
+        $stmt->execute([':budget_id' => $budgetId, ':household_id' => $householdId]);
+        if ($stmt->fetchColumn() === false) {
+            $errors[] = 'The selected budget is not an active budget in this household.';
+        }
+    }
+
+    if ($errors) {
+        old_input_save(['list_name' => $listName, 'budget_id' => (string) ($budgetId ?? '')]);
+        flash_errors($errors);
+        redirect('lists/');
+    }
+
+    try {
+        $stmt = $pdo->prepare("INSERT INTO grocery_lists
+            (household_id, budget_id, created_by, list_name, status)
+            VALUES (:household_id, :budget_id, :created_by, :list_name, 'draft')");
+        $stmt->execute([
+            ':household_id' => $householdId,
+            ':budget_id' => $budgetId,
+            ':created_by' => $userId,
+            ':list_name' => $listName,
+        ]);
+        $newListId = (int) $pdo->lastInsertId();
+        flash_success('Grocery list created. Add items and assign a shopper.');
+        redirect('lists/view.php?id=' . $newListId);
+    } catch (PDOException $ex) {
+        log_exception($ex, 'create grocery list');
+        flash_error('The grocery list could not be created.');
+        redirect('lists/');
+    }
+}
+
+$listId = post_int('list_id');
+if ($listId === null) {
+    flash_error('Invalid grocery list.');
+    redirect('lists/');
+}
+
+// Confirm list belongs to active household and is still a draft.
+$stmt = $pdo->prepare("SELECT list_id, assigned_shopper_id, status
+                       FROM grocery_lists
+                       WHERE list_id = :list_id AND household_id = :household_id
+                       LIMIT 1");
+$stmt->execute([':list_id' => $listId, ':household_id' => $householdId]);
+$list = $stmt->fetch();
+
+if (!$list) {
+    abort(404);
+}
+if ($list['status'] !== 'draft') {
+    flash_error('Only draft grocery lists can be changed.');
+    redirect('lists/view.php?id=' . $listId);
+}
+
+if ($action === 'add_item') {
+    $productId = post_int('product_id');
+    $plannedQty = post_decimal('planned_qty', 0.01, 99999999.99);
+    $priceRaw = post_string('estimated_price');
+    $estimatedPrice = ($priceRaw === '') ? null : post_decimal('estimated_price', 0, 99999999.99);
+    $priority = post_string('priority');
+    $errors = [];
+
+    if ($productId === null) {
+        $errors[] = 'Please select a product.';
+    }
+    if ($plannedQty === null || $plannedQty <= 0) {
+        $errors[] = 'Planned quantity must be greater than zero.';
+    }
+    if ($priceRaw !== '' && $estimatedPrice === null) {
+        $errors[] = 'Estimated unit price must be a valid amount of zero or more.';
+    }
+    if (!in_list($priority, ['essential', 'optional'])) {
+        $errors[] = 'Please select Essential or Optional priority.';
+    }
+
+    if ($productId !== null) {
+        $stmt = $pdo->prepare("SELECT product_id FROM products
+                               WHERE product_id = :product_id
+                                 AND household_id = :household_id
+                                 AND is_active = 1
+                               LIMIT 1");
+        $stmt->execute([':product_id' => $productId, ':household_id' => $householdId]);
+        if ($stmt->fetchColumn() === false) {
+            $errors[] = 'The selected product is not an active product in this household.';
+        }
+    }
+
+    if ($errors) {
+        old_input_save([
+            'product_id' => (string) ($productId ?? ''),
+            'planned_qty' => post_string('planned_qty'),
+            'estimated_price' => $priceRaw,
+            'priority' => $priority,
+        ]);
+        flash_errors($errors);
+        redirect('lists/view.php?id=' . $listId);
+    }
+
+    try {
+        $stmt = $pdo->prepare("INSERT INTO grocery_list_items
+            (list_id, product_id, planned_qty, estimated_price, priority)
+            VALUES (:list_id, :product_id, :planned_qty, :estimated_price, :priority)");
+        $stmt->execute([
+            ':list_id' => $listId,
+            ':product_id' => $productId,
+            ':planned_qty' => number_format($plannedQty, 2, '.', ''),
+            ':estimated_price' => $estimatedPrice === null ? null : number_format($estimatedPrice, 2, '.', ''),
+            ':priority' => $priority,
+        ]);
+        flash_success('Grocery item added.');
+    } catch (PDOException $ex) {
+        if ($ex->getCode() === '23000') {
+            flash_error('That product is already included in this grocery list. The database allows each product only once per list.');
+        } else {
+            log_exception($ex, 'add grocery list item');
+            flash_error('The grocery item could not be added.');
+        }
+    }
+    redirect('lists/view.php?id=' . $listId);
+}
+
+if ($action === 'assign_shopper') {
+    $shopperId = post_int('assigned_shopper_id');
+    if ($shopperId === null || $shopperId === $userId) {
+        flash_error('Choose a different household member as the shopper. The owner cannot shop their own list.');
+        redirect('lists/view.php?id=' . $listId);
+    }
+
+    $stmt = $pdo->prepare("SELECT 1 FROM household_members
+                           WHERE household_id = :household_id
+                             AND user_id = :shopper_id
+                             AND role = 'member'
+                           LIMIT 1");
+    $stmt->execute([':household_id' => $householdId, ':shopper_id' => $shopperId]);
+    if ($stmt->fetchColumn() === false) {
+        flash_error('The selected shopper is not an eligible member of this household.');
+        redirect('lists/view.php?id=' . $listId);
+    }
+
+    try {
+        $stmt = $pdo->prepare("UPDATE grocery_lists
+                               SET assigned_shopper_id = :shopper_id
+                               WHERE list_id = :list_id
+                                 AND household_id = :household_id
+                                 AND created_by = :owner_id
+                                 AND status = 'draft'");
+        $stmt->execute([
+            ':shopper_id' => $shopperId,
+            ':list_id' => $listId,
+            ':household_id' => $householdId,
+            ':owner_id' => $userId,
+        ]);
+        flash_success('Shopper assigned successfully.');
+    } catch (PDOException $ex) {
+        log_exception($ex, 'assign grocery shopper');
+        flash_error('The shopper could not be assigned.');
+    }
+    redirect('lists/view.php?id=' . $listId);
+}
+
+if ($action === 'mark_ready') {
+    if (empty($list['assigned_shopper_id'])) {
+        flash_error('Assign a household member before marking the list ready.');
+        redirect('lists/view.php?id=' . $listId);
+    }
+
+    $stmt = $pdo->prepare("SELECT COUNT(*) FROM grocery_list_items WHERE list_id = :list_id");
+    $stmt->execute([':list_id' => $listId]);
+    if ((int) $stmt->fetchColumn() < 1) {
+        flash_error('Add at least one grocery item before marking the list ready.');
+        redirect('lists/view.php?id=' . $listId);
+    }
+
+    try {
+        // The database CHECK constraint also enforces the assigned-shopper requirement.
+        $stmt = $pdo->prepare("UPDATE grocery_lists
+                               SET status = 'ready'
+                               WHERE list_id = :list_id
+                                 AND household_id = :household_id
+                                 AND created_by = :owner_id
+                                 AND status = 'draft'
+                                 AND assigned_shopper_id IS NOT NULL
+                                 AND assigned_shopper_id <> created_by");
+        $stmt->execute([
+            ':list_id' => $listId,
+            ':household_id' => $householdId,
+            ':owner_id' => $userId,
+        ]);
+        if ($stmt->rowCount() !== 1) {
+            flash_error('The list could not be marked ready. Check its shopper assignment and status.');
+        } else {
+            flash_success('Grocery list marked as ready and shared with the assigned shopper.');
+        }
+    } catch (PDOException $ex) {
+        log_exception($ex, 'mark grocery list ready');
+        flash_error('The grocery list could not be marked ready.');
+    }
+    redirect('lists/view.php?id=' . $listId);
+}
+
+flash_error('Invalid grocery list action.');
+redirect('lists/');

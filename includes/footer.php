@@ -9,7 +9,7 @@
 ?>
 </main>
 
-<footer class="footer-sulait mt-auto py-3">
+<footer class="footer-sulait mt-auto">
     <div class="container text-center small text-muted">
         &copy; <?= e(date('Y')) ?> <?= e(APP_NAME) ?> &mdash; <?= e(APP_TAGLINE) ?>
     </div>

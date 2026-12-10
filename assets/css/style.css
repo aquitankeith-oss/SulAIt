@@ -1,6 +1,6 @@
 /* ==========================================================
    SulAIt! - assets/css/style.css
-   Phase 3: brand theme on top of Bootstrap 5.
+   Global brand theme on top of Bootstrap 5.
    ========================================================== */
 
 :root {
@@ -78,15 +78,5 @@ body {
     color: var(--sulait-green-dark);
     font-weight: 700;
     margin-bottom: 1rem;
-}
-
-.money {
-    text-align: right;
-    white-space: nowrap;
-    font-variant-numeric: tabular-nums;
-}
-
-.table-actions form {
-    display: inline;
 }
 

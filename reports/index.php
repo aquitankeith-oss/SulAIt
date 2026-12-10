@@ -128,6 +128,8 @@ $activeNav = 'reports';
 require __DIR__ . '/../includes/header.php';
 ?>
 
+<div class="reports-page">
+
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
     <div>
         <h1 class="page-title mb-1">Reports & Pantry</h1>
@@ -281,5 +283,7 @@ require __DIR__ . '/../includes/header.php';
         </table></div><?php endif; ?>
     </div></div>
 <?php endif; ?>
+
+</div>
 
 <?php require __DIR__ . '/../includes/footer.php'; ?>

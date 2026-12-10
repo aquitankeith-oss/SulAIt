@@ -767,3 +767,11 @@ body:has(.auth-page) .footer-sulait{background:transparent;border-top:0}
 @media (max-width: 767.98px) {
     .reports-page .pantry-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Stage 12: pantry context in the shopper's grocery checklist */
+.shopping-pantry-note{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .45rem;margin-top:.35rem;color:#68766d;font-size:.7rem;font-weight:500}
+.shopping-pantry-note strong{font-weight:750}
+.shopping-pantry-note .pantry-note-stock{color:#28734b}
+.shopping-pantry-note .pantry-note-low{color:#9a641c}
+.shopping-pantry-note .pantry-note-expiring{color:#a45b19}
+.shopping-pantry-note .pantry-note-expired{color:#a13e36}

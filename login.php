@@ -95,13 +95,34 @@ $pageTitle = 'Log in';
 require __DIR__ . '/includes/header.php';
 ?>
 
-<div class="row justify-content-center">
-    <div class="col-md-7 col-lg-5">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h1 class="h3 mb-1 text-center">Welcome back</h1>
-                <p class="text-muted text-center mb-4">Log in to plan smarter groceries with SulAIt!</p>
-
+<div class="auth-page auth-login-page">
+    <div class="auth-layout">
+        <aside class="auth-story" aria-label="About SulAIt">
+            <a class="auth-wordmark" href="<?= e(url('login.php')) ?>">SulAIt<span>!</span></a>
+            <div class="auth-story-copy">
+                <span class="auth-eyebrow">BUY SMARTER. WASTE LESS.</span>
+                <h2>Your groceries, with a little more clarity.</h2>
+                <p>Keep your household plans, grocery spending, and pantry decisions moving in the right direction.</p>
+            </div>
+            <div class="auth-visual" aria-hidden="true">
+                <div class="auth-visual-orbit"></div>
+                <div class="auth-grocery-bag"><span></span><i></i><b></b></div>
+                <div class="auth-price-tag auth-price-one">PLAN</div>
+                <div class="auth-price-tag auth-price-two">SAVE</div>
+                <div class="auth-visual-caption">A smarter way to shop for home.</div>
+            </div>
+            <div class="auth-story-foot">Thoughtful grocery planning starts here.</div>
+        </aside>
+        <section class="auth-form-panel">
+            <div class="auth-form-wrap">
+                <div class="auth-mobile-brand">SulAIt<span>!</span></div>
+                <div class="auth-heading">
+                    <span class="auth-eyebrow">WELCOME BACK</span>
+                    <h1>Good to see you again.</h1>
+                    <p>Log in to pick up where your household left off.</p>
+                </div>
+                <div class="auth-card">
+                    <div class="card-body">
                 <?php if (!empty($errors)): ?>
                     <div class="alert alert-danger" role="alert">
                         <?php foreach ($errors as $key => $msg): ?>
@@ -115,13 +136,13 @@ require __DIR__ . '/includes/header.php';
                     </div>
                 <?php endif; ?>
 
-                <form method="post" action="<?= e(url('login.php')) ?>" novalidate data-single-submit>
+                <form class="auth-form" method="post" action="<?= e(url('login.php')) ?>" novalidate data-single-submit>
                     <?= csrf_field() ?>
 
                     <div class="mb-3">
                         <label for="email" class="form-label">Email Address</label>
                         <input type="email" id="email" name="email"
-                               class="form-control <?= isset($errors['email']) ? 'is-invalid' : '' ?>"
+                               class="form-control auth-input <?= isset($errors['email']) ? 'is-invalid' : '' ?>"
                                value="<?= e($email) ?>" maxlength="150"
                                autocomplete="email" required autofocus>
                         <?php if (isset($errors['email'])): ?>
@@ -132,21 +153,21 @@ require __DIR__ . '/includes/header.php';
                     <div class="mb-4">
                         <label for="password" class="form-label">Password</label>
                         <input type="password" id="password" name="password"
-                               class="form-control <?= isset($errors['password']) ? 'is-invalid' : '' ?>"
+                               class="form-control auth-input <?= isset($errors['password']) ? 'is-invalid' : '' ?>"
                                autocomplete="current-password" required>
                         <?php if (isset($errors['password'])): ?>
                             <div class="invalid-feedback"><?= e($errors['password']) ?></div>
                         <?php endif; ?>
                     </div>
 
-                    <button type="submit" class="btn btn-primary w-100">Log in</button>
+                    <button type="submit" class="btn btn-primary auth-submit w-100">Log in <span aria-hidden="true">→</span></button>
                 </form>
 
-                <p class="text-center mt-3 mb-0">
-                    New to SulAIt!? <a href="<?= e(url('register.php')) ?>">Create an account</a>
-                </p>
             </div>
-        </div>
+                </div>
+                <p class="auth-switch">New to SulAIt!? <a href="<?= e(url('register.php')) ?>">Create an account</a></p>
+            </div>
+        </section>
     </div>
 </div>
 

@@ -95,11 +95,12 @@ $pageTitle = 'Log in';
 require __DIR__ . '/includes/header.php';
 ?>
 
-<div class="row justify-content-center">
+<div class="row justify-content-center auth-page">
     <div class="col-md-7 col-lg-5">
-        <div class="card shadow-sm">
+        <div class="card auth-card">
             <div class="card-body p-4">
-                <h1 class="h3 mb-1 text-center">Welcome back</h1>
+                <div class="auth-kicker">Your smarter grocery routine</div>
+                <h1 class="auth-heading mb-1 text-center">Welcome back</h1>
                 <p class="text-muted text-center mb-4">Log in to plan smarter groceries with SulAIt!</p>
 
                 <?php if (!empty($errors)): ?>

@@ -153,9 +153,6 @@ require __DIR__ . '/includes/header.php';
                 </div>
                 <div class="auth-card">
                     <div class="card-body">
-                <h1 class="h3 mb-1 text-center">Create your account</h1>
-                <p class="text-muted text-center mb-4">Join SulAIt! and start planning smarter groceries.</p>
-
                 <?php if (!empty($errors)): ?>
                     <div class="alert alert-danger" role="alert">
                         Please fix the highlighted fields below.
@@ -216,9 +213,6 @@ require __DIR__ . '/includes/header.php';
                     <button type="submit" class="btn btn-primary auth-submit w-100">Create account <span aria-hidden="true">→</span></button>
                 </form>
 
-                <p class="text-center mt-3 mb-0">
-                    Already have an account? <a href="login.php">Log in</a>
-                </p>
             </div>
                 </div>
                 <p class="auth-switch">Already have an account? <a href="<?= e(url('login.php')) ?>">Log in</a></p>

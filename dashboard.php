@@ -8,7 +8,7 @@
  * user's role in their ACTIVE household: 'owner' (Actor 1) or 'member' (Actor 2,
  * the shopper).
  *
- * No statistics are shown on purpose: they need modules that are not built yet.
+ * The dashboard focuses on household context and module navigation; detailed spending and inventory information lives in Reports.
  */
 
 require_once __DIR__ . '/includes/bootstrap.php';
@@ -137,9 +137,15 @@ require __DIR__ . '/includes/header.php';
                 Create your own household to become its Owner, or join one with an invite code
                 to become a Member who goes shopping.
             </p>
-            <p class="mb-0 text-muted small">
-                Household setup is coming in an upcoming phase.
-            </p>
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <p class="text-muted small mb-0">
+                    Household setup is already available. Create a household to organize your groceries,
+                    budgets and pantry, or join an existing household with an invitation code.
+                </p>
+                <a class="btn btn-primary" href="<?= e(url('households/')) ?>">
+                    Set up your household
+                </a>
+            </div>
         </div>
     </div>
 

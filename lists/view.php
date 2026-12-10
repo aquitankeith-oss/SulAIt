@@ -108,23 +108,23 @@ require __DIR__ . '/../includes/header.php';
     <?= status_badge($list['status']) ?>
 </div>
 
-<div class="row g-3 mb-4">
+<div class="row g-3 mb-4 list-stat-row">
     <div class="col-md-4">
-        <div class="card h-100"><div class="card-body">
+        <div class="card list-stat-card"><div class="card-body">
             <div class="small text-muted">Selected Budget</div>
             <div class="fw-semibold"><?= e($list['budget_name']) ?></div>
             <div class="fs-5"><?= e(format_money($list['budget_amount'])) ?></div>
         </div></div>
     </div>
     <div class="col-md-4">
-        <div class="card h-100"><div class="card-body">
+        <div class="card list-stat-card"><div class="card-body">
             <div class="small text-muted">Estimated Grocery Total</div>
             <div class="fs-4 fw-semibold"><?= e(format_money($estimatedTotal)) ?></div>
             <div class="small text-muted"><?= count($items) ?> item<?= count($items) === 1 ? '' : 's' ?> · <?= $unpricedCount ?> without estimated price</div>
         </div></div>
     </div>
     <div class="col-md-4">
-        <div class="card h-100"><div class="card-body">
+        <div class="card list-stat-card"><div class="card-body">
             <div class="small text-muted">Remaining Budget</div>
             <div class="fs-4 fw-semibold <?= $remainingBudget < 0 ? 'text-danger' : 'text-success' ?>">
                 <?= e(format_money($remainingBudget)) ?>
@@ -250,14 +250,14 @@ require __DIR__ . '/../includes/header.php';
 </div>
 <?php endif; ?>
 
-<div class="card mb-4">
+<div class="card list-section-card mb-4">
     <div class="card-body p-4">
-        <h2 class="h5 mb-3">Grocery Items</h2>
+        <div class="auth-kicker mb-1">Your shopping plan</div><h2 class="h5 mb-3">Grocery Items</h2>
         <?php if (!$items): ?>
             <p class="text-muted mb-0">No items have been added to this list yet.</p>
         <?php else: ?>
         <div class="table-responsive">
-            <table class="table table-hover align-middle">
+            <table class="table table-hover align-middle list-item-table">
                 <thead><tr>
                     <th>Product</th><th>Planned Quantity</th><th>Estimated Unit Price</th>
                     <th>Estimated Subtotal</th><th>Priority</th>
@@ -351,7 +351,7 @@ require __DIR__ . '/../includes/header.php';
 <?php endif; ?>
 
 <?php if ($isOwner && in_array($list['status'], ['draft', 'cancelled'], true)): ?>
-<div class="card mt-4 border-danger-subtle">
+<div class="card mt-4 list-danger-zone">
     <div class="card-body p-4">
         <h2 class="h5 text-danger">Delete Grocery List</h2>
         <p class="text-muted">Only draft or cancelled lists without a confirmed purchase can be deleted. Their list items will also be removed.</p>

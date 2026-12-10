@@ -377,6 +377,104 @@ if ($action === 'update') {
     redirect('households/');
 }
 
+/* ===================== DELETE EMPTY HOUSEHOLD (Phase 16) ===================== */
+
+if ($action === 'delete') {
+    $household = get_active_household();
+    if ($household === null) {
+        flash_error('You do not have an active household to delete.');
+        redirect('households/');
+    }
+
+    $householdId = (int) $household['household_id'];
+    require_household_owner($householdId);
+
+    if (post_int('household_id') !== $householdId) {
+        flash_error('The household to delete does not match your active household.');
+        redirect('households/');
+    }
+
+    $householdName = (string) $household['household_name'];
+
+    try {
+        // Lock the household row so membership/dependent checks and deletion are atomic.
+        $pdo->beginTransaction();
+
+        $stmt = $pdo->prepare('SELECT household_id FROM households WHERE household_id = :id AND owner_id = :owner_id FOR UPDATE');
+        $stmt->execute([':id' => $householdId, ':owner_id' => $userId]);
+        if ($stmt->fetchColumn() === false) {
+            $pdo->rollBack();
+            abort(404);
+        }
+
+        $stmt = $pdo->prepare('SELECT COUNT(*) FROM household_members WHERE household_id = :id');
+        $stmt->execute([':id' => $householdId]);
+        $memberCount = (int) $stmt->fetchColumn();
+
+        $dependents = [
+            'products' => 'product(s)',
+            'budgets' => 'budget(s)',
+            'grocery_lists' => 'grocery list(s)',
+            'purchases' => 'purchase record(s)',
+            'expenses' => 'expense record(s)',
+            'pantry_items' => 'pantry item(s)',
+        ];
+        $blockers = [];
+        if ($memberCount !== 1) {
+            $blockers[] = max(0, $memberCount - 1) . ' other member(s)';
+        }
+
+        foreach ($dependents as $table => $label) {
+            $stmt = $pdo->prepare("SELECT COUNT(*) FROM `$table` WHERE household_id = :id");
+            $stmt->execute([':id' => $householdId]);
+            $count = (int) $stmt->fetchColumn();
+            if ($count > 0) {
+                $blockers[] = $count . ' ' . $label;
+            }
+        }
+
+        if ($blockers) {
+            $pdo->rollBack();
+            flash_error('"' . $householdName . '" cannot be deleted because it still has ' . implode(', ', $blockers) . '. A household can only be deleted when it is empty.');
+            redirect('households/');
+        }
+
+        $stmt = $pdo->prepare("DELETE FROM household_members WHERE household_id = :id AND user_id = :user_id AND role = 'owner'");
+        $stmt->execute([':id' => $householdId, ':user_id' => $userId]);
+        if ($stmt->rowCount() !== 1) {
+            throw new RuntimeException('The owner membership row was not deleted.');
+        }
+
+        $stmt = $pdo->prepare('DELETE FROM households WHERE household_id = :id AND owner_id = :owner_id');
+        $stmt->execute([':id' => $householdId, ':owner_id' => $userId]);
+        if ($stmt->rowCount() !== 1) {
+            throw new RuntimeException('The household row was not deleted.');
+        }
+
+        $pdo->commit();
+        unset($_SESSION['household_id']);
+        flash_success('Household "' . $householdName . '" was deleted.');
+    } catch (PDOException $ex) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        if (is_foreign_key_delete_error($ex)) {
+            flash_error('This household is still referenced by other records and cannot be deleted.');
+        } else {
+            log_exception($ex, 'delete household');
+            flash_error('The household could not be deleted. Please try again.');
+        }
+    } catch (Throwable $ex) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        log_exception($ex, 'delete household transaction');
+        flash_error('The household could not be deleted. Please try again.');
+    }
+
+    redirect('households/');
+}
+
 /* ===================== INVALID ACTION ===================== */
 
 // Reject unknown operations.

@@ -146,7 +146,7 @@ require __DIR__ . '/includes/header.php';
 <?php else: ?>
 
     <!-- ========== Household summary ========== -->
-    <div class="card mb-4">
+    <div class="card dashboard-household mb-4">
         <div class="card-body p-4">
             <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
                 <div>
@@ -216,7 +216,7 @@ require __DIR__ . '/includes/header.php';
         <?php foreach ($modules as $module): ?>
             <?php if (!in_array($role, $module['roles'], true)) { continue; } ?>
             <div class="col-sm-6 col-lg-4">
-                <div class="card h-100">
+                <div class="card module-card h-100">
                     <div class="card-body d-flex flex-column">
                         <h3 class="h6 mb-2">
                             <?= e($module['title']) ?>

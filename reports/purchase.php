@@ -47,47 +47,120 @@ $items = $itemStmt->fetchAll();
 $estimated = (float) $purchase['estimated_total'];
 $actual = (float) $purchase['total_amount'];
 $difference = $actual - $estimated;
+$differenceClass = $difference > 0 ? 'is-over' : ($difference < 0 ? 'is-under' : 'is-even');
 
 $pageTitle = 'Purchase Details';
 $activeNav = 'reports';
 require __DIR__ . '/../includes/header.php';
 ?>
-<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
-    <div><h1 class="h3 mb-1">Purchase Details</h1><p class="text-muted mb-0"><?= e($purchase['list_name']) ?></p></div>
-    <a class="btn btn-outline-secondary" href="<?= e(url('reports/?tab=purchases')) ?>">Back to Reports</a>
-</div>
-
-<div class="row g-3 mb-4">
-    <div class="col-md-4"><div class="card card-body h-100"><div class="text-muted small">Actual spending</div><div class="h4 mb-0"><?= e(format_money($actual)) ?></div></div></div>
-    <div class="col-md-4"><div class="card card-body h-100"><div class="text-muted small">Estimated spending</div><div class="h4 mb-0"><?= e(format_money($estimated)) ?></div></div></div>
-    <div class="col-md-4"><div class="card card-body h-100"><div class="text-muted small">Difference (actual − estimated)</div><div class="h4 mb-0 <?= $difference > 0 ? 'text-danger' : 'text-success' ?>"><?= $difference > 0 ? '+' : '' ?><?= e(format_money($difference)) ?></div></div></div>
-</div>
-
-<div class="card mb-4"><div class="card-body">
-    <h2 class="h5">Purchase Information</h2>
-    <div class="row g-3">
-        <div class="col-md-4"><div class="text-muted small">Purchase date</div><div><?= e(format_date($purchase['purchase_date'])) ?></div></div>
-        <div class="col-md-4"><div class="text-muted small">Shopper</div><div><?= e($purchase['shopper']) ?></div></div>
-        <div class="col-md-4"><div class="text-muted small">Store</div><div><?= e($purchase['store_name']) ?></div></div>
-        <div class="col-md-4"><div class="text-muted small">Store type</div><div><?= e(ucwords(str_replace('_', ' ', $purchase['store_type']))) ?></div></div>
-        <div class="col-md-4"><div class="text-muted small">Associated budget</div><div><?= e($purchase['budget_name'] ?: 'Not recorded') ?></div></div>
-        <div class="col-md-4"><div class="text-muted small">Expense date</div><div><?= $purchase['expense_date'] ? e(format_date($purchase['expense_date'])) : 'Not recorded' ?></div></div>
+<section class="purchase-detail-page">
+    <div class="purchase-detail-heading">
+        <div>
+            <a class="purchase-back-link" href="<?= e(url('reports/?tab=purchases')) ?>">
+                <span aria-hidden="true">&larr;</span> Back to Reports
+            </a>
+            <p class="purchase-eyebrow">HOUSEHOLD PURCHASE</p>
+            <h1 class="page-title mb-1">Purchase Details</h1>
+            <p class="text-muted mb-0"><?= e($purchase['list_name']) ?></p>
+        </div>
+        <div class="purchase-reference">
+            <span class="purchase-reference-label">Purchase record</span>
+            <strong>#<?= (int) $purchase['purchase_id'] ?></strong>
+            <span class="purchase-reference-date"><?= e(format_date($purchase['purchase_date'])) ?></span>
+        </div>
     </div>
-    <?php if ($purchase['expense_description']): ?><hr><div class="text-muted small">Expense description</div><?= e($purchase['expense_description']) ?><?php endif; ?>
-</div></div>
 
-<div class="card"><div class="card-body">
-    <h2 class="h5">Purchased Items</h2>
-    <?php if (!$items): ?><p class="text-muted mb-0">No item details were saved for this purchase.</p><?php else: ?>
-    <div class="table-responsive"><table class="table table-hover align-middle">
-        <thead><tr><th>Product</th><th>Quantity</th><th>Unit price</th><th>Subtotal</th></tr></thead>
-        <tbody><?php foreach ($items as $item): ?><tr>
-            <td><?= e($item['product_name']) ?> <small class="text-muted"><?= e($item['default_unit']) ?></small></td>
-            <td><?= e(format_qty($item['quantity'])) ?></td>
-            <td><?= e(format_money($item['unit_price'])) ?></td>
-            <td class="fw-semibold"><?= e(format_money($item['subtotal'])) ?></td>
-        </tr><?php endforeach; ?></tbody>
-        <tfoot><tr><th colspan="3" class="text-end">Purchase total</th><th><?= e(format_money($actual)) ?></th></tr></tfoot>
-    </table></div><?php endif; ?>
-</div></div>
+    <section class="purchase-total-panel" aria-label="Purchase spending summary">
+        <div class="purchase-total-main">
+            <span class="purchase-total-label">Actual amount spent</span>
+            <strong class="purchase-total-value"><?= e(format_money($actual)) ?></strong>
+            <span class="purchase-total-note">Recorded at <?= e($purchase['store_name']) ?></span>
+        </div>
+        <div class="purchase-total-comparison">
+            <div class="purchase-comparison-item">
+                <span>Estimated</span>
+                <strong><?= e(format_money($estimated)) ?></strong>
+            </div>
+            <div class="purchase-comparison-item <?= e($differenceClass) ?>">
+                <span><?= $difference > 0 ? 'Over estimate' : ($difference < 0 ? 'Under estimate' : 'On estimate') ?></span>
+                <strong><?= $difference > 0 ? '+' : ($difference < 0 ? '−' : '') ?><?= e(format_money(abs($difference))) ?></strong>
+            </div>
+        </div>
+    </section>
+
+    <section class="purchase-information-card" aria-labelledby="purchase-info-title">
+        <div class="purchase-section-heading">
+            <div>
+                <p class="purchase-eyebrow">THE DETAILS</p>
+                <h2 id="purchase-info-title">Purchase Information</h2>
+            </div>
+            <span class="purchase-item-count"><?= count($items) ?> <?= count($items) === 1 ? 'item' : 'items' ?></span>
+        </div>
+        <div class="purchase-information-grid">
+            <div class="purchase-info-item">
+                <span>Shopper</span>
+                <strong><?= e($purchase['shopper']) ?></strong>
+            </div>
+            <div class="purchase-info-item">
+                <span>Store</span>
+                <strong><?= e($purchase['store_name']) ?></strong>
+            </div>
+            <div class="purchase-info-item">
+                <span>Store type</span>
+                <strong><?= e(ucwords(str_replace('_', ' ', $purchase['store_type']))) ?></strong>
+            </div>
+            <div class="purchase-info-item">
+                <span>Associated budget</span>
+                <strong><?= e($purchase['budget_name'] ?: 'Not recorded') ?></strong>
+            </div>
+            <div class="purchase-info-item">
+                <span>Expense date</span>
+                <strong><?= $purchase['expense_date'] ? e(format_date($purchase['expense_date'])) : 'Not recorded' ?></strong>
+            </div>
+        </div>
+        <?php if ($purchase['expense_description']): ?>
+            <div class="purchase-expense-note">
+                <span>Expense description</span>
+                <p><?= e($purchase['expense_description']) ?></p>
+            </div>
+        <?php endif; ?>
+    </section>
+
+    <section class="purchase-items-card" aria-labelledby="purchased-items-title">
+        <div class="purchase-section-heading">
+            <div>
+                <p class="purchase-eyebrow">YOUR RECEIPT</p>
+                <h2 id="purchased-items-title">Purchased Items</h2>
+                <p class="text-muted mb-0">A breakdown of the products included in this purchase.</p>
+            </div>
+        </div>
+
+        <?php if (!$items): ?>
+            <div class="purchase-empty-state">
+                <span class="purchase-empty-icon" aria-hidden="true">—</span>
+                <strong>No item details available</strong>
+                <p class="mb-0">No item details were saved for this purchase.</p>
+            </div>
+        <?php else: ?>
+            <div class="purchase-receipt-list">
+                <?php foreach ($items as $item): ?>
+                    <article class="purchase-receipt-item">
+                        <div class="purchase-receipt-product">
+                            <span class="purchase-product-mark" aria-hidden="true">S</span>
+                            <div>
+                                <strong><?= e($item['product_name']) ?></strong>
+                                <span><?= e(format_qty($item['quantity'])) ?> <?= e($item['default_unit']) ?> × <?= e(format_money($item['unit_price'])) ?></span>
+                            </div>
+                        </div>
+                        <strong class="purchase-receipt-subtotal"><?= e(format_money($item['subtotal'])) ?></strong>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+            <div class="purchase-receipt-total">
+                <span>Purchase total</span>
+                <strong><?= e(format_money($actual)) ?></strong>
+            </div>
+        <?php endif; ?>
+    </section>
+</section>
 <?php require __DIR__ . '/../includes/footer.php'; ?>

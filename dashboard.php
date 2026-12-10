@@ -124,30 +124,19 @@ $activeNav = 'dashboard';
 require __DIR__ . '/includes/header.php';
 ?>
 
-<div class="dashboard-welcome"><div><div class="auth-kicker mb-1">Your household workspace</div><h1 class="page-title">Welcome, <?= e($user['full_name']) ?>!</h1><p class="text-muted mb-0">Make every grocery trip a little smarter.</p></div></div>
+<section class="dashboard-hero">
+    <div><span class="dashboard-eyebrow">YOUR HOUSEHOLD WORKSPACE</span><h1>Welcome back, <?= e($user['full_name']) ?>.</h1><p>Everything you need to plan and manage your household groceries, in one place.</p></div>
+    <?php if ($household !== null): ?><div class="dashboard-role-pill"><span class="dashboard-role-dot"></span><?= e(ucfirst($role)) ?> workspace</div><?php endif; ?>
+</section>
 
 <?php if ($household === null): ?>
 
     <!-- ========== User has no household yet ========== -->
-    <div class="card">
-        <div class="card-body p-4">
-            <h2 class="h5">You are not part of a household yet</h2>
-            <p class="text-muted mb-3">
-                A household is where your products, budgets and grocery lists live.
-                Create your own household to become its Owner, or join one with an invite code
-                to become a Member who goes shopping.
-            </p>
-            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
-                <p class="text-muted small mb-0">
-                    Household setup is already available. Create a household to organize your groceries,
-                    budgets and pantry, or join an existing household with an invitation code.
-                </p>
-                <a class="btn btn-primary" href="<?= e(url('households/')) ?>">
-                    Set up your household
-                </a>
-            </div>
-        </div>
-    </div>
+    <section class="dashboard-first-step">
+        <div class="dashboard-first-icon">01</div>
+        <div class="dashboard-first-copy"><span class="dashboard-eyebrow">LET’S GET YOU STARTED</span><h2>First, set up your household.</h2><p>Your household is the shared space for products, budgets, and grocery lists. You can create a new one as the Owner or join an existing one with an invite code.</p></div>
+        <a class="btn btn-primary" href="<?= e(url('households/')) ?>">Set up household <span aria-hidden="true">→</span></a>
+    </section>
 
 <?php else: ?>
 
@@ -174,15 +163,10 @@ require __DIR__ . '/includes/header.php';
 
             <hr>
 
-            <p class="mb-0">
-                <?php if ($isOwner): ?>
-                    You are the <strong>Household Owner</strong>. You set up products and budgets,
-                    build grocery lists, and assign a household member to do the shopping.
-                <?php else: ?>
-                    You are a <strong>Household Member</strong>. You do the shopping: open the lists
-                    assigned to you, buy the items, and confirm your purchase.
-                <?php endif; ?>
-            </p>
+            <div class="dashboard-household-next">
+                <span class="dashboard-next-icon">→</span>
+                <p class="mb-0"><?php if ($isOwner): ?><strong>Your next step:</strong> Add your household products and budget, then create a grocery list and assign a Member to shop.<?php else: ?><strong>Your next step:</strong> Open Shopping to view the list assigned to you, record what you bought, and confirm the purchase.<?php endif; ?></p>
+            </div>
         </div>
     </div>
 
@@ -211,7 +195,7 @@ require __DIR__ . '/includes/header.php';
     <?php endif; ?>
 
     <!-- ========== Modules for this role ========== -->
-    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3"><div><div class="auth-kicker mb-1">Get things done</div><h2 class="h5 mb-0"><?= $isOwner ? 'Owner tools' : 'Member tools' ?></h2></div><span class="text-muted small">Choose a module to continue</span></div>
+    <div class="dashboard-section-heading"><div><span class="dashboard-eyebrow">YOUR TOOLS</span><h2><?= $isOwner ? 'Manage your household' : 'Your shopping workspace' ?></h2><p><?= $isOwner ? 'Choose a section below. Each card explains what you can do next.' : 'Your assigned shopping tasks and household information are ready here.' ?></p></div><span class="dashboard-section-hint">Select any card to open it</span></div>
 
     <div class="row g-3">
         <?php foreach ($modules as $module): ?>
@@ -219,7 +203,10 @@ require __DIR__ . '/includes/header.php';
             <div class="col-sm-6 col-lg-4">
                 <div class="card module-card h-100">
                     <div class="card-body d-flex flex-column">
-                        <span class="module-icon" aria-hidden="true"><?= e(strtoupper(substr($module['title'], 0, 1))) ?></span>
+                        <span class="module-icon" aria-hidden="true"><?php
+                            $moduleIcons = ['Household' => '⌂', 'Products' => '▦', 'Budgets' => '₱', 'Grocery Lists' => '☷', 'Shopping' => '✓', 'Reports' => '▤'];
+                            echo e($moduleIcons[$module['title']] ?? '•');
+                        ?></span>
                         <h3 class="h6 mb-2">
                             <?= e($module['title']) ?>
                             <?php if (!$module['built']): ?>
@@ -231,8 +218,7 @@ require __DIR__ . '/includes/header.php';
                         </p>
 
                         <?php if ($module['built']): ?>
-                            <a class="btn btn-primary btn-sm align-self-start"
-                               href="<?= e(url($module['path'])) ?>">Open</a>
+                            <a class="dashboard-module-link" href="<?= e(url($module['path'])) ?>">Open section <span aria-hidden="true">→</span></a>
                         <?php else: ?>
                             <span class="btn btn-outline-secondary btn-sm align-self-start disabled"
                                   aria-disabled="true">Not available yet</span>

@@ -205,6 +205,7 @@ body {
 
 /* Stage 4: guest authentication experience */
 body:has(.auth-page){background:#f7f8f2}
+body:has(.auth-page) .navbar-sulait{display:none}
 body:has(.auth-page) main.container{display:flex;align-items:center;justify-content:center;width:100%;max-width:none;padding:2.25rem 1.25rem!important}
 body:has(.auth-page) .footer-sulait{background:transparent;border-top:0}
 .auth-page{width:min(100%,1120px);margin:auto}

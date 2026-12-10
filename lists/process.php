@@ -1,8 +1,7 @@
 <?php
 /**
  * SulAIt! - lists/process.php
- * Phase 9: Create lists, add items, assign shopper and mark ready.
- * Update and delete operations are intentionally not implemented.
+ * Phase 9: Grocery list management, item editing, shopper assignment, and deletion.
  */
 require_once __DIR__ . '/../includes/bootstrap.php';
 require_login();

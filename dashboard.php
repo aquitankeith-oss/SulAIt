@@ -124,7 +124,7 @@ $activeNav = 'dashboard';
 require __DIR__ . '/includes/header.php';
 ?>
 
-<h1 class="page-title">Welcome, <?= e($user['full_name']) ?>!</h1>
+<div class="dashboard-welcome"><div><div class="auth-kicker mb-1">Your household workspace</div><h1 class="page-title">Welcome, <?= e($user['full_name']) ?>!</h1><p class="text-muted mb-0">Make every grocery trip a little smarter.</p></div></div>
 
 <?php if ($household === null): ?>
 
@@ -150,7 +150,7 @@ require __DIR__ . '/includes/header.php';
         <div class="card-body p-4">
             <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
                 <div>
-                    <div class="text-muted small">Your household</div>
+                    <div class="auth-kicker mb-2">Your household</div>
                     <h2 class="h4 mb-1">
                         <?= e($household['household_name']) ?>
                         <?= status_badge((string) $role) ?>
@@ -158,16 +158,11 @@ require __DIR__ . '/includes/header.php';
                     <?php if (!empty($household['city'])): ?>
                         <div class="text-muted"><?= e($household['city']) ?></div>
                     <?php endif; ?>
-                    <div class="text-muted small mt-1">
-                        <?= e((string) $memberCount) ?> member<?= $memberCount === 1 ? '' : 's' ?>
-                    </div>
+                    <div class="household-meta mt-2"><span><?= e((string) $memberCount) ?> member<?= $memberCount === 1 ? '' : 's' ?></span></div>
                 </div>
 
                 <?php if ($isOwner && $inviteCode !== null): ?>
-                    <div class="text-md-end">
-                        <div class="text-muted small">Invite code (share with your shopper)</div>
-                        <code class="fs-5"><?= e($inviteCode) ?></code>
-                    </div>
+                    <div class="text-md-end"><div class="text-muted small mb-2">Invite code · share with your shopper</div><div class="invite-code"><code class="fs-5"><?= e($inviteCode) ?></code></div></div>
                 <?php endif; ?>
             </div>
 
@@ -188,7 +183,7 @@ require __DIR__ . '/includes/header.php';
     <!-- ========== Switch household (only if the user has several) ========== -->
     <?php if (count($households) > 1): ?>
         <form method="post" action="<?= e(url('dashboard.php')) ?>"
-              class="row g-2 align-items-center mb-4">
+              class="row g-2 align-items-center mb-4 dashboard-switch">
             <?= csrf_field() ?>
             <div class="col-auto">
                 <label for="household_id" class="col-form-label">Switch household:</label>
@@ -210,14 +205,15 @@ require __DIR__ . '/includes/header.php';
     <?php endif; ?>
 
     <!-- ========== Modules for this role ========== -->
-    <h2 class="h5 mb-3"><?= $isOwner ? 'Owner tools' : 'Member tools' ?></h2>
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3"><div><div class="auth-kicker mb-1">Get things done</div><h2 class="h5 mb-0"><?= $isOwner ? 'Owner tools' : 'Member tools' ?></h2></div><span class="text-muted small">Choose a module to continue</span></div>
 
     <div class="row g-3">
         <?php foreach ($modules as $module): ?>
             <?php if (!in_array($role, $module['roles'], true)) { continue; } ?>
             <div class="col-sm-6 col-lg-4">
-                <div class="card h-100">
+                <div class="card module-card h-100">
                     <div class="card-body d-flex flex-column">
+                        <span class="module-icon" aria-hidden="true"><?= e(strtoupper(substr($module['title'], 0, 1))) ?></span>
                         <h3 class="h6 mb-2">
                             <?= e($module['title']) ?>
                             <?php if (!$module['built']): ?>

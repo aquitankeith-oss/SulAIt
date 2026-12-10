@@ -35,13 +35,13 @@ $headerNavItem = function (string $key, string $path, string $label) use ($heade
     <title><?= e($headerTitle) ?></title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="<?= e(url('assets/css/style.css?v=20261210-ui-cleanup')) ?>" rel="stylesheet">
+    <link href="<?= e(url('assets/css/style.css?v=20261210-ui-refresh')) ?>" rel="stylesheet">
 </head>
 <body class="d-flex flex-column min-vh-100">
 
 <nav class="navbar navbar-expand-lg navbar-dark navbar-sulait">
     <div class="container">
-        <a class="navbar-brand" href="<?= e(url($headerUser !== null ? 'dashboard.php' : 'login.php')) ?>">
+        <a class="navbar-brand" href="<?= e(url($headerUser !== null ? 'dashboard.php' : 'index.php')) ?>">
             <span class="brand-mark" aria-hidden="true">S!</span>
             <span class="brand-copy">
                 <span><?= e(APP_NAME) ?></span>
@@ -98,8 +98,12 @@ $headerNavItem = function (string $key, string $path, string $label) use ($heade
                         </ul>
                     </li>
                 <?php else: ?>
+                    <li class="nav-item"><a class="nav-link" href="<?= e(url('index.php')) ?>">Home</a></li>
+                    <?php if (($activeNav ?? '') === 'home'): ?>
+                        <li class="nav-item"><a class="nav-link" href="#how-it-works">How it works</a></li>
+                    <?php endif; ?>
                     <li class="nav-item"><a class="nav-link" href="<?= e(url('login.php')) ?>">Log in</a></li>
-                    <li class="nav-item"><a class="nav-link" href="<?= e(url('register.php')) ?>">Create account</a></li>
+                    <li class="nav-item guest-nav-cta"><a class="nav-link" href="<?= e(url('register.php')) ?>">Create account <span aria-hidden="true">→</span></a></li>
                 <?php endif; ?>
             </ul>
         </div>

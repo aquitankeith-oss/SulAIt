@@ -2,10 +2,9 @@
 <?php
 /**
  * SulAIt! - products/process.php
- * Phase 7: Product Creation Handler
+ * Phase 7: Product Management Handler
  *
- * Only Household Owners can create products.
- * Update and delete actions are intentionally not implemented.
+ * Household Owners can create, update, and delete eligible products.
  */
 
 require_once __DIR__ . '/../includes/bootstrap.php';

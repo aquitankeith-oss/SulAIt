@@ -17,7 +17,9 @@ define('APP_NAME', 'SulAIt!');
 define('APP_TAGLINE', 'AI grocery assistant helping households buy smarter and waste less.');
 define('BASE_URL', '/sulait');                 // URL path of the project (http://localhost/sulait)
 define('BASE_PATH', dirname(__DIR__));         // Folder path of the project on disk
-define('APP_DEBUG', true);                     // true while developing, false when finished
+// Debug output is OFF unless the server explicitly enables it.
+// Set SULAIT_DEBUG=1 only in a private local development environment.
+define('APP_DEBUG', getenv('SULAIT_DEBUG') === '1');
 define('CURRENCY_SYMBOL', "\u{20B1}");         // Philippine peso sign
 
 /* ---------------- Error reporting ---------------- */
@@ -32,11 +34,14 @@ date_default_timezone_set('Asia/Manila');
 if (session_status() === PHP_SESSION_NONE) {
     ini_set('session.use_strict_mode', '1');        // reject unknown session IDs
     ini_set('session.use_only_cookies', '1');       // never put the session ID in the URL
+    ini_set('session.use_trans_sid', '0');           // never rewrite URLs with session IDs
     session_name('SULAIT_SESSION');
     session_set_cookie_params([
         'lifetime' => 0,                            // ends when the browser closes
         'path'     => BASE_URL . '/',
-        'secure'   => !empty($_SERVER['HTTPS']),    // HTTPS-only cookie when HTTPS is used
+        'secure'   => isset($_SERVER['HTTPS'])
+            && $_SERVER['HTTPS'] !== ''
+            && strtolower((string) $_SERVER['HTTPS']) !== 'off', // HTTPS-only cookie on HTTPS
         'httponly' => true,                         // JavaScript cannot read the cookie
         'samesite' => 'Lax',                        // extra CSRF protection
     ]);
@@ -54,9 +59,11 @@ load_old_input();                // make saved form input available for this req
 enforce_session_timeout();       // log out inactive users
 
 if (!headers_sent()) {
-    header('X-Frame-Options: SAMEORIGIN');          // block clickjacking
+    header('X-Frame-Options: DENY');                // this app does not need to be embedded
     header('X-Content-Type-Options: nosniff');      // no MIME guessing
     header('Referrer-Policy: same-origin');
+    header('Cache-Control: no-store, private');     // do not cache authenticated pages or form tokens
+    header('Pragma: no-cache');
 }
 
 /* ---------------- Database ---------------- */

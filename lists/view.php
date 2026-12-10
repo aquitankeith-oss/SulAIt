@@ -75,6 +75,7 @@ foreach ($pantryLookupStmt->fetchAll() as $pantryRow) {
 
 $products = [];
 $members = [];
+$restockSuggestions = [];
 if ($isOwner && $list['status'] === 'draft') {
     $stmt = $pdo->prepare("SELECT product_id, product_name, default_unit
                            FROM products
@@ -82,6 +83,43 @@ if ($isOwner && $list['status'] === 'draft') {
                            ORDER BY product_name");
     $stmt->execute([':household_id' => $householdId]);
     $products = $stmt->fetchAll();
+
+    // Explainable restock suggestions: products bought repeatedly by this
+    // household that are missing from the pantry or at/below reorder level.
+    // These are historical-data rules, not output from an AI model.
+    $suggestionStmt = $pdo->prepare(
+        "SELECT p.product_id, p.product_name, p.default_unit,
+                ROUND(AVG(pi.quantity), 2) AS suggested_qty,
+                ROUND(AVG(pi.unit_price), 2) AS suggested_price,
+                COUNT(DISTINCT pu.purchase_id) AS purchase_count,
+                MAX(pu.purchase_date) AS last_purchased
+           FROM products p
+           JOIN purchase_items pi ON pi.product_id = p.product_id
+           JOIN purchases pu
+             ON pu.purchase_id = pi.purchase_id
+            AND pu.household_id = p.household_id
+           LEFT JOIN pantry_items pantry
+             ON pantry.product_id = p.product_id
+            AND pantry.household_id = p.household_id
+          WHERE p.household_id = :household_id
+            AND p.is_active = 1
+            AND (pantry.pantry_id IS NULL OR pantry.quantity <= pantry.reorder_level)
+            AND NOT EXISTS (
+                SELECT 1
+                  FROM grocery_list_items existing_item
+                 WHERE existing_item.list_id = :list_id
+                   AND existing_item.product_id = p.product_id
+            )
+          GROUP BY p.product_id, p.product_name, p.default_unit
+         HAVING COUNT(DISTINCT pu.purchase_id) >= 2
+          ORDER BY purchase_count DESC, last_purchased DESC, p.product_name
+          LIMIT 6"
+    );
+    $suggestionStmt->execute([
+        ':household_id' => $householdId,
+        ':list_id' => $listId,
+    ]);
+    $restockSuggestions = $suggestionStmt->fetchAll();
 
     $stmt = $pdo->prepare("SELECT hm.user_id, u.full_name
                            FROM household_members hm
@@ -245,6 +283,62 @@ require __DIR__ . '/../includes/header.php';
             </div>
             <button class="btn btn-primary mt-3" type="submit">Add Item</button>
         </form>
+        <?php endif; ?>
+    </div>
+</div>
+<?php endif; ?>
+
+<?php if ($isOwner && $list['status'] === 'draft'): ?>
+<div class="card restock-suggestions-card mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+            <div>
+                <div class="auth-kicker mb-1">Household buying patterns</div>
+                <h2 class="h5 mb-1">Smart Restock Suggestions</h2>
+                <p class="text-muted small mb-0">Products your household has bought at least twice and may need to restock based on current pantry levels.</p>
+            </div>
+            <span class="badge rounded-pill text-bg-success">History-based</span>
+        </div>
+
+        <?php if (!$restockSuggestions): ?>
+            <div class="restock-empty">
+                <strong>No restock suggestions yet.</strong>
+                <span class="d-block small text-muted mt-1">Suggestions appear after a product has been purchased at least twice and is not already on this list.</span>
+            </div>
+        <?php else: ?>
+            <div class="restock-suggestion-grid">
+                <?php foreach ($restockSuggestions as $suggestion): ?>
+                    <?php
+                    $suggestedQty = max(0.01, (float) $suggestion['suggested_qty']);
+                    $suggestedPrice = max(0, (float) $suggestion['suggested_price']);
+                    ?>
+                    <article class="restock-suggestion">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <div>
+                                <h3 class="h6 mb-1"><?= e($suggestion['product_name']) ?></h3>
+                                <span class="small text-muted"><?= e($suggestion['default_unit']) ?></span>
+                            </div>
+                            <span class="badge text-bg-light"><?= (int) $suggestion['purchase_count'] ?> purchases</span>
+                        </div>
+                        <div class="restock-suggestion-stats">
+                            <div><span>Suggested qty.</span><strong><?= e(format_qty($suggestedQty)) ?> <?= e($suggestion['default_unit']) ?></strong></div>
+                            <div><span>Avg. unit price</span><strong><?= e(format_money($suggestedPrice)) ?></strong></div>
+                        </div>
+                        <p class="small text-muted mb-3">Last purchased <?= e(format_date($suggestion['last_purchased'])) ?></p>
+                        <form method="post" action="<?= e(url('lists/process.php')) ?>">
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="action" value="add_item">
+                            <input type="hidden" name="list_id" value="<?= e($listId) ?>">
+                            <input type="hidden" name="product_id" value="<?= (int) $suggestion['product_id'] ?>">
+                            <input type="hidden" name="planned_qty" value="<?= e(number_format($suggestedQty, 2, '.', '')) ?>">
+                            <input type="hidden" name="estimated_price" value="<?= e(number_format($suggestedPrice, 2, '.', '')) ?>">
+                            <input type="hidden" name="priority" value="essential">
+                            <button class="btn btn-sm btn-outline-primary w-100" type="submit">Add to grocery list</button>
+                        </form>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+            <p class="small text-muted mt-3 mb-0">Suggestions use your household's purchase history and pantry reorder levels. Quantities and prices are historical averages, so review them before finalizing your list.</p>
         <?php endif; ?>
     </div>
 </div>

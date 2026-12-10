@@ -103,7 +103,7 @@ $modules = [
     [
         'title' => 'Shopping',
         'path'  => 'shopping/',
-        'built' => false,
+        'built' => true,
         'roles' => ['member'],                       // shoppers only (same rule as the navbar)
         'owner'  => '',
         'member' => 'Open a list assigned to you and confirm your purchase.',
@@ -111,10 +111,10 @@ $modules = [
     [
         'title' => 'Reports',
         'path'  => 'reports/',
-        'built' => false,
+        'built' => true,
         'roles' => ['owner', 'member'],
-        'owner'  => 'Review spending and price history.',
-        'member' => 'Review spending and price history.',
+        'owner'  => 'Review spending, price history and manage the pantry.',
+        'member' => 'Review spending, price history and the pantry.',
     ],
 ];
 

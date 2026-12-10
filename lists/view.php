@@ -2,6 +2,7 @@
 /**
  * SulAIt! - lists/view.php
  * Grocery list details, item planning and shopper assignment.
+ * Phase 14: already-have-it pantry warnings and price comparison per item.
  */
 require_once __DIR__ . '/../includes/bootstrap.php';
 require_login();
@@ -39,16 +40,44 @@ if (!$isOwner && (int) ($list['assigned_shopper_id'] ?? 0) !== $userId) {
     abort(404);
 }
 
+// Phase 14: pantry lookup (already-have-it warning) and price comparison per item.
 $stmt = $pdo->prepare("SELECT i.list_item_id, i.product_id, i.planned_qty,
                               i.estimated_price, i.priority, i.item_status,
-                              p.product_name, p.default_unit
+                              p.product_name, p.default_unit,
+                              pan.quantity AS pantry_qty,
+                              pan.reorder_level AS pantry_reorder,
+                              pan.storage_location AS pantry_location,
+                              (SELECT AVG(x1.unit_price) FROM price_history x1
+                                WHERE x1.product_id = i.product_id) AS usual_price,
+                              (SELECT x2.unit_price FROM price_history x2
+                                WHERE x2.product_id = i.product_id
+                                ORDER BY x2.unit_price ASC, x2.recorded_at DESC
+                                LIMIT 1) AS lowest_price,
+                              (SELECT x3.store_name FROM price_history x3
+                                WHERE x3.product_id = i.product_id
+                                ORDER BY x3.unit_price ASC, x3.recorded_at DESC
+                                LIMIT 1) AS lowest_store
                        FROM grocery_list_items i
                        JOIN products p ON p.product_id = i.product_id
+                       LEFT JOIN pantry_items pan
+                              ON pan.product_id = i.product_id
+                             AND pan.household_id = :household_id
                        WHERE i.list_id = :list_id
                        ORDER BY CASE WHEN i.priority = 'essential' THEN 0 ELSE 1 END,
                                 p.product_name");
-$stmt->execute([':list_id' => $listId]);
+$stmt->execute([':list_id' => $listId, ':household_id' => $householdId]);
 $items = $stmt->fetchAll();
+
+// Pantry warnings only matter while the list is still being planned or shopped.
+$showPantryWarnings = in_array($list['status'], ['draft', 'ready'], true);
+$alreadyHaveCount = 0;
+if ($showPantryWarnings) {
+    foreach ($items as $item) {
+        if ($item['pantry_qty'] !== null && (float) $item['pantry_qty'] > 0) {
+            $alreadyHaveCount++;
+        }
+    }
+}
 
 $estimatedTotal = 0.0;
 $unpricedCount = 0;
@@ -64,10 +93,14 @@ $remainingBudget = (float) $list['budget_amount'] - $estimatedTotal;
 $products = [];
 $members = [];
 if ($isOwner && $list['status'] === 'draft') {
-    $stmt = $pdo->prepare("SELECT product_id, product_name, default_unit
-                           FROM products
-                           WHERE household_id = :household_id AND is_active = 1
-                           ORDER BY product_name");
+    $stmt = $pdo->prepare("SELECT p.product_id, p.product_name, p.default_unit,
+                                  pan.quantity AS pantry_qty
+                           FROM products p
+                           LEFT JOIN pantry_items pan
+                                  ON pan.product_id = p.product_id
+                                 AND pan.household_id = p.household_id
+                           WHERE p.household_id = :household_id AND p.is_active = 1
+                           ORDER BY p.product_name");
     $stmt->execute([':household_id' => $householdId]);
     $products = $stmt->fetchAll();
 
@@ -208,6 +241,9 @@ require __DIR__ . '/../includes/header.php';
                             <option value="<?= e($product['product_id']) ?>"
                                 <?= selected_attr(old('product_id'), $product['product_id']) ?>>
                                 <?= e($product['product_name']) ?> (<?= e($product['default_unit']) ?>)
+                                <?php if ($product['pantry_qty'] !== null && (float) $product['pantry_qty'] > 0): ?>
+                                    &mdash; already have <?= e(format_qty($product['pantry_qty'])) ?> <?= e($product['default_unit']) ?>
+                                <?php endif; ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
@@ -241,6 +277,14 @@ require __DIR__ . '/../includes/header.php';
 <div class="card mb-4">
     <div class="card-body p-4">
         <h2 class="h5 mb-3">Grocery Items</h2>
+        <?php if ($alreadyHaveCount > 0): ?>
+            <div class="alert alert-warning">
+                <strong>Already have it:</strong>
+                <?= e((string) $alreadyHaveCount) ?> item<?= $alreadyHaveCount === 1 ? ' is' : 's are' ?>
+                already in the household pantry. Check before buying more.
+                <a href="<?= e(url('reports/?tab=pantry')) ?>" class="alert-link">View pantry</a>
+            </div>
+        <?php endif; ?>
         <?php if (!$items): ?>
             <p class="text-muted mb-0">No items have been added to this list yet.</p>
         <?php else: ?>
@@ -254,9 +298,41 @@ require __DIR__ . '/../includes/header.php';
                 <?php foreach ($items as $item): ?>
                     <?php $lineTotal = $item['estimated_price'] === null ? null : (float) $item['planned_qty'] * (float) $item['estimated_price']; ?>
                     <tr>
-                        <td class="fw-semibold"><?= e($item['product_name']) ?></td>
+                        <td>
+                            <div class="fw-semibold"><?= e($item['product_name']) ?></div>
+                            <?php if ($showPantryWarnings && $item['pantry_qty'] !== null): ?>
+                                <?php
+                                $pantryQty     = (float) $item['pantry_qty'];
+                                $pantryReorder = (float) $item['pantry_reorder'];
+                                ?>
+                                <?php if ($pantryQty <= 0): ?>
+                                    <div class="small text-muted">Pantry: out of stock</div>
+                                <?php elseif ($pantryReorder > 0 && $pantryQty <= $pantryReorder): ?>
+                                    <div class="small text-warning-emphasis">
+                                        Pantry: <?= e(format_qty($pantryQty)) ?> <?= e($item['default_unit']) ?> left
+                                        <span class="badge text-bg-warning">Low stock</span>
+                                    </div>
+                                <?php else: ?>
+                                    <div class="small text-danger">
+                                        &#9888; Already have <?= e(format_qty($pantryQty)) ?> <?= e($item['default_unit']) ?>
+                                        (<?= e(ucfirst((string) $item['pantry_location'])) ?>)
+                                    </div>
+                                <?php endif; ?>
+                            <?php endif; ?>
+                        </td>
                         <td><?= e(format_qty($item['planned_qty'])) ?> <?= e($item['default_unit']) ?></td>
-                        <td><?= e(format_money($item['estimated_price'])) ?></td>
+                        <td>
+                            <?= e(format_money($item['estimated_price'])) ?>
+                            <?php if ($item['usual_price'] !== null): ?>
+                                <div class="small text-muted">
+                                    Usual <?= e(format_money($item['usual_price'])) ?> ·
+                                    Lowest <?= e(format_money($item['lowest_price'])) ?> (<?= e($item['lowest_store']) ?>)
+                                </div>
+                                <?php if ($item['estimated_price'] !== null && (float) $item['estimated_price'] > (float) $item['usual_price'] + 0.004): ?>
+                                    <span class="badge text-bg-warning">Above usual price</span>
+                                <?php endif; ?>
+                            <?php endif; ?>
+                        </td>
                         <td><?= e(format_money($lineTotal)) ?></td>
                         <td>
                             <?= status_badge($item['priority']) ?>

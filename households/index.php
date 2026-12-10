@@ -90,6 +90,7 @@ $activeNav = 'households';
 require __DIR__ . '/../includes/header.php';
 ?>
 
+<div class="management-page households-page">
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
     <div>
         <h1 class="page-title mb-1">Household Management</h1>
@@ -108,7 +109,7 @@ require __DIR__ . '/../includes/header.php';
     <!-- CREATE HOUSEHOLD -->
     <div class="col-md-6">
 
-        <div class="card h-100 shadow-sm">
+        <div class="card management-action-card h-100 shadow-sm">
 
             <div class="card-body p-4">
 
@@ -177,7 +178,7 @@ require __DIR__ . '/../includes/header.php';
     <!-- JOIN HOUSEHOLD -->
     <div class="col-md-6">
 
-        <div class="card h-100 shadow-sm">
+        <div class="card management-action-card h-100 shadow-sm">
 
             <div class="card-body p-4">
 
@@ -234,7 +235,7 @@ require __DIR__ . '/../includes/header.php';
 
 <?php if ($householdDetails !== null && $householdDetails !== false): ?>
 
-    <div class="card shadow-sm mb-4">
+    <div class="card household-overview-card shadow-sm mb-4">
 
         <div class="card-body p-4">
 
@@ -427,7 +428,7 @@ require __DIR__ . '/../includes/header.php';
 
         <div class="table-responsive">
 
-            <table class="table table-hover align-middle mb-0">
+            <table class="table table-hover align-middle mb-0 management-table household-table">
 
                 <thead class="table-light">
 
@@ -591,4 +592,5 @@ require __DIR__ . '/../includes/header.php';
 
 <?php endif; ?>
 
+</div>
 <?php require __DIR__ . '/../includes/footer.php'; ?>

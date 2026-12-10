@@ -90,6 +90,7 @@ $activeNav = 'products';
 require __DIR__ . '/../includes/header.php';
 ?>
 
+<div class="management-page products-page">
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
         <h1 class="page-title mb-1">Household Products</h1>
@@ -370,7 +371,7 @@ require __DIR__ . '/../includes/header.php';
         <?php else: ?>
 
             <div class="table-responsive">
-                <table class="table table-hover align-middle">
+                <table class="table table-hover align-middle management-table product-table">
 
                     <thead>
                         <tr>
@@ -456,4 +457,5 @@ require __DIR__ . '/../includes/header.php';
     </div>
 </div>
 
+</div>
 <?php require __DIR__ . '/../includes/footer.php'; ?>

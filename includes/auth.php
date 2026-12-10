@@ -268,12 +268,6 @@ function get_active_household(): ?array
     return null;
 }
 
-function get_active_household_id(): ?int
-{
-    $household = get_active_household();
-    return $household === null ? null : (int) $household['household_id'];
-}
-
 /**
  * For pages that need a household: send the user to create/join one if they have none.
  */

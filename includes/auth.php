@@ -5,10 +5,9 @@
  * RESPONSIBILITY: who is logged in, which household they act in, and
  * what they are allowed to touch.
  * Sections: 1 Session/login state, 2 Membership & roles,
- *           3 Active household, 4 Record ownership.
+ *           3 Active household.
  *
- * Registration and login pages come in Phases 4-5; they will call
- * login_user() and logout_user() from here.
+ * Login and logout handlers use login_user() and logout_user().
  */
 
 // Log out after 2 hours without activity
@@ -268,12 +267,6 @@ function get_active_household(): ?array
     return null;
 }
 
-function get_active_household_id(): ?int
-{
-    $household = get_active_household();
-    return $household === null ? null : (int) $household['household_id'];
-}
-
 /**
  * For pages that need a household: send the user to create/join one if they have none.
  */
@@ -285,96 +278,4 @@ function require_active_household(): array
         redirect('households/');
     }
     return $household;
-}
-
-/* ================================================================
-   4. RECORD OWNERSHIP
-   Rule: knowing a record's ID is NOT permission. Always check that
-   the record belongs to the user's household before reading,
-   changing, or deleting it.
-   ================================================================ */
-
-/**
- * Tables that have a household_id column, and their primary key column.
- * Table names are checked against this list (never taken from user input).
- */
-function household_record_tables(): array
-{
-    return [
-        'products'     => 'product_id',
-        'budgets'      => 'budget_id',
-        'grocery_lists' => 'list_id',
-        'purchases'    => 'purchase_id',
-        'expenses'     => 'expense_id',
-        'pantry_items' => 'pantry_id',
-    ];
-}
-
-/**
- * Does this record belong to the household?  e.g. record_in_household('products', 12, 3)
- */
-function record_in_household(string $table, int $recordId, int $householdId): bool
-{
-    $tables = household_record_tables();
-    if (!isset($tables[$table])) {
-        throw new InvalidArgumentException('Table not allowed: ' . $table);
-    }
-    $idColumn = $tables[$table];
-
-    // $table and $idColumn come from the fixed list above, so this is safe.
-    $stmt = db()->prepare(
-        "SELECT 1 FROM `$table` WHERE `$idColumn` = :id AND household_id = :household_id LIMIT 1"
-    );
-    $stmt->execute([':id' => $recordId, ':household_id' => $householdId]);
-
-    return $stmt->fetchColumn() !== false;
-}
-
-/**
- * Stop with "404 Not Found" if the record is not in the household.
- * (404, not 403, so we do not reveal that the record exists elsewhere.)
- */
-function require_record_in_household(string $table, int $recordId, int $householdId): void
-{
-    if (!record_in_household($table, $recordId, $householdId)) {
-        abort(404);
-    }
-}
-
-/**
- * Does this list item belong to a list of the household?
- */
-function list_item_in_household(int $listItemId, int $householdId): bool
-{
-    $stmt = db()->prepare(
-        'SELECT 1
-           FROM grocery_list_items i
-           JOIN grocery_lists l ON l.list_id = i.list_id
-          WHERE i.list_item_id = :item_id AND l.household_id = :household_id
-          LIMIT 1'
-    );
-    $stmt->execute([':item_id' => $listItemId, ':household_id' => $householdId]);
-
-    return $stmt->fetchColumn() !== false;
-}
-
-/**
- * Actor 2 check: is this user the shopper assigned to this list?
- * (Used by the shopping pages and the transaction in later phases.)
- */
-function is_assigned_shopper(int $listId, ?int $userId = null): bool
-{
-    $userId = $userId ?? current_user_id();
-    if ($userId === null) {
-        return false;
-    }
-
-    $stmt = db()->prepare(
-        'SELECT 1 FROM grocery_lists
-          WHERE list_id = :list_id AND assigned_shopper_id = :user_id
-          LIMIT 1'
-    );
-    $stmt->execute([':list_id' => $listId, ':user_id' => $userId]);
-
-    return $stmt->fetchColumn() !== false;
 }

@@ -2,10 +2,9 @@
 <?php
 /**
  * SulAIt! - budgets/process.php
- * Phase 8: Budget Creation Handler
+ * Phase 8: Budget Management Handler
  *
- * Only Household Owners can create budgets.
- * Update and delete actions are intentionally not implemented.
+ * Household Owners can create, update, and delete eligible budgets.
  */
 
 require_once __DIR__ . '/../includes/bootstrap.php';

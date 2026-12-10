@@ -17,7 +17,140 @@ require_household_owner($householdId);
 $action = post_string('action');
 
 if ($action === 'update_list') {
-    $listId = post_int('list_id');
+    /* ===================== DELETE GROCERY LIST (Phase 16) ===================== */
+
+if ($action === 'delete_list') {
+    $deleteListId = post_int('list_id');
+    if ($deleteListId === null) {
+        flash_error('Invalid grocery list.');
+        redirect('lists/');
+    }
+
+    $stmt = $pdo->prepare(
+        'SELECT list_name, status FROM grocery_lists
+          WHERE list_id = :id AND household_id = :household_id AND created_by = :owner_id
+          LIMIT 1'
+    );
+    $stmt->execute([
+        ':id' => $deleteListId,
+        ':household_id' => $householdId,
+        ':owner_id' => $userId,
+    ]);
+    $listRow = $stmt->fetch();
+    if (!$listRow) {
+        abort(404);
+    }
+
+    try {
+        if (!in_list($listRow['status'], ['draft', 'cancelled'])) {
+            flash_error('Only draft or cancelled grocery lists can be deleted.');
+            redirect('lists/view.php?id=' . $deleteListId);
+        }
+
+        if (db_exists('SELECT 1 FROM purchases WHERE list_id = :id LIMIT 1', [':id' => $deleteListId])) {
+            flash_error('This list has a confirmed purchase and is part of your purchase history. It cannot be deleted.');
+            redirect('lists/view.php?id=' . $deleteListId);
+        }
+
+        $stmt = $pdo->prepare(
+            "DELETE FROM grocery_lists
+              WHERE list_id = :id AND household_id = :household_id
+                AND created_by = :owner_id AND status IN ('draft', 'cancelled')"
+        );
+        $stmt->execute([
+            ':id' => $deleteListId,
+            ':household_id' => $householdId,
+            ':owner_id' => $userId,
+        ]);
+
+        if ($stmt->rowCount() === 1) {
+            flash_success('Grocery list "' . $listRow['list_name'] . '" and its pending items were deleted.');
+        } else {
+            flash_error('The grocery list could not be deleted. Its status may have changed.');
+        }
+    } catch (PDOException $ex) {
+        if (is_foreign_key_delete_error($ex)) {
+            flash_error('This grocery list is referenced by purchase history and cannot be deleted.');
+        } else {
+            log_exception($ex, 'delete household grocery list');
+            flash_error('The grocery list could not be deleted. Please try again.');
+        }
+    }
+    redirect('lists/');
+}
+
+/* ===================== DELETE GROCERY LIST ITEM (Phase 16) ===================== */
+
+if ($action === 'delete_item') {
+    $deleteListId = post_int('list_id');
+    $itemId = post_int('list_item_id');
+    if ($deleteListId === null || $itemId === null) {
+        flash_error('Invalid grocery list item.');
+        redirect('lists/');
+    }
+
+    $stmt = $pdo->prepare(
+        "SELECT l.status AS list_status, i.item_status, p.product_name
+           FROM grocery_list_items i
+           JOIN grocery_lists l ON l.list_id = i.list_id
+           JOIN products p ON p.product_id = i.product_id
+          WHERE i.list_item_id = :item_id AND l.list_id = :list_id
+            AND l.household_id = :household_id AND l.created_by = :owner_id
+          LIMIT 1"
+    );
+    $stmt->execute([
+        ':item_id' => $itemId,
+        ':list_id' => $deleteListId,
+        ':household_id' => $householdId,
+        ':owner_id' => $userId,
+    ]);
+    $itemRow = $stmt->fetch();
+    if (!$itemRow) {
+        abort(404);
+    }
+
+    try {
+        if ($itemRow['list_status'] !== 'draft' || $itemRow['item_status'] !== 'pending') {
+            flash_error('Only pending items on draft grocery lists can be deleted.');
+            redirect('lists/view.php?id=' . $deleteListId);
+        }
+
+        if (db_exists('SELECT 1 FROM purchase_items WHERE list_item_id = :id LIMIT 1', [':id' => $itemId])) {
+            flash_error('This item is linked to a confirmed purchase and cannot be deleted.');
+            redirect('lists/view.php?id=' . $deleteListId);
+        }
+
+        $stmt = $pdo->prepare(
+            "DELETE i FROM grocery_list_items i
+             JOIN grocery_lists l ON l.list_id = i.list_id
+             WHERE i.list_item_id = :item_id AND i.list_id = :list_id
+               AND l.household_id = :household_id AND l.created_by = :owner_id
+               AND l.status = 'draft' AND i.item_status = 'pending'"
+        );
+        $stmt->execute([
+            ':item_id' => $itemId,
+            ':list_id' => $deleteListId,
+            ':household_id' => $householdId,
+            ':owner_id' => $userId,
+        ]);
+
+        if ($stmt->rowCount() === 1) {
+            flash_success('"' . $itemRow['product_name'] . '" was removed from the grocery list.');
+        } else {
+            flash_error('The item could not be deleted. Its status may have changed.');
+        }
+    } catch (PDOException $ex) {
+        if (is_foreign_key_delete_error($ex)) {
+            flash_error('This item is referenced by purchase history and cannot be deleted.');
+        } else {
+            log_exception($ex, 'delete grocery list item');
+            flash_error('The item could not be deleted. Please try again.');
+        }
+    }
+    redirect('lists/view.php?id=' . $deleteListId);
+}
+
+$listId = post_int('list_id');
     $listName = post_string('list_name');
     $budgetId = post_int('budget_id');
     if ($listId === null || !length_between($listName, 2, 100) || $budgetId === null) {

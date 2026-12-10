@@ -303,6 +303,16 @@ require __DIR__ . '/../includes/header.php';
                                     </form>
                                 </details>
                             <?php endif; ?>
+                            <?php if ($isOwner && $list['status'] === 'draft' && $item['item_status'] === 'pending'): ?>
+                                <form method="post" action="<?= e(url('lists/process.php')) ?>" class="mt-2"
+                                      onsubmit="return confirm('Remove this item from the grocery list?');">
+                                    <?= csrf_field() ?>
+                                    <input type="hidden" name="action" value="delete_item">
+                                    <input type="hidden" name="list_id" value="<?= e($listId) ?>">
+                                    <input type="hidden" name="list_item_id" value="<?= e($item['list_item_id']) ?>">
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">Delete Item</button>
+                                </form>
+                            <?php endif; ?>
                         </td>
                     </tr>
                 <?php endforeach; ?>
@@ -336,6 +346,22 @@ require __DIR__ . '/../includes/header.php';
                 <button class="btn btn-success" type="submit">Mark as Ready</button>
             </form>
         <?php endif; ?>
+    </div>
+</div>
+<?php endif; ?>
+
+<?php if ($isOwner && in_array($list['status'], ['draft', 'cancelled'], true)): ?>
+<div class="card mt-4 border-danger-subtle">
+    <div class="card-body p-4">
+        <h2 class="h5 text-danger">Delete Grocery List</h2>
+        <p class="text-muted">Only draft or cancelled lists without a confirmed purchase can be deleted. Their list items will also be removed.</p>
+        <form method="post" action="<?= e(url('lists/process.php')) ?>"
+              onsubmit="return confirm('Permanently delete this grocery list and its items?');">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="delete_list">
+            <input type="hidden" name="list_id" value="<?= e($listId) ?>">
+            <button class="btn btn-outline-danger" type="submit">Delete Grocery List</button>
+        </form>
     </div>
 </div>
 <?php endif; ?>

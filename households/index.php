@@ -394,6 +394,25 @@ require __DIR__ . '/../includes/header.php';
 
     <?php endif; ?>
 
+    <?php if ($isOwner): ?>
+        <div class="card shadow-sm mb-4 border-danger-subtle">
+            <div class="card-body p-4">
+                <h3 class="h5 text-danger">Delete Household</h3>
+                <p class="text-muted small">
+                    This is permanent. A household can only be deleted when you are its only member
+                    and it has no products, budgets, grocery lists, purchases, expenses, or pantry records.
+                </p>
+                <form method="post" action="<?= e(url('households/process.php')) ?>"
+                      onsubmit="return confirm('Permanently delete this empty household? This cannot be undone.');">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="household_id" value="<?= e((string) $householdId) ?>">
+                    <button type="submit" class="btn btn-outline-danger">Delete Household</button>
+                </form>
+            </div>
+        </div>
+    <?php endif; ?>
+
     <!-- =====================================================
          HOUSEHOLD MEMBERS
          ===================================================== -->

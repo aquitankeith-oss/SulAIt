@@ -393,6 +393,13 @@ require __DIR__ . '/../includes/header.php';
                                             <button class="btn btn-primary btn-sm" type="submit">Save Changes</button>
                                         </form>
                                     </details>
+                                    <form method="post" action="<?= e(url('budgets/process.php')) ?>" class="mt-2"
+                                          onsubmit="return confirm('Delete this budget? Budgets with expenses or grocery lists cannot be deleted.');">
+                                        <?= csrf_field() ?>
+                                        <input type="hidden" name="action" value="delete">
+                                        <input type="hidden" name="budget_id" value="<?= e($budget['budget_id']) ?>">
+                                        <button class="btn btn-sm btn-outline-danger" type="submit">Delete Budget</button>
+                                    </form>
                                 </td>
                                 <?php endif; ?>
 

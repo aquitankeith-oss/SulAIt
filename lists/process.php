@@ -15,8 +15,7 @@ require_household_owner($householdId);
 
 $action = post_string('action');
 
-if ($action === 'update_list') {
-    /* ===================== DELETE GROCERY LIST (Phase 16) ===================== */
+/* ===================== DELETE GROCERY LIST (Phase 16) ===================== */
 
 if ($action === 'delete_list') {
     $deleteListId = post_int('list_id');
@@ -149,7 +148,8 @@ if ($action === 'delete_item') {
     redirect('lists/view.php?id=' . $deleteListId);
 }
 
-$listId = post_int('list_id');
+if ($action === 'update_list') {
+    $listId = post_int('list_id');
     $listName = post_string('list_name');
     $budgetId = post_int('budget_id');
     if ($listId === null || !length_between($listName, 2, 100) || $budgetId === null) {

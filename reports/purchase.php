@@ -53,7 +53,7 @@ $activeNav = 'reports';
 require __DIR__ . '/../includes/header.php';
 ?>
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
-    <div><h1 class="h3 mb-1">Purchase Details</h1><p class="text-muted mb-0"><?= e($purchase['list_name']) ?></p></div>
+    <div><h1 class="page-title mb-1">Purchase Details</h1><p class="text-muted mb-0"><?= e($purchase['list_name']) ?></p></div>
     <a class="btn btn-outline-secondary" href="<?= e(url('reports/?tab=purchases')) ?>">Back to Reports</a>
 </div>
 

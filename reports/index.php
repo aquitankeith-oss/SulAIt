@@ -130,7 +130,7 @@ require __DIR__ . '/../includes/header.php';
 
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
     <div>
-        <h1 class="h3 mb-1">Reports & Pantry</h1>
+        <h1 class="page-title mb-1">Reports & Pantry</h1>
         <p class="text-muted mb-0">Review household purchases, expenses, price trends, and available stock.</p>
     </div>
     <div class="d-flex gap-2 flex-wrap">

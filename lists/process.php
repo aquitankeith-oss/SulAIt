@@ -3,6 +3,8 @@
  * SulAIt! - lists/process.php
  * Phase 9: Create lists, add items, assign shopper and mark ready.
  * Update and delete operations are intentionally not implemented.
+ * Phase 10: draft list and item updates.
+ * Phase 14: already-have-it pantry warning after adding an item.
  */
 require_once __DIR__ . '/../includes/bootstrap.php';
 require_login();
@@ -217,12 +219,47 @@ if ($action === 'add_item') {
             ':priority' => $priority,
         ]);
         flash_success('Grocery item added.');
+        $itemAdded = true;
     } catch (PDOException $ex) {
+        $itemAdded = false;
         if ($ex->getCode() === '23000') {
             flash_error('That product is already included in this grocery list. The database allows each product only once per list.');
         } else {
             log_exception($ex, 'add grocery list item');
             flash_error('The grocery item could not be added.');
+        }
+    }
+
+    // Phase 14: already-have-it warning (pantry lookup). The item is still added;
+    // this only reminds the owner that the household has some at home.
+    if ($itemAdded) {
+        try {
+            $stmt = $pdo->prepare("SELECT pa.quantity, pa.reorder_level, pa.storage_location,
+                                          p.product_name, p.default_unit
+                                   FROM pantry_items pa
+                                   JOIN products p
+                                     ON p.product_id = pa.product_id
+                                    AND p.household_id = pa.household_id
+                                   WHERE pa.household_id = :household_id
+                                     AND pa.product_id = :product_id
+                                     AND pa.quantity > 0
+                                   LIMIT 1");
+            $stmt->execute([':household_id' => $householdId, ':product_id' => $productId]);
+            $pantry = $stmt->fetch();
+
+            if ($pantry) {
+                $isLow = (float) $pantry['reorder_level'] > 0
+                      && (float) $pantry['quantity'] <= (float) $pantry['reorder_level'];
+                flash_set(
+                    $isLow ? 'info' : 'warning',
+                    ($isLow ? 'Low stock: ' : 'Already have it: ')
+                    . 'the pantry has ' . format_qty($pantry['quantity']) . ' ' . $pantry['default_unit']
+                    . ' of ' . $pantry['product_name'] . ' (' . $pantry['storage_location'] . ').'
+                    . ($isLow ? ' Buying more makes sense.' : ' You may not need to buy more.')
+                );
+            }
+        } catch (PDOException $ex) {
+            log_exception($ex, 'pantry lookup after adding grocery item');
         }
     }
     redirect('lists/view.php?id=' . $listId);

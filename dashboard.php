@@ -111,10 +111,10 @@ $modules = [
     [
         'title' => 'Reports',
         'path'  => 'reports/',
-        'built' => false,
+        'built' => true,
         'roles' => ['owner', 'member'],
-        'owner'  => 'Review spending and price history.',
-        'member' => 'Review spending and price history.',
+        'owner'  => 'Review spending, price history and manage the pantry.',
+        'member' => 'Review spending, price history and the pantry.',
     ],
 ];
 

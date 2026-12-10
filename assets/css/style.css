@@ -775,3 +775,39 @@ body:has(.auth-page) .footer-sulait{background:transparent;border-top:0}
 .shopping-pantry-note .pantry-note-low{color:#9a641c}
 .shopping-pantry-note .pantry-note-expiring{color:#a45b19}
 .shopping-pantry-note .pantry-note-expired{color:#a13e36}
+
+/* Stage 14 — budget progress and spending alerts */
+.budget-spent-cell { min-width: 150px; }
+.budget-progress-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: .5rem;
+    margin-top: .2rem;
+    color: #68766d;
+    font-size: .72rem;
+    font-weight: 650;
+}
+.budget-progress-alert { color: #9a641c; }
+.budget-progress-track {
+    width: 100%;
+    height: .45rem;
+    margin-top: .35rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #e9eee7;
+}
+.budget-progress-fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    transition: width .2s ease;
+}
+.budget-progress-success { background: #3d8b60; }
+.budget-progress-warning { background: #d49a35; }
+.budget-progress-danger { background: #b94b3d; }
+@media (max-width: 767.98px) {
+    .budget-spent-cell { min-width: 135px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .budget-progress-fill { transition: none; }
+}

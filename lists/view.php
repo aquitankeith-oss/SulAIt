@@ -61,6 +61,18 @@ foreach ($items as $item) {
 }
 $remainingBudget = (float) $list['budget_amount'] - $estimatedTotal;
 
+// Pantry lookup for the already-have-it warning on each planned grocery item.
+$pantryLookupStmt = $pdo->prepare(
+    "SELECT product_id, quantity, storage_location, expiry_date
+       FROM pantry_items
+      WHERE household_id = :household_id"
+);
+$pantryLookupStmt->execute([':household_id' => $householdId]);
+$pantryByProduct = [];
+foreach ($pantryLookupStmt->fetchAll() as $pantryRow) {
+    $pantryByProduct[(int) $pantryRow['product_id']] = $pantryRow;
+}
+
 $products = [];
 $members = [];
 if ($isOwner && $list['status'] === 'draft') {
@@ -254,7 +266,17 @@ require __DIR__ . '/../includes/header.php';
                 <?php foreach ($items as $item): ?>
                     <?php $lineTotal = $item['estimated_price'] === null ? null : (float) $item['planned_qty'] * (float) $item['estimated_price']; ?>
                     <tr>
-                        <td class="fw-semibold"><?= e($item['product_name']) ?></td>
+                        <td class="fw-semibold">
+                            <?= e($item['product_name']) ?>
+                            <?php $pantryMatch = $pantryByProduct[(int) $item['product_id']] ?? null; ?>
+                            <?php if ($pantryMatch !== null): ?>
+                                <div class="small <?= (float)$pantryMatch['quantity'] > 0 ? 'text-success' : 'text-warning' ?>">
+                                    <?= (float)$pantryMatch['quantity'] > 0
+                                        ? 'Already have ' . e(format_qty($pantryMatch['quantity'])) . ' ' . e($item['default_unit']) . ' (' . e($pantryMatch['storage_location']) . ')'
+                                        : 'Pantry record exists — currently out of stock' ?>
+                                </div>
+                            <?php endif; ?>
+                        </td>
                         <td><?= e(format_qty($item['planned_qty'])) ?> <?= e($item['default_unit']) ?></td>
                         <td><?= e(format_money($item['estimated_price'])) ?></td>
                         <td><?= e(format_money($lineTotal)) ?></td>

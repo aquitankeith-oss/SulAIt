@@ -123,9 +123,6 @@ require __DIR__ . '/includes/header.php';
                 </div>
                 <div class="auth-card">
                     <div class="card-body">
-                <h1 class="h3 mb-1 text-center">Welcome back</h1>
-                <p class="text-muted text-center mb-4">Log in to plan smarter groceries with SulAIt!</p>
-
                 <?php if (!empty($errors)): ?>
                     <div class="alert alert-danger" role="alert">
                         <?php foreach ($errors as $key => $msg): ?>
@@ -166,9 +163,6 @@ require __DIR__ . '/includes/header.php';
                     <button type="submit" class="btn btn-primary auth-submit w-100">Log in <span aria-hidden="true">→</span></button>
                 </form>
 
-                <p class="text-center mt-3 mb-0">
-                    New to SulAIt!? <a href="<?= e(url('register.php')) ?>">Create an account</a>
-                </p>
             </div>
                 </div>
                 <p class="auth-switch">New to SulAIt!? <a href="<?= e(url('register.php')) ?>">Create an account</a></p>

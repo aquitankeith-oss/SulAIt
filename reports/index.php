@@ -257,9 +257,9 @@ require __DIR__ . '/../includes/header.php';
         <div class="table-responsive"><table class="table table-hover align-middle">
             <thead><tr><th>Product</th><th>Quantity</th><th>Storage</th><th>Expiration</th><th>Reorder level</th><th>Status</th><th>Update</th></tr></thead>
             <tbody><?php foreach ($pantryItems as $item): ?>
-                <tr>
+                <tr class="<?= (int)$item['is_low'] === 1 ? 'pantry-stock-low' : '' ?>">
                     <td><span class="pantry-product-name"><?= e($item['product_name']) ?></span><div class="small text-muted"><?= e($item['default_unit']) ?></div></td>
-                    <td><?= e(format_qty($item['quantity'])) ?></td><td><?= e(ucfirst($item['storage_location'])) ?></td>
+                    <td><?= e(format_qty($item['quantity'])) ?></td><td><span class="pantry-storage"><?= e(ucfirst($item['storage_location'])) ?></span></td>
                     <td><?= $item['expiry_date'] ? e(format_date($item['expiry_date'])) : '—' ?><?php if ($item['expiry_date'] && $item['expiry_date'] < date('Y-m-d')): ?><div class="pantry-expired">Expired</div><?php endif; ?></td>
                     <td><?= e(format_qty($item['reorder_level'])) ?></td>
                     <td><?= (int)$item['is_low'] === 1 ? '<span class="badge text-bg-warning">Low stock</span>' : '<span class="badge text-bg-success">In stock</span>' ?></td>

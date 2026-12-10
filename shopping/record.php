@@ -65,16 +65,26 @@ try {
 
     if ($list !== false) {
         $stmt = $pdo->prepare(
-            "SELECT i.list_item_id, i.planned_qty, i.estimated_price,
+            "SELECT i.list_item_id, i.product_id, i.planned_qty, i.estimated_price,
                     i.priority, i.item_status,
-                    p.product_name, p.default_unit
+                    p.product_name, p.default_unit,
+                    pantry.quantity AS pantry_quantity,
+                    pantry.storage_location AS pantry_storage_location,
+                    pantry.expiry_date AS pantry_expiry_date,
+                    pantry.reorder_level AS pantry_reorder_level
                FROM grocery_list_items i
                JOIN products p ON p.product_id = i.product_id
+               LEFT JOIN pantry_items pantry
+                      ON pantry.product_id = i.product_id
+                     AND pantry.household_id = :household_id
               WHERE i.list_id = :list_id
               ORDER BY CASE WHEN i.priority = 'essential' THEN 0 ELSE 1 END,
                        p.product_name"
         );
-        $stmt->execute([':list_id' => $listId]);
+        $stmt->execute([
+            ':household_id' => $householdId,
+            ':list_id' => $listId,
+        ]);
         $items = $stmt->fetchAll();
     }
 } catch (PDOException $ex) {
@@ -655,7 +665,35 @@ require __DIR__ . '/../includes/header.php';
                         <?php foreach ($rows as $row): ?>
                             <?php $item = $row['item']; $id = $row['id']; ?>
                             <tr data-item>
-                                <td class="fw-semibold"><?= e($item['product_name']) ?></td>
+                                <td class="fw-semibold">
+                                    <?= e($item['product_name']) ?>
+                                    <?php if ($item['pantry_quantity'] !== null): ?>
+                                        <?php
+                                        $pantryQty = (float) $item['pantry_quantity'];
+                                        $pantryExpiry = $item['pantry_expiry_date'];
+                                        $pantryExpired = $pantryExpiry !== null && $pantryExpiry < date('Y-m-d');
+                                        $pantryExpiringSoon = $pantryExpiry !== null
+                                            && $pantryExpiry >= date('Y-m-d')
+                                            && $pantryExpiry <= date('Y-m-d', strtotime('+7 days'));
+                                        $pantryLow = $pantryQty <= (float) $item['pantry_reorder_level'];
+                                        ?>
+                                        <div class="shopping-pantry-note">
+                                            <span>Pantry: <?= e(format_qty($item['pantry_quantity'])) ?> <?= e($item['default_unit']) ?></span>
+                                            <span><?= e(ucfirst($item['pantry_storage_location'])) ?></span>
+                                            <?php if ($pantryQty <= 0): ?>
+                                                <strong class="pantry-note-low">Out of stock</strong>
+                                            <?php elseif ($pantryExpired): ?>
+                                                <strong class="pantry-note-expired">Expired <?= e(format_date($pantryExpiry)) ?></strong>
+                                            <?php elseif ($pantryExpiringSoon): ?>
+                                                <strong class="pantry-note-expiring">Expires <?= e(format_date($pantryExpiry)) ?></strong>
+                                            <?php elseif ($pantryLow): ?>
+                                                <strong class="pantry-note-low">Low stock</strong>
+                                            <?php else: ?>
+                                                <strong class="pantry-note-stock">On hand</strong>
+                                            <?php endif; ?>
+                                        </div>
+                                    <?php endif; ?>
+                                </td>
                                 <td><?= e(format_qty($item['planned_qty'])) ?> <?= e($item['default_unit']) ?></td>
                                 <td><?= e(format_money($item['estimated_price'])) ?></td>
                                 <td><?= status_badge($item['priority']) ?></td>

@@ -1,11 +1,12 @@
-
 <?php
 /**
  * SulAIt! - products/process.php
- * Phase 7: Product Creation Handler
+ * Phase 7: Product creation and update.
+ * Phase 11: Product deletion.
  *
- * Only Household Owners can create products.
- * Update and delete actions are intentionally not implemented.
+ * Only Household Owners can create, update or delete products.
+ * A product that is used anywhere (purchase history, price history, grocery
+ * lists, pantry) can never be deleted: deactivate it instead.
  */
 
 require_once __DIR__ . '/../includes/bootstrap.php';
@@ -80,6 +81,64 @@ if ($action === 'update') {
     redirect('products/');
 }
 
+// ===================== DELETE PRODUCT (Phase 11) =====================
+if ($action === 'delete') {
+    $productId = post_int('product_id');
+    if ($productId === null) {
+        flash_error('Invalid product.');
+        redirect('products/');
+    }
+
+    // Ownership: the product must belong to the active household (404 otherwise).
+    $stmt = $pdo->prepare('SELECT product_name FROM products WHERE product_id = :id AND household_id = :household_id LIMIT 1');
+    $stmt->execute([':id' => $productId, ':household_id' => $householdId]);
+    $productName = $stmt->fetchColumn();
+    if ($productName === false) {
+        abort(404);
+    }
+
+    try {
+        // 1. Purchase or price history: never deletable, deactivate instead.
+        if (db_exists('SELECT 1 FROM purchase_items WHERE product_id = :id LIMIT 1', [':id' => $productId])
+            || db_exists('SELECT 1 FROM price_history WHERE product_id = :id LIMIT 1', [':id' => $productId])) {
+            flash_error('"' . $productName . '" has purchase or price history and cannot be deleted. '
+                . 'Edit the product and untick "Active product" to deactivate it instead.');
+            redirect('products/');
+        }
+
+        // 2. Still on a grocery list or in the pantry.
+        if (db_exists('SELECT 1 FROM grocery_list_items WHERE product_id = :id LIMIT 1', [':id' => $productId])) {
+            flash_error('"' . $productName . '" is used on a grocery list. Remove it from those lists first, '
+                . 'or deactivate the product instead.');
+            redirect('products/');
+        }
+        if (db_exists('SELECT 1 FROM pantry_items WHERE product_id = :id AND household_id = :household_id LIMIT 1',
+                [':id' => $productId, ':household_id' => $householdId])) {
+            flash_error('"' . $productName . '" is in your pantry records and cannot be deleted. '
+                . 'Deactivate the product instead.');
+            redirect('products/');
+        }
+
+        // 3. Safe to delete. The foreign keys are still the final safeguard.
+        $stmt = $pdo->prepare('DELETE FROM products WHERE product_id = :id AND household_id = :household_id');
+        $stmt->execute([':id' => $productId, ':household_id' => $householdId]);
+
+        if ($stmt->rowCount() === 1) {
+            flash_success('Product "' . $productName . '" was deleted.');
+        } else {
+            flash_error('The product could not be deleted. It may already have been removed.');
+        }
+    } catch (PDOException $ex) {
+        if (is_foreign_key_delete_error($ex)) {
+            flash_error('"' . $productName . '" is still used by other records and cannot be deleted. '
+                . 'Deactivate it instead.');
+        } else {
+            log_exception($ex, 'delete household product');
+            flash_error('The product could not be deleted. Please try again.');
+        }
+    }
+    redirect('products/');
+}
 
 if ($action !== 'create') {
     flash_error('Invalid product action.');

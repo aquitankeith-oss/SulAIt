@@ -1,10 +1,10 @@
-
 <?php
 /**
  * SulAIt! - products/index.php
  * Phase 7: Household Product Management
+ * Phase 11: Delete button (with confirmation) for the Household Owner.
  *
- * Household Owners can add products.
+ * Household Owners can add, edit and delete products.
  * Household Members can view and search products.
  */
 
@@ -433,6 +433,15 @@ require __DIR__ . '/../includes/header.php';
                                             <button class="btn btn-primary btn-sm" type="submit">Save Changes</button>
                                         </form>
                                     </details>
+
+                                    <!-- Phase 11: delete (POST + CSRF + confirmation) -->
+                                    <form method="post" action="<?= e(url('products/process.php')) ?>" class="mt-2"
+                                          data-confirm="<?= e('Delete the product "' . $product['product_name'] . '"? This cannot be undone. Products with purchase history cannot be deleted; deactivate them instead.') ?>">
+                                        <?= csrf_field() ?>
+                                        <input type="hidden" name="action" value="delete">
+                                        <input type="hidden" name="product_id" value="<?= e($product['product_id']) ?>">
+                                        <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                                    </form>
                                 </td>
                                 <?php endif; ?>
                             </tr>

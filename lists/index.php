@@ -2,6 +2,7 @@
 /**
  * SulAIt! - lists/index.php
  * Phase 9: Grocery List Management
+ * Phase 11: Delete button (with confirmation) for draft/cancelled lists.
  */
 require_once __DIR__ . '/../includes/bootstrap.php';
 require_login();
@@ -158,9 +159,20 @@ require __DIR__ . '/../includes/header.php';
                         <td><?= e(format_money($list['estimated_total'])) ?></td>
                         <td><?= e($list['shopper_name'] ?? 'Not assigned') ?></td>
                         <td><?= status_badge($list['status']) ?></td>
-                        <td class="text-end">
+                        <td class="text-end text-nowrap">
                             <a class="btn btn-sm btn-outline-primary"
                                href="<?= e(url('lists/view.php?id=' . (int) $list['list_id'])) ?>">View</a>
+
+                            <?php if ($isOwner && in_array($list['status'], ['draft', 'cancelled'], true)): ?>
+                                <!-- Phase 11: delete (POST + CSRF + confirmation) -->
+                                <form method="post" action="<?= e(url('lists/process.php')) ?>" class="d-inline"
+                                      data-confirm="<?= e('Delete the grocery list "' . $list['list_name'] . '" and all of its items? This cannot be undone.') ?>">
+                                    <?= csrf_field() ?>
+                                    <input type="hidden" name="action" value="delete_list">
+                                    <input type="hidden" name="list_id" value="<?= e((int) $list['list_id']) ?>">
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                                </form>
+                            <?php endif; ?>
                         </td>
                     </tr>
                 <?php endforeach; ?>

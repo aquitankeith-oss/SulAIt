@@ -1,14 +1,15 @@
-
 <?php
 /**
  * SulAIt! - households/index.php
  * Phase 6: Household Management
+ * Phase 11: Owner-only "Delete Household" section
  *
  * RESPONSIBILITY:
  * - Create a household
  * - Join a household using an invitation code
  * - Display household information and members
  * - Allow the owner to edit household information
+ * - Allow the owner to delete an empty household
  */
 
 require_once __DIR__ . '/../includes/bootstrap.php';
@@ -384,6 +385,48 @@ require __DIR__ . '/../includes/header.php';
 
                     <button type="submit" class="btn btn-primary mt-3">
                         Save Changes
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    <?php endif; ?>
+
+    <!-- =====================================================
+         DELETE HOUSEHOLD (OWNER ONLY) - Phase 11
+         ===================================================== -->
+
+    <?php if ($isOwner): ?>
+
+        <div class="card shadow-sm mb-4 border-danger-subtle">
+
+            <div class="card-body p-4">
+
+                <h3 class="h5 text-danger">Delete Household</h3>
+
+                <p class="text-muted small">
+                    A household can only be deleted when it is empty: you are its only member and it has
+                    no products, budgets, grocery lists, purchases, expenses or pantry records.
+                    This protects your financial history. This cannot be undone.
+                </p>
+
+                <form method="post"
+                      action="<?= e(url('households/process.php')) ?>"
+                      data-confirm="<?= e('Delete the household "' . $householdDetails['household_name'] . '"? This cannot be undone.') ?>">
+
+                    <?= csrf_field() ?>
+
+                    <input type="hidden" name="action" value="delete">
+
+                    <input type="hidden"
+                           name="household_id"
+                           value="<?= e((string) $householdId) ?>">
+
+                    <button type="submit" class="btn btn-outline-danger">
+                        Delete Household
                     </button>
 
                 </form>

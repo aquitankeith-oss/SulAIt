@@ -338,6 +338,29 @@ function log_exception(Throwable $e, string $context = ''): void
 }
 
 /**
+ * Does this query return at least one row?  Used for "is this record still
+ * referenced?" checks before a delete.
+ * The SQL must use named placeholders; values are always bound, never joined in.
+ */
+function db_exists(string $sql, array $params = []): bool
+{
+    $stmt = db()->prepare($sql);
+    $stmt->execute($params);
+    return $stmt->fetchColumn() !== false;
+}
+
+/**
+ * True when a PDOException is MySQL error 1451: "Cannot delete or update a
+ * parent row: a foreign key constraint fails". Delete handlers use it to show
+ * a friendly message instead of a generic failure.
+ */
+function is_foreign_key_delete_error(PDOException $e): bool
+{
+    $driverCode = $e->errorInfo[1] ?? null;
+    return $e->getCode() === '23000' && (int) $driverCode === 1451;
+}
+
+/**
  * Stop the request with an error page (403, 404, 500).
  * Call it BEFORE the page includes header.php, so no HTML is sent twice.
  */

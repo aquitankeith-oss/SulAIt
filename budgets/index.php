@@ -1,10 +1,10 @@
-
 <?php
 /**
  * SulAIt! - budgets/index.php
  * Phase 8: Household Budget Management
+ * Phase 11: Delete button (with confirmation) for the Household Owner.
  *
- * Household Owners can create and view budgets.
+ * Household Owners can create, edit, delete and view budgets.
  * Household Members can view budgets.
  *
  * Remaining budget is calculated from expenses and is never stored.
@@ -393,6 +393,15 @@ require __DIR__ . '/../includes/header.php';
                                             <button class="btn btn-primary btn-sm" type="submit">Save Changes</button>
                                         </form>
                                     </details>
+
+                                    <!-- Phase 11: delete (POST + CSRF + confirmation) -->
+                                    <form method="post" action="<?= e(url('budgets/process.php')) ?>" class="mt-2"
+                                          data-confirm="<?= e('Delete the budget "' . $budget['budget_name'] . '"? This cannot be undone. Budgets with grocery lists or expenses cannot be deleted.') ?>">
+                                        <?= csrf_field() ?>
+                                        <input type="hidden" name="action" value="delete">
+                                        <input type="hidden" name="budget_id" value="<?= e($budget['budget_id']) ?>">
+                                        <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                                    </form>
                                 </td>
                                 <?php endif; ?>
 

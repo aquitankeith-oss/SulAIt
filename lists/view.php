@@ -2,6 +2,8 @@
 /**
  * SulAIt! - lists/view.php
  * Grocery list details, item planning and shopper assignment.
+ * Phase 11: delete a pending item (draft lists) and delete the whole list
+ *           (draft or cancelled lists only), both POST + CSRF + confirmation.
  */
 require_once __DIR__ . '/../includes/bootstrap.php';
 require_login();
@@ -280,6 +282,16 @@ require __DIR__ . '/../includes/header.php';
                                         <button class="btn btn-primary btn-sm" type="submit">Save Item</button>
                                     </form>
                                 </details>
+
+                                <!-- Phase 11: delete item (POST + CSRF + confirmation) -->
+                                <form method="post" action="<?= e(url('lists/process.php')) ?>" class="mt-2"
+                                      data-confirm="<?= e('Remove "' . $item['product_name'] . '" from this grocery list?') ?>">
+                                    <?= csrf_field() ?>
+                                    <input type="hidden" name="action" value="delete_item">
+                                    <input type="hidden" name="list_id" value="<?= e($listId) ?>">
+                                    <input type="hidden" name="list_item_id" value="<?= e($item['list_item_id']) ?>">
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">Delete Item</button>
+                                </form>
                             <?php endif; ?>
                         </td>
                     </tr>
@@ -314,6 +326,26 @@ require __DIR__ . '/../includes/header.php';
                 <button class="btn btn-success" type="submit">Mark as Ready</button>
             </form>
         <?php endif; ?>
+    </div>
+</div>
+<?php endif; ?>
+
+<?php if ($isOwner && in_array($list['status'], ['draft', 'cancelled'], true)): ?>
+<!-- Phase 11: delete the whole list (items are removed with it) -->
+<div class="card mt-4 border-danger-subtle">
+    <div class="card-body p-4">
+        <h2 class="h5 text-danger">Delete This Grocery List</h2>
+        <p class="text-muted">
+            This permanently removes the list and all of its items. Lists that are ready or completed,
+            or that have a confirmed purchase, cannot be deleted.
+        </p>
+        <form method="post" action="<?= e(url('lists/process.php')) ?>"
+              data-confirm="<?= e('Delete the grocery list "' . $list['list_name'] . '" and all of its items? This cannot be undone.') ?>">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="delete_list">
+            <input type="hidden" name="list_id" value="<?= e($listId) ?>">
+            <button class="btn btn-outline-danger" type="submit">Delete Grocery List</button>
+        </form>
     </div>
 </div>
 <?php endif; ?>

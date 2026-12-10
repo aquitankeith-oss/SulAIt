@@ -1,11 +1,12 @@
-
 <?php
 /**
  * SulAIt! - budgets/process.php
- * Phase 8: Budget Creation Handler
+ * Phase 8: Budget creation and update.
+ * Phase 11: Budget deletion.
  *
- * Only Household Owners can create budgets.
- * Update and delete actions are intentionally not implemented.
+ * Only Household Owners can create, update or delete budgets.
+ * A budget that has grocery lists or recorded expenses can never be deleted,
+ * because that would erase financial history.
  */
 
 require_once __DIR__ . '/../includes/bootstrap.php';
@@ -65,6 +66,59 @@ if ($action === 'update') {
     } catch (PDOException $ex) {
         log_exception($ex, 'update household budget');
         flash_error('The budget could not be updated.');
+    }
+    redirect('budgets/');
+}
+
+/* ===================== DELETE BUDGET (Phase 11) ===================== */
+
+if ($action === 'delete') {
+    $budgetId = post_int('budget_id');
+    if ($budgetId === null) {
+        flash_error('Invalid budget.');
+        redirect('budgets/');
+    }
+
+    // Ownership: the budget must belong to the active household (404 otherwise).
+    $stmt = $pdo->prepare('SELECT budget_name FROM budgets WHERE budget_id = :id AND household_id = :household_id LIMIT 1');
+    $stmt->execute([':id' => $budgetId, ':household_id' => $householdId]);
+    $budgetName = $stmt->fetchColumn();
+    if ($budgetName === false) {
+        abort(404);
+    }
+
+    try {
+        // Recorded expenses are financial history: never deletable.
+        if (db_exists('SELECT 1 FROM expenses WHERE budget_id = :id AND household_id = :household_id LIMIT 1',
+                [':id' => $budgetId, ':household_id' => $householdId])) {
+            flash_error('"' . $budgetName . '" has recorded expenses and cannot be deleted. '
+                . 'Set its status to Closed instead if you no longer need it.');
+            redirect('budgets/');
+        }
+
+        // Grocery lists (any status) point at the budget.
+        if (db_exists('SELECT 1 FROM grocery_lists WHERE budget_id = :id AND household_id = :household_id LIMIT 1',
+                [':id' => $budgetId, ':household_id' => $householdId])) {
+            flash_error('"' . $budgetName . '" is used by one or more grocery lists and cannot be deleted. '
+                . 'Delete those lists first, or set the budget to Closed.');
+            redirect('budgets/');
+        }
+
+        $stmt = $pdo->prepare('DELETE FROM budgets WHERE budget_id = :id AND household_id = :household_id');
+        $stmt->execute([':id' => $budgetId, ':household_id' => $householdId]);
+
+        if ($stmt->rowCount() === 1) {
+            flash_success('Budget "' . $budgetName . '" was deleted.');
+        } else {
+            flash_error('The budget could not be deleted. It may already have been removed.');
+        }
+    } catch (PDOException $ex) {
+        if (is_foreign_key_delete_error($ex)) {
+            flash_error('"' . $budgetName . '" is still used by other records (lists or expenses) and cannot be deleted.');
+        } else {
+            log_exception($ex, 'delete household budget');
+            flash_error('The budget could not be deleted. Please try again.');
+        }
     }
     redirect('budgets/');
 }

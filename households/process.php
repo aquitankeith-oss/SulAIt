@@ -1,13 +1,14 @@
-
 <?php
 /**
  * SulAIt! - households/process.php
  * Phase 6: Household Management
+ * Phase 11: Household deletion
  *
  * RESPONSIBILITY:
  * - Create households
  * - Join households using invitation codes
  * - Update household information
+ * - Delete an empty household (Owner only)
  *
  * SECURITY:
  * - Login required
@@ -372,6 +373,125 @@ if ($action === 'update') {
         flash_error(
             'Unable to update household information. Please try again.'
         );
+    }
+
+    redirect('households/');
+}
+
+/* ===================== DELETE HOUSEHOLD (Phase 11) ===================== */
+/*
+ * A household can only be deleted when nothing depends on it:
+ *   - the Owner is its only member, and
+ *   - it has no products, budgets, grocery lists, purchases, expenses or
+ *     pantry records (all of these reference the household with RESTRICT).
+ * This protects financial and purchase history from accidental deletion.
+ * The owner's membership row and the household row are removed together in
+ * one transaction.
+ */
+if ($action === 'delete') {
+
+    $household = get_active_household();
+
+    if ($household === null) {
+        flash_error('You do not have an active household to delete.');
+        redirect('households/');
+    }
+
+    $householdId = (int) $household['household_id'];
+
+    // Only the Household Owner can delete it (checked on the server).
+    require_household_owner($householdId);
+
+    // The form must be deleting the household the user is currently working in.
+    if (post_int('household_id') !== $householdId) {
+        flash_error('The household to delete does not match your active household. Please try again.');
+        redirect('households/');
+    }
+
+    $householdName = (string) $household['household_name'];
+
+    try {
+        // 1. Other members still belong to the household.
+        $stmt = $pdo->prepare(
+            'SELECT COUNT(*) FROM household_members
+              WHERE household_id = :household_id AND user_id <> :user_id'
+        );
+        $stmt->execute([':household_id' => $householdId, ':user_id' => $userId]);
+        $otherMembers = (int) $stmt->fetchColumn();
+
+        // 2. Records that depend on the household (fixed table list, never user input).
+        $dependents = [
+            'products'      => 'product(s)',
+            'budgets'       => 'budget(s)',
+            'grocery_lists' => 'grocery list(s)',
+            'purchases'     => 'purchase record(s)',
+            'expenses'      => 'expense record(s)',
+            'pantry_items'  => 'pantry item(s)',
+        ];
+
+        $blockers = [];
+        if ($otherMembers > 0) {
+            $blockers[] = $otherMembers . ' other member(s)';
+        }
+        foreach ($dependents as $table => $label) {
+            $stmt = $pdo->prepare("SELECT COUNT(*) FROM `$table` WHERE household_id = :household_id");
+            $stmt->execute([':household_id' => $householdId]);
+            $count = (int) $stmt->fetchColumn();
+            if ($count > 0) {
+                $blockers[] = $count . ' ' . $label;
+            }
+        }
+
+        if (!empty($blockers)) {
+            flash_error(
+                '"' . $householdName . '" cannot be deleted because it still has '
+                . implode(', ', $blockers) . '. '
+                . 'To protect your records, a household can only be deleted when it is empty.'
+            );
+            redirect('households/');
+        }
+
+        // 3. Safe to delete: remove the owner's membership, then the household.
+        $pdo->beginTransaction();
+
+        $stmt = $pdo->prepare(
+            "DELETE FROM household_members
+              WHERE household_id = :household_id AND user_id = :user_id AND role = 'owner'"
+        );
+        $stmt->execute([':household_id' => $householdId, ':user_id' => $userId]);
+
+        $stmt = $pdo->prepare(
+            'DELETE FROM households WHERE household_id = :household_id AND owner_id = :user_id'
+        );
+        $stmt->execute([':household_id' => $householdId, ':user_id' => $userId]);
+
+        if ($stmt->rowCount() !== 1) {
+            $pdo->rollBack();
+            flash_error('The household could not be deleted. It may already have been removed.');
+            redirect('households/');
+        }
+
+        $pdo->commit();
+
+        // The deleted household can no longer be the active one.
+        unset($_SESSION['household_id']);
+
+        flash_success('Household "' . $householdName . '" was deleted.');
+
+    } catch (PDOException $ex) {
+
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+
+        if (is_foreign_key_delete_error($ex)) {
+            flash_error(
+                '"' . $householdName . '" is still used by other records and cannot be deleted.'
+            );
+        } else {
+            log_exception($ex, 'Delete household');
+            flash_error('Unable to delete the household. Please try again.');
+        }
     }
 
     redirect('households/');

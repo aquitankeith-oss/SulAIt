@@ -5,10 +5,9 @@
  * RESPONSIBILITY: who is logged in, which household they act in, and
  * what they are allowed to touch.
  * Sections: 1 Session/login state, 2 Membership & roles,
- *           3 Active household, 4 Record ownership.
+ *           3 Active household.
  *
- * Registration and login pages come in Phases 4-5; they will call
- * login_user() and logout_user() from here.
+ * Login and logout handlers use login_user() and logout_user().
  */
 
 // Log out after 2 hours without activity

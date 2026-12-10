@@ -125,10 +125,34 @@ $page_title = 'Register';
 require __DIR__ . '/includes/header.php';
 ?>
 
-<div class="row justify-content-center">
-    <div class="col-md-7 col-lg-5">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
+<div class="auth-page auth-register-page">
+    <div class="auth-layout">
+        <aside class="auth-story" aria-label="About SulAIt">
+            <a class="auth-wordmark" href="<?= e(url('login.php')) ?>">SulAIt<span>!</span></a>
+            <div class="auth-story-copy">
+                <span class="auth-eyebrow">A FRESH START FOR YOUR HOUSEHOLD</span>
+                <h2>Make every grocery decision count.</h2>
+                <p>Bring your grocery lists, household budget, and pantry planning into one simple place.</p>
+            </div>
+            <div class="auth-visual" aria-hidden="true">
+                <div class="auth-visual-orbit"></div>
+                <div class="auth-grocery-bag"><span></span><i></i><b></b></div>
+                <div class="auth-price-tag auth-price-one">PLAN</div>
+                <div class="auth-price-tag auth-price-two">SAVE</div>
+                <div class="auth-visual-caption">Small choices. Better grocery habits.</div>
+            </div>
+            <div class="auth-story-foot">Start with a plan. Shop with confidence.</div>
+        </aside>
+        <section class="auth-form-panel">
+            <div class="auth-form-wrap">
+                <div class="auth-mobile-brand">SulAIt<span>!</span></div>
+                <div class="auth-heading">
+                    <span class="auth-eyebrow">GET STARTED</span>
+                    <h1>Create your account.</h1>
+                    <p>Set up your account and start planning smarter groceries.</p>
+                </div>
+                <div class="auth-card">
+                    <div class="card-body">
                 <h1 class="h3 mb-1 text-center">Create your account</h1>
                 <p class="text-muted text-center mb-4">Join SulAIt! and start planning smarter groceries.</p>
 
@@ -143,13 +167,13 @@ require __DIR__ . '/includes/header.php';
                     </div>
                 <?php endif; ?>
 
-                <form method="post" action="register.php" novalidate>
+                <form class="auth-form" method="post" action="register.php" novalidate>
                     <?= csrf_field() ?>
 
                     <div class="mb-3">
                         <label for="full_name" class="form-label">Full Name</label>
                         <input type="text" id="full_name" name="full_name"
-                               class="form-control <?= isset($errors['full_name']) ? 'is-invalid' : '' ?>"
+                               class="form-control auth-input <?= isset($errors['full_name']) ? 'is-invalid' : '' ?>"
                                value="<?= e($old['full_name']) ?>" maxlength="100"
                                autocomplete="name" required autofocus>
                         <?php if (isset($errors['full_name'])): ?>
@@ -160,7 +184,7 @@ require __DIR__ . '/includes/header.php';
                     <div class="mb-3">
                         <label for="email" class="form-label">Email Address</label>
                         <input type="email" id="email" name="email"
-                               class="form-control <?= isset($errors['email']) ? 'is-invalid' : '' ?>"
+                               class="form-control auth-input <?= isset($errors['email']) ? 'is-invalid' : '' ?>"
                                value="<?= e($old['email']) ?>" maxlength="150"
                                autocomplete="email" required>
                         <?php if (isset($errors['email'])): ?>
@@ -171,7 +195,7 @@ require __DIR__ . '/includes/header.php';
                     <div class="mb-3">
                         <label for="password" class="form-label">Password</label>
                         <input type="password" id="password" name="password"
-                               class="form-control <?= isset($errors['password']) ? 'is-invalid' : '' ?>"
+                               class="form-control auth-input <?= isset($errors['password']) ? 'is-invalid' : '' ?>"
                                autocomplete="new-password" required>
                         <div class="form-text">At least 8 characters, with a letter and a number.</div>
                         <?php if (isset($errors['password'])): ?>
@@ -182,21 +206,24 @@ require __DIR__ . '/includes/header.php';
                     <div class="mb-4">
                         <label for="confirm_password" class="form-label">Confirm Password</label>
                         <input type="password" id="confirm_password" name="confirm_password"
-                               class="form-control <?= isset($errors['confirm_password']) ? 'is-invalid' : '' ?>"
+                               class="form-control auth-input <?= isset($errors['confirm_password']) ? 'is-invalid' : '' ?>"
                                autocomplete="new-password" required>
                         <?php if (isset($errors['confirm_password'])): ?>
                             <div class="invalid-feedback"><?= e($errors['confirm_password']) ?></div>
                         <?php endif; ?>
                     </div>
 
-                    <button type="submit" class="btn btn-primary w-100">Register</button>
+                    <button type="submit" class="btn btn-primary auth-submit w-100">Create account <span aria-hidden="true">→</span></button>
                 </form>
 
                 <p class="text-center mt-3 mb-0">
                     Already have an account? <a href="login.php">Log in</a>
                 </p>
             </div>
-        </div>
+                </div>
+                <p class="auth-switch">Already have an account? <a href="<?= e(url('login.php')) ?>">Log in</a></p>
+            </div>
+        </section>
     </div>
 </div>
 

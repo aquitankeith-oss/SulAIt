@@ -81,6 +81,68 @@ if ($action === 'update') {
 }
 
 
+// ===================== DELETE PRODUCT (Phase 16) =====================
+if ($action === 'delete') {
+    $productId = post_int('product_id');
+    if ($productId === null) {
+        flash_error('Invalid product.');
+        redirect('products/');
+    }
+
+    $stmt = $pdo->prepare(
+        'SELECT product_name FROM products
+          WHERE product_id = :id AND household_id = :household_id
+          LIMIT 1'
+    );
+    $stmt->execute([':id' => $productId, ':household_id' => $householdId]);
+    $productName = $stmt->fetchColumn();
+    if ($productName === false) {
+        abort(404);
+    }
+
+    try {
+        // Preserve purchase and price history; deactivate these products instead.
+        if (db_exists('SELECT 1 FROM purchase_items WHERE product_id = :id LIMIT 1', [':id' => $productId])
+            || db_exists('SELECT 1 FROM price_history WHERE product_id = :id LIMIT 1', [':id' => $productId])) {
+            flash_error('"' . $productName . '" has purchase or price history and cannot be deleted. Deactivate it instead.');
+            redirect('products/');
+        }
+
+        if (db_exists('SELECT 1 FROM grocery_list_items WHERE product_id = :id LIMIT 1', [':id' => $productId])) {
+            flash_error('"' . $productName . '" is still used on a grocery list. Remove it from those lists first, or deactivate it.');
+            redirect('products/');
+        }
+
+        if (db_exists(
+            'SELECT 1 FROM pantry_items WHERE product_id = :id AND household_id = :household_id LIMIT 1',
+            [':id' => $productId, ':household_id' => $householdId]
+        )) {
+            flash_error('"' . $productName . '" is in your pantry and cannot be deleted. Deactivate it instead.');
+            redirect('products/');
+        }
+
+        // Foreign keys remain the final safeguard if a related record is added concurrently.
+        $stmt = $pdo->prepare(
+            'DELETE FROM products WHERE product_id = :id AND household_id = :household_id'
+        );
+        $stmt->execute([':id' => $productId, ':household_id' => $householdId]);
+
+        if ($stmt->rowCount() === 1) {
+            flash_success('Product "' . $productName . '" was deleted.');
+        } else {
+            flash_error('The product could not be deleted. It may already have been removed.');
+        }
+    } catch (PDOException $ex) {
+        if (is_foreign_key_delete_error($ex)) {
+            flash_error('"' . $productName . '" is still used by other records and cannot be deleted. Deactivate it instead.');
+        } else {
+            log_exception($ex, 'delete household product');
+            flash_error('The product could not be deleted. Please try again.');
+        }
+    }
+    redirect('products/');
+}
+
 if ($action !== 'create') {
     flash_error('Invalid product action.');
     redirect('products/');

@@ -71,7 +71,7 @@ $modules = [
     [
         'title' => 'Household',
         'path'  => 'households/',
-        'built' => false,
+        'built' => true,
         'roles' => ['owner', 'member'],
         'owner'  => 'Manage your household, members and invite code.',
         'member' => 'See your household and its members.',

@@ -68,7 +68,7 @@ $priceStmt = $pdo->prepare(
             stats.lowest_price, stats.highest_price, stats.average_price,
             previous.previous_price
        FROM price_history ph
-       JOIN products pr ON pr.product_id = ph.product_id AND pr.household_id = :household_id
+       JOIN products pr ON pr.product_id = ph.product_id AND pr.household_id = :household_id_product
        JOIN (
             SELECT product_id, MIN(unit_price) AS lowest_price,
                    MAX(unit_price) AS highest_price, AVG(unit_price) AS average_price
@@ -91,10 +91,10 @@ $priceStmt = $pdo->prepare(
                )
              WHERE older.price_id IS NOT NULL
        ) previous ON previous.price_id = ph.price_id
-      WHERE pr.household_id = :household_id
+      WHERE pr.household_id = :household_id_filter
       ORDER BY ph.recorded_at DESC, ph.price_id DESC"
 );
-$priceStmt->execute([':household_id' => $householdId]);
+$priceStmt->execute([':household_id_product' => $householdId, ':household_id_filter' => $householdId]);
 $prices = $priceStmt->fetchAll();
 
 $pantryStmt = $pdo->prepare(

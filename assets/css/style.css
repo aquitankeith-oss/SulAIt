@@ -137,3 +137,67 @@ body {
 .pantry-product-name{font-weight:750;color:var(--sulait-forest)}
 @media(max-width:767.98px){.dashboard-welcome{align-items:flex-start}.shopping-actions{position:static}}
 @media(max-width:575.98px){.list-grid{grid-template-columns:1fr}.list-card-actions .btn{flex:1}.pantry-summary{grid-template-columns:1fr 1fr}}
+
+
+/* Stage 3: product, budget and household management */
+.management-page{--manage-forest:#214f38;--manage-green:#2e8b57;--manage-cream:#fbfcf8;--manage-border:#e2e9df;color:#26352c}
+.management-page>.d-flex:first-of-type{padding-bottom:1rem;border-bottom:1px solid var(--manage-border)}
+.management-page .page-title{color:var(--manage-forest);letter-spacing:-.035em}
+.management-page .card{border:1px solid var(--manage-border);border-radius:1rem;box-shadow:0 5px 18px rgba(28,55,37,.045)}
+.management-page .card-body{padding:1.35rem}
+.management-page .form-label{color:#34483a;font-size:.84rem;font-weight:700}
+.management-page .form-control,.management-page .form-select{min-height:2.75rem;border-color:#dce5da;border-radius:.65rem}
+.management-page .btn{border-radius:.65rem;font-weight:650}
+.management-page .btn-primary{box-shadow:0 3px 8px rgba(46,139,87,.14)}
+.management-page .management-table{margin-bottom:0}
+.management-page .management-table thead th{padding:.85rem .75rem;background:#f5f8f2;color:#607064;font-size:.72rem;font-weight:800;letter-spacing:.055em;text-transform:uppercase;border-bottom:1px solid var(--manage-border);white-space:nowrap}
+.management-page .management-table tbody td{padding:.9rem .75rem;border-color:#edf1eb;vertical-align:middle}
+.management-page .management-table tbody tr:hover{background:#fbfdf9}
+.products-page .card:has(> .card-body > form){border-top:3px solid #8dbb74}
+.products-page .product-table tbody td:first-child,.budgets-page .budget-table tbody td:first-child{color:var(--manage-forest);font-weight:750}
+.products-page .product-table details summary{list-style:none;cursor:pointer}
+.products-page .product-table details summary::-webkit-details-marker{display:none}
+.products-page .product-table details[open] summary{margin-bottom:.6rem}
+.products-page .product-table details form,.budgets-page .budget-table details form{background:#f8faf6!important;border-color:var(--manage-border)!important;border-radius:.8rem!important}
+.budgets-page .budget-table tbody td:nth-child(6){font-weight:750}
+.budgets-page .budget-table tbody td:nth-child(6) .text-danger{color:#b65a37!important}
+.budgets-page .budget-table tbody tr:has(td:nth-child(6) .text-danger){background:#fffaf5}
+.households-page .management-action-card{position:relative;overflow:hidden}
+.households-page .management-action-card:first-child{border-top:3px solid #8dbb74}
+.households-page .management-action-card:last-child{border-top:3px solid #c9d8c7}
+.households-page .household-overview-card{background:linear-gradient(125deg,#fff 0%,#f3f8ef 100%)}
+.households-page .household-overview-card .display-6{color:var(--manage-forest);font-weight:800}
+.households-page .household-overview-card code{display:inline-flex;padding:.6rem .85rem;border:1px dashed #aac5a9;border-radius:.7rem;background:#fff;color:var(--manage-forest);letter-spacing:.12em}
+.households-page .card-header{border-bottom:1px solid var(--manage-border);border-radius:1rem 1rem 0 0!important;background:#f8faf6!important}
+.households-page .list-group-item{padding:1rem;border-color:var(--manage-border)}
+.households-page .border-danger-subtle{border-color:#f0d9d2!important;background:#fffdfc}
+@media(max-width:767.98px){
+ .management-page .management-table thead{display:none}
+ .management-page .management-table,.management-page .management-table tbody,.management-page .management-table tr,.management-page .management-table td{display:block;width:100%}
+ .management-page .management-table tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:0 0 .85rem;padding:.35rem .75rem;border:1px solid var(--manage-border);border-radius:.85rem;background:#fff;box-shadow:0 2px 8px rgba(28,55,37,.035)}
+ .management-page .management-table tbody td{display:flex;align-items:center;justify-content:space-between;gap:.65rem;padding:.55rem .15rem;border:0;border-bottom:1px solid #f0f3ed;font-size:.82rem;min-width:0}
+ .management-page .management-table tbody td:before{color:#778579;font-size:.68rem;font-weight:800;letter-spacing:.035em;text-transform:uppercase}
+ .product-table tbody td:nth-child(1):before{content:"Product"}
+ .product-table tbody td:nth-child(2):before{content:"Category"}
+ .product-table tbody td:nth-child(3):before{content:"Unit"}
+ .product-table tbody td:nth-child(4):before{content:"Status"}
+ .product-table tbody td:nth-child(5){grid-column:1/-1;display:block;border-bottom:0;padding-top:.75rem}
+ .product-table tbody td:nth-child(5):before{content:"Actions";display:block;margin-bottom:.4rem}
+ .budget-table tbody td:nth-child(1):before{content:"Budget"}
+ .budget-table tbody td:nth-child(2):before{content:"Period"}
+ .budget-table tbody td:nth-child(3):before{content:"Coverage"}
+ .budget-table tbody td:nth-child(4):before{content:"Limit"}
+ .budget-table tbody td:nth-child(5):before{content:"Expenses"}
+ .budget-table tbody td:nth-child(6):before{content:"Remaining"}
+ .budget-table tbody td:nth-child(7):before{content:"Status"}
+ .budget-table tbody td:nth-child(8){grid-column:1/-1;display:block;border-bottom:0;padding-top:.75rem}
+ .budget-table tbody td:nth-child(8):before{content:"Actions";display:block;margin-bottom:.4rem}
+ .household-table tbody td:nth-child(1):before{content:"Member"}
+ .household-table tbody td:nth-child(2):before{content:"Email"}
+ .household-table tbody td:nth-child(3):before{content:"Role"}
+ .household-table tbody td:nth-child(4):before{content:"Joined"}
+}
+@media(max-width:420px){
+ .management-page .management-table tbody tr{grid-template-columns:1fr}
+ .management-page .management-table tbody td:nth-child(5),.management-page .management-table tbody td:nth-child(8){grid-column:auto}
+}

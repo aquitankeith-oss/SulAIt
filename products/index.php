@@ -433,6 +433,13 @@ require __DIR__ . '/../includes/header.php';
                                             <button class="btn btn-primary btn-sm" type="submit">Save Changes</button>
                                         </form>
                                     </details>
+                                    <form method="post" action="<?= e(url('products/process.php')) ?>" class="mt-2"
+                                          onsubmit="return confirm('Delete this product? Products with purchase, price, grocery list, or pantry records cannot be deleted.');">
+                                        <?= csrf_field() ?>
+                                        <input type="hidden" name="action" value="delete">
+                                        <input type="hidden" name="product_id" value="<?= e($product['product_id']) ?>">
+                                        <button class="btn btn-sm btn-outline-danger" type="submit">Delete Product</button>
+                                    </form>
                                 </td>
                                 <?php endif; ?>
                             </tr>

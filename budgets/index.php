@@ -319,6 +319,13 @@ require __DIR__ . '/../includes/header.php';
 
                             // Calculated at page load; never stored in the database.
                             $remainingBudget = $budgetAmount - $totalExpenses;
+                            $spentPercentage = $budgetAmount > 0
+                                ? round(($totalExpenses / $budgetAmount) * 100)
+                                : 0;
+                            $progressWidth = min(100, max(0, $spentPercentage));
+                            $progressTone = $spentPercentage >= 100
+                                ? 'danger'
+                                : ($spentPercentage >= 80 ? 'warning' : 'success');
                             ?>
 
                             <tr>
@@ -343,8 +350,26 @@ require __DIR__ . '/../includes/header.php';
                                     <?= e(format_money($budgetAmount)) ?>
                                 </td>
 
-                                <td class="text-nowrap">
-                                    <?= e(format_money($totalExpenses)) ?>
+                                <td class="budget-spent-cell">
+                                    <div class="text-nowrap fw-semibold"><?= e(format_money($totalExpenses)) ?></div>
+                                    <div class="budget-progress-meta">
+                                        <span><?= e((string) $spentPercentage) ?>% used</span>
+                                        <?php if ($spentPercentage >= 80): ?>
+                                            <span class="budget-progress-alert">
+                                                <?= $spentPercentage >= 100 ? 'Limit reached' : 'Near limit' ?>
+                                            </span>
+                                        <?php endif; ?>
+                                    </div>
+                                    <div
+                                        class="budget-progress-track"
+                                        role="progressbar"
+                                        aria-label="<?= e($budget['budget_name']) ?> spending progress"
+                                        aria-valuemin="0"
+                                        aria-valuemax="100"
+                                        aria-valuenow="<?= e((string) $progressWidth) ?>"
+                                    >
+                                        <span class="budget-progress-fill budget-progress-<?= e($progressTone) ?>" style="width: <?= e((string) $progressWidth) ?>%"></span>
+                                    </div>
                                 </td>
 
                                 <td class="text-nowrap">

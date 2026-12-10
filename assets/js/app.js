@@ -58,4 +58,23 @@
             }, 6000);
         });
     });
+
+    /* 4. COPY TO CLIPBOARD
+       Add data-copy="text" to a button (used for the household invite code). */
+    document.addEventListener('click', function (event) {
+        var button = event.target.closest('[data-copy]');
+        if (!button || !navigator.clipboard) {
+            return;
+        }
+        navigator.clipboard.writeText(button.dataset.copy).then(function () {
+            var icon = button.querySelector('.bi');
+            var label = button.getAttribute('aria-label');
+            if (icon) { icon.className = 'bi bi-check2'; }
+            button.setAttribute('aria-label', 'Copied');
+            window.setTimeout(function () {
+                if (icon) { icon.className = 'bi bi-copy'; }
+                button.setAttribute('aria-label', label);
+            }, 1800);
+        });
+    });
 })();

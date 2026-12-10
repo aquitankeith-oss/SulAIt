@@ -103,7 +103,7 @@ $modules = [
     [
         'title' => 'Shopping',
         'path'  => 'shopping/',
-        'built' => false,
+        'built' => true,
         'roles' => ['member'],                       // shoppers only (same rule as the navbar)
         'owner'  => '',
         'member' => 'Open a list assigned to you and confirm your purchase.',

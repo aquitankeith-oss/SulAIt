@@ -78,9 +78,9 @@ require __DIR__ . '/../includes/header.php';
 </div>
 
 <?php if ($isOwner): ?>
-<div class="card mb-4">
+<div class="card list-create-card mb-4">
     <div class="card-body p-4">
-        <h2 class="h5">Create a Grocery List</h2>
+        <div class="auth-kicker">Plan your next trip</div><h2 class="h5">Create a Grocery List</h2>
         <p class="text-muted small">Choose an active household budget. You can add products and assign a shopper after creating the list.</p>
 
         <?php if (empty($budgets)): ?>
@@ -128,44 +128,27 @@ require __DIR__ . '/../includes/header.php';
         </div>
 
         <?php if (!$lists): ?>
-            <div class="text-center py-5">
-                <h3 class="h6">No grocery lists yet</h3>
+            <div class="list-empty"><div class="list-empty-mark" aria-hidden="true">+</div><h3 class="h6">No grocery lists yet</h3>
                 <p class="text-muted mb-0"><?= $isOwner ? 'Create your first grocery list above.' : 'Your Household Owner has not assigned a list to you yet.' ?></p>
             </div>
         <?php else: ?>
-        <div class="table-responsive">
-            <table class="table table-hover align-middle">
-                <thead>
-                    <tr>
-                        <th>List</th>
-                        <th>Budget</th>
-                        <th>Items</th>
-                        <th>Estimated Total</th>
-                        <th>Shopper</th>
-                        <th>Status</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                <?php foreach ($lists as $list): ?>
-                    <tr>
-                        <td class="fw-semibold"><?= e($list['list_name']) ?></td>
-                        <td>
-                            <?= e($list['budget_name']) ?>
-                            <div class="small text-muted"><?= e(format_money($list['budget_amount'])) ?></div>
-                        </td>
-                        <td><?= e((string) $list['item_count']) ?></td>
-                        <td><?= e(format_money($list['estimated_total'])) ?></td>
-                        <td><?= e($list['shopper_name'] ?? 'Not assigned') ?></td>
-                        <td><?= status_badge($list['status']) ?></td>
-                        <td class="text-end">
-                            <a class="btn btn-sm btn-outline-primary"
-                               href="<?= e(url('lists/view.php?id=' . (int) $list['list_id'])) ?>">View</a>
-                        </td>
-                    </tr>
-                <?php endforeach; ?>
-                </tbody>
-            </table>
+        <div class="list-grid">
+            <?php foreach ($lists as $list): ?>
+                <article class="grocery-list-card">
+                    <div class="list-card-body">
+                        <div class="list-card-top">
+                            <div><h3 class="list-card-title"><?= e($list['list_name']) ?></h3><div class="small text-muted mt-1"><?= e($list['budget_name']) ?></div></div>
+                            <?= status_badge($list['status']) ?>
+                        </div>
+                        <div class="list-card-budget"><span class="small text-muted">Estimated grocery total</span><strong><?= e(format_money($list['estimated_total'])) ?></strong><span class="small text-muted">Budget limit: <?= e(format_money($list['budget_amount'])) ?></span></div>
+                        <div class="list-card-meta">
+                            <div>Items<strong><?= e((string) $list['item_count']) ?></strong></div>
+                            <div>Shopper<strong><?= e($list['shopper_name'] ?? 'Not assigned') ?></strong></div>
+                        </div>
+                        <div class="list-card-actions"><a class="btn btn-sm btn-outline-primary" href="<?= e(url('lists/view.php?id=' . (int) $list['list_id'])) ?>">View list</a></div>
+                    </div>
+                </article>
+            <?php endforeach; ?>
         </div>
         <?php endif; ?>
     </div>

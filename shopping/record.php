@@ -458,7 +458,7 @@ require __DIR__ . '/../includes/header.php';
         </div>
     <?php endif; ?>
 
-    <div class="row g-3 mb-4">
+    <div class="row g-3 mb-4 shopping-summary-row">
         <div class="col-md-4">
             <div class="card h-100"><div class="card-body">
                 <div class="small text-muted">Estimated Spending (full plan)</div>
@@ -570,21 +570,21 @@ require __DIR__ . '/../includes/header.php';
 
     <div class="row g-3 mb-4">
         <div class="col-md-4">
-            <div class="card h-100"><div class="card-body">
+            <div class="card shopping-summary-card"><div class="card-body">
                 <div class="small text-muted">Budget</div>
                 <div class="fs-4 fw-semibold"><?= e(format_money($list['budget_amount'])) ?></div>
                 <div class="small text-muted"><?= e($list['budget_name']) ?></div>
             </div></div>
         </div>
         <div class="col-md-4">
-            <div class="card h-100"><div class="card-body">
+            <div class="card shopping-summary-card"><div class="card-body">
                 <div class="small text-muted">Planned Total (estimated prices)</div>
                 <div class="fs-4 fw-semibold"><?= e(shop_money($plannedTotalCents)) ?></div>
                 <div class="small text-muted">Items without an estimate are not counted.</div>
             </div></div>
         </div>
         <div class="col-md-4">
-            <div class="card h-100"><div class="card-body">
+            <div class="card shopping-summary-card"><div class="card-body">
                 <div class="small text-muted">Estimated Actual Purchase Total</div>
                 <div class="fs-4 fw-semibold" id="js-total"><?= e(shop_money($totalCents)) ?></div>
                 <div class="small text-muted">Purchased items only. The server recalculates this when you save or confirm.</div>
@@ -600,7 +600,7 @@ require __DIR__ . '/../includes/header.php';
 
         <div class="card mb-4">
             <div class="card-body p-4">
-                <h2 class="h5 mb-3">Store Details</h2>
+                <h2 class="h5 mb-3 shopping-step-heading"><span class="shopping-step-number">1</span> Store Details</h2>
                 <div class="row g-3">
                     <div class="col-md-5">
                         <label for="store_name" class="form-label">Store Name</label>
@@ -630,14 +630,14 @@ require __DIR__ . '/../includes/header.php';
 
         <div class="card mb-4">
             <div class="card-body p-4">
-                <h2 class="h5 mb-3">Items</h2>
+                <h2 class="h5 mb-3 shopping-step-heading"><span class="shopping-step-number">2</span> Review Your Grocery Checklist</h2>
                 <p class="text-muted small">
                     For each item choose <strong>Purchased</strong> or <strong>Skipped</strong>.
                     For purchased items, enter what you actually bought and the price you actually paid
                     for one unit.
                 </p>
 
-                <div class="table-responsive">
+                <div class="shopping-checklist mb-3"><div class="table-responsive">
                     <table class="table table-hover align-middle">
                         <thead>
                             <tr>
@@ -706,16 +706,17 @@ require __DIR__ . '/../includes/header.php';
                             </tr>
                         </tfoot>
                     </table>
-                </div>
+                </div></div>
 
-                <div class="small text-muted">
+                <div class="shopping-total-panel"><div><span class="small text-muted d-block">Live purchase estimate</span><strong id="js-total-inline"><?= e(shop_money($totalCents)) ?></strong></div><span class="small text-muted">Only purchased items count toward this total.</span></div>
+                <div class="small text-muted mt-2">
                     The totals above are a live preview. When you save or confirm, the server checks every value again
                     and calculates the final subtotals and total itself.
                 </div>
             </div>
         </div>
 
-        <div class="d-flex flex-wrap gap-2">
+        <div class="shopping-actions d-flex flex-wrap gap-2 mt-3">
             <!-- Posts to shopping/confirm.php: the multi-table transaction -->
             <button type="submit" class="btn btn-success"
                     formaction="<?= e(url('shopping/confirm.php')) ?>"
@@ -749,6 +750,7 @@ require __DIR__ . '/../includes/header.php';
         var rows = document.querySelectorAll('tr[data-item]');
         var totalBox = document.getElementById('js-total');
         var totalFoot = document.getElementById('js-total-foot');
+        var totalInline = document.getElementById('js-total-inline');
 
         function money(amount) {
             return peso + amount.toLocaleString('en-US', {
@@ -789,6 +791,7 @@ require __DIR__ . '/../includes/header.php';
 
             totalBox.textContent = money(total);
             totalFoot.textContent = money(total);
+            if (totalInline) totalInline.textContent = money(total);
         }
 
         document.addEventListener('input', recalc);

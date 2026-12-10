@@ -70,7 +70,7 @@ require __DIR__ . '/../includes/header.php';
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
-        <h1 class="page-title mb-1">My Shopping Lists</h1>
+        <div class="auth-kicker mb-1">Your next grocery trip</div><h1 class="page-title mb-1">My Shopping Lists</h1>
         <p class="text-muted mb-0">
             Grocery lists that
             <?= e($household['household_name']) ?>
@@ -92,8 +92,7 @@ require __DIR__ . '/../includes/header.php';
 
         <?php if (empty($lists)): ?>
 
-            <div class="text-center py-5">
-                <h3 class="h6">No lists to shop for yet</h3>
+            <div class="list-empty"><div class="list-empty-mark" aria-hidden="true">✓</div><h3 class="h6">No lists to shop for yet</h3>
                 <p class="text-muted mb-0">
                     When your Household Owner assigns a list to you and marks it
                     ready, it will appear here.
@@ -102,59 +101,31 @@ require __DIR__ . '/../includes/header.php';
 
         <?php else: ?>
 
-            <div class="table-responsive">
-                <table class="table table-hover align-middle">
-                    <thead>
-                        <tr>
-                            <th>List</th>
-                            <th>Budget</th>
-                            <th>Items</th>
-                            <th>Estimated Total</th>
-                            <th>Created By</th>
-                            <th>Status</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                    <?php foreach ($lists as $list): ?>
-                        <?php
-                        $listId   = (int) $list['list_id'];
-                        $hasDraft = isset($_SESSION['shopping_drafts'][$listId]);
-                        ?>
-                        <tr>
-                            <td class="fw-semibold">
-                                <?= e($list['list_name']) ?>
-                                <?php if ($hasDraft && $list['status'] === 'ready'): ?>
-                                    <span class="badge text-bg-info ms-1">Draft entered</span>
-                                <?php endif; ?>
-                            </td>
-                            <td>
-                                <?= e($list['budget_name']) ?>
-                                <div class="small text-muted">
-                                    <?= e(format_money($list['budget_amount'])) ?>
-                                </div>
-                            </td>
-                            <td><?= e((string) $list['item_count']) ?></td>
-                            <td><?= e(format_money($list['estimated_total'])) ?></td>
-                            <td><?= e($list['owner_name']) ?></td>
-                            <td><?= status_badge($list['status']) ?></td>
-                            <td class="text-end">
+            <div class="list-grid">
+                <?php foreach ($lists as $list): ?>
+                    <?php $listId = (int) $list['list_id']; $hasDraft = isset($_SESSION['shopping_drafts'][$listId]); ?>
+                    <article class="grocery-list-card shopping-list-card <?= $list['status'] === 'completed' ? 'is-completed' : '' ?>">
+                        <div class="list-card-body">
+                            <div class="list-card-top">
+                                <div><h3 class="list-card-title"><?= e($list['list_name']) ?></h3><div class="small text-muted mt-1">Prepared by <?= e($list['owner_name']) ?></div></div>
+                                <?= status_badge($list['status']) ?>
+                            </div>
+                            <div class="list-card-budget"><span class="small text-muted">Estimated total</span><strong><?= e(format_money($list['estimated_total'])) ?></strong><span class="small text-muted">Budget: <?= e($list['budget_name']) ?> · <?= e(format_money($list['budget_amount'])) ?></span></div>
+                            <div class="list-card-meta">
+                                <div>Items<strong><?= e((string) $list['item_count']) ?></strong></div>
+                                <div>List created<strong><?= e(format_date($list['created_at'])) ?></strong></div>
+                            </div>
+                            <?php if ($hasDraft && $list['status'] === 'ready'): ?><div class="mb-3"><span class="shopping-draft-note">Draft saved · continue where you left off</span></div><?php endif; ?>
+                            <div class="list-card-actions">
                                 <?php if ($list['status'] === 'ready'): ?>
-                                    <a class="btn btn-sm btn-primary"
-                                       href="<?= e(url('shopping/record.php?id=' . $listId)) ?>">
-                                        <?= $hasDraft ? 'Continue Shopping' : 'Start Shopping' ?>
-                                    </a>
+                                    <a class="btn btn-primary shopping-start" href="<?= e(url('shopping/record.php?id=' . $listId)) ?>"><?= $hasDraft ? 'Continue Shopping' : 'Start Shopping' ?></a>
                                 <?php else: ?>
-                                    <a class="btn btn-sm btn-outline-success"
-                                       href="<?= e(url('shopping/record.php?id=' . $listId)) ?>">
-                                        View Receipt
-                                    </a>
+                                    <a class="btn btn-outline-success shopping-start" href="<?= e(url('shopping/record.php?id=' . $listId)) ?>">View Receipt</a>
                                 <?php endif; ?>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                    </tbody>
-                </table>
+                            </div>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
             </div>
 
         <?php endif; ?>

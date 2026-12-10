@@ -130,7 +130,7 @@ require __DIR__ . '/../includes/header.php';
 
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
     <div>
-        <h1 class="h3 mb-1">Reports & Pantry</h1>
+        <h1 class="page-title mb-1">Reports & Pantry</h1>
         <p class="text-muted mb-0">Review household purchases, expenses, price trends, and available stock.</p>
     </div>
     <div class="d-flex gap-2 flex-wrap">
@@ -139,7 +139,7 @@ require __DIR__ . '/../includes/header.php';
     </div>
 </div>
 
-<ul class="nav nav-tabs mb-4" role="tablist">
+<ul class="nav nav-tabs report-tabs mb-4" role="tablist">
     <li class="nav-item"><a class="nav-link <?= $tab === 'purchases' ? 'active' : '' ?>" href="<?= e(url('reports/?tab=purchases')) ?>">Purchases</a></li>
     <li class="nav-item"><a class="nav-link <?= $tab === 'expenses' ? 'active' : '' ?>" href="<?= e(url('reports/?tab=expenses')) ?>">Expenses</a></li>
     <li class="nav-item"><a class="nav-link <?= $tab === 'prices' ? 'active' : '' ?>" href="<?= e(url('reports/?tab=prices')) ?>">Price History</a></li>
@@ -231,11 +231,12 @@ require __DIR__ . '/../includes/header.php';
     </div></div>
 
 <?php else: ?>
-    <div class="card mb-4"><div class="card-body">
+    <div class="card mb-4"><div class="card-body pantry-overview">
         <div class="d-flex flex-wrap justify-content-between gap-2">
-            <div><h2 class="h5 mb-1">Pantry Inventory</h2><p class="text-muted small mb-0">Stock at or below its reorder level is marked low. Duplicate products are blocked by the household/product unique key.</p></div>
+            <div><div class="auth-kicker mb-1">Know what you have</div><h2 class="h5 mb-1">Pantry Inventory</h2><p class="text-muted small mb-0">Stock at or below its reorder level is marked low. Duplicate products are blocked by the household/product unique key.</p></div>
             <span class="badge text-bg-warning align-self-start"><?= $lowStockCount ?> low stock</span>
         </div>
+        <div class="pantry-summary"><div class="pantry-summary-item"><span class="small text-muted">Tracked products</span><strong><?= count($pantryItems) ?></strong><span class="small text-muted">Items in your pantry</span></div><div class="pantry-summary-item"><span class="small text-muted">Needs attention</span><strong><?= $lowStockCount ?></strong><span class="small text-muted">At or below reorder level</span></div></div>
         <?php if ($availableProducts): ?>
         <hr><h3 class="h6">Add Pantry Item</h3>
         <form method="post" action="<?= e(url('reports/process.php')) ?>" class="row g-2 align-items-end">
@@ -256,15 +257,15 @@ require __DIR__ . '/../includes/header.php';
         <div class="table-responsive"><table class="table table-hover align-middle">
             <thead><tr><th>Product</th><th>Quantity</th><th>Storage</th><th>Expiration</th><th>Reorder level</th><th>Status</th><th>Update</th></tr></thead>
             <tbody><?php foreach ($pantryItems as $item): ?>
-                <tr>
-                    <td class="fw-semibold"><?= e($item['product_name']) ?><div class="small text-muted"><?= e($item['default_unit']) ?></div></td>
-                    <td><?= e(format_qty($item['quantity'])) ?></td><td><?= e(ucfirst($item['storage_location'])) ?></td>
-                    <td><?= $item['expiry_date'] ? e(format_date($item['expiry_date'])) : '—' ?><?php if ($item['expiry_date'] && $item['expiry_date'] < date('Y-m-d')): ?><div class="small text-danger">Expired</div><?php endif; ?></td>
+                <tr class="<?= (int)$item['is_low'] === 1 ? 'pantry-stock-low' : '' ?>">
+                    <td><span class="pantry-product-name"><?= e($item['product_name']) ?></span><div class="small text-muted"><?= e($item['default_unit']) ?></div></td>
+                    <td><?= e(format_qty($item['quantity'])) ?></td><td><span class="pantry-storage"><?= e(ucfirst($item['storage_location'])) ?></span></td>
+                    <td><?= $item['expiry_date'] ? e(format_date($item['expiry_date'])) : '—' ?><?php if ($item['expiry_date'] && $item['expiry_date'] < date('Y-m-d')): ?><div class="pantry-expired">Expired</div><?php endif; ?></td>
                     <td><?= e(format_qty($item['reorder_level'])) ?></td>
                     <td><?= (int)$item['is_low'] === 1 ? '<span class="badge text-bg-warning">Low stock</span>' : '<span class="badge text-bg-success">In stock</span>' ?></td>
                     <td>
                         <details><summary class="btn btn-sm btn-outline-primary">Edit</summary>
-                            <form method="post" action="<?= e(url('reports/process.php')) ?>" class="border rounded p-3 mt-2 bg-light" style="min-width:230px">
+                            <form method="post" action="<?= e(url('reports/process.php')) ?>" class="pantry-edit-form mt-2">
                                 <?= csrf_field() ?><input type="hidden" name="action" value="update"><input type="hidden" name="pantry_id" value="<?= (int)$item['pantry_id'] ?>">
                                 <label class="form-label">Quantity</label><input class="form-control mb-2" type="number" name="quantity" min="0" step="0.01" value="<?= e($item['quantity']) ?>" required>
                                 <label class="form-label">Storage</label><select class="form-select mb-2" name="storage_location"><?php foreach (['pantry','fridge','freezer'] as $loc): ?><option value="<?= e($loc) ?>" <?= selected_attr($item['storage_location'],$loc) ?>><?= e(ucfirst($loc)) ?></option><?php endforeach; ?></select>

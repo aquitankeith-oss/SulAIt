@@ -69,6 +69,64 @@ if ($action === 'update') {
     redirect('budgets/');
 }
 
+/* ===================== DELETE BUDGET (Phase 16) ===================== */
+
+if ($action === 'delete') {
+    $budgetId = post_int('budget_id');
+    if ($budgetId === null) {
+        flash_error('Invalid budget.');
+        redirect('budgets/');
+    }
+
+    $stmt = $pdo->prepare(
+        'SELECT budget_name FROM budgets
+          WHERE budget_id = :id AND household_id = :household_id
+          LIMIT 1'
+    );
+    $stmt->execute([':id' => $budgetId, ':household_id' => $householdId]);
+    $budgetName = $stmt->fetchColumn();
+    if ($budgetName === false) {
+        abort(404);
+    }
+
+    try {
+        if (db_exists(
+            'SELECT 1 FROM expenses WHERE budget_id = :id AND household_id = :household_id LIMIT 1',
+            [':id' => $budgetId, ':household_id' => $householdId]
+        )) {
+            flash_error('"' . $budgetName . '" has recorded expenses and cannot be deleted. Close it instead.');
+            redirect('budgets/');
+        }
+
+        if (db_exists(
+            'SELECT 1 FROM grocery_lists WHERE budget_id = :id AND household_id = :household_id LIMIT 1',
+            [':id' => $budgetId, ':household_id' => $householdId]
+        )) {
+            flash_error('"' . $budgetName . '" is used by grocery lists and cannot be deleted. Delete eligible lists first, or close the budget.');
+            redirect('budgets/');
+        }
+
+        $stmt = $pdo->prepare(
+            'DELETE FROM budgets WHERE budget_id = :id AND household_id = :household_id'
+        );
+        $stmt->execute([':id' => $budgetId, ':household_id' => $householdId]);
+
+        if ($stmt->rowCount() === 1) {
+            flash_success('Budget "' . $budgetName . '" was deleted.');
+        } else {
+            flash_error('The budget could not be deleted. It may already have been removed.');
+        }
+    } catch (PDOException $ex) {
+        if (is_foreign_key_delete_error($ex)) {
+            flash_error('"' . $budgetName . '" is still referenced by other records and cannot be deleted.');
+        } else {
+            log_exception($ex, 'delete household budget');
+            flash_error('The budget could not be deleted. Please try again.');
+        }
+    }
+    redirect('budgets/');
+}
+
 if ($action !== 'create') {
     flash_error('Invalid budget action.');
     redirect('budgets/');

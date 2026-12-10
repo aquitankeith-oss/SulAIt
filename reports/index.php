@@ -159,9 +159,12 @@ require __DIR__ . '/../includes/header.php';
         <h1 class="page-title mb-1">Reports & Pantry</h1>
         <p class="text-muted mb-0">Review household purchases, expenses, price trends, and available stock.</p>
     </div>
-    <div class="d-flex gap-2 flex-wrap">
-        <span class="badge text-bg-primary align-self-start"><?= count($purchases) ?> purchases</span>
-        <span class="badge text-bg-warning align-self-start"><?= $lowStockCount ?> low-stock items</span>
+    <div class="d-flex gap-2 flex-wrap align-items-start">
+        <span class="badge text-bg-primary"><?= count($purchases) ?> purchases</span>
+        <span class="badge text-bg-warning"><?= $lowStockCount ?> low-stock items</span>
+        <a class="btn btn-outline-primary btn-sm" href="<?= e(url('reports/export.php?type=' . $tab)) ?>">
+            <span aria-hidden="true">↓</span> Download CSV
+        </a>
     </div>
 </div>
 

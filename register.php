@@ -121,16 +121,18 @@ if (is_post_request()) {
 }
 
 /* ===================== DISPLAY ===================== */
-$page_title = 'Register';
+$pageTitle = 'Register';
 require __DIR__ . '/includes/header.php';
 ?>
 
-<div class="row justify-content-center">
-    <div class="col-md-7 col-lg-5">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h1 class="h3 mb-1 text-center">Create your account</h1>
-                <p class="text-muted text-center mb-4">Join SulAIt! and start planning smarter groceries.</p>
+<div class="auth-form-head mb-4">
+    <h1>Create your account</h1>
+    <p class="text-muted mb-0">Join SulAIt! and start planning smarter groceries.</p>
+</div>
+<div>
+    <div>
+        <div>
+            <div>
 
                 <?php if (!empty($errors)): ?>
                     <div class="alert alert-danger" role="alert">
@@ -189,11 +191,13 @@ require __DIR__ . '/includes/header.php';
                         <?php endif; ?>
                     </div>
 
-                    <button type="submit" class="btn btn-primary w-100">Register</button>
+                    <button type="submit" class="btn btn-primary btn-lg w-100">
+                        Create account <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </button>
                 </form>
 
-                <p class="text-center mt-3 mb-0">
-                    Already have an account? <a href="login.php">Log in</a>
+                <p class="auth-switch mb-0">
+                    Already have an account? <a href="<?= e(url('login.php')) ?>">Log in</a>
                 </p>
             </div>
         </div>

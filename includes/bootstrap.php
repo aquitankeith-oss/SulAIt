@@ -15,7 +15,11 @@
 /* ---------------- Application constants ---------------- */
 define('APP_NAME', 'SulAIt!');
 define('APP_TAGLINE', 'AI grocery assistant helping households buy smarter and waste less.');
-define('BASE_URL', '/sulait');                 // URL path of the project (http://localhost/sulait)
+// URL path of the project (http://localhost/sulait). SULAIT_BASE_URL may override it
+// (an empty value serves the app from the web root, e.g. `php -S` in development).
+$sulaitBaseUrl = getenv('SULAIT_BASE_URL');
+define('BASE_URL', $sulaitBaseUrl === false ? '/sulait' : rtrim($sulaitBaseUrl, '/'));
+unset($sulaitBaseUrl);
 define('BASE_PATH', dirname(__DIR__));         // Folder path of the project on disk
 // Debug output is OFF unless the server explicitly enables it.
 // Set SULAIT_DEBUG=1 only in a private local development environment.

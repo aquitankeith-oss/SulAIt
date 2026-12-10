@@ -130,7 +130,7 @@ require __DIR__ . '/../includes/header.php';
 
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
     <div>
-        <h1 class="h3 mb-1">Reports & Pantry</h1>
+        <h1 class="page-title mb-1">Reports &amp; Pantry</h1>
         <p class="text-muted mb-0">Review household purchases, expenses, price trends, and available stock.</p>
     </div>
     <div class="d-flex gap-2 flex-wrap">
@@ -140,10 +140,10 @@ require __DIR__ . '/../includes/header.php';
 </div>
 
 <ul class="nav nav-tabs mb-4" role="tablist">
-    <li class="nav-item"><a class="nav-link <?= $tab === 'purchases' ? 'active' : '' ?>" href="<?= e(url('reports/?tab=purchases')) ?>">Purchases</a></li>
-    <li class="nav-item"><a class="nav-link <?= $tab === 'expenses' ? 'active' : '' ?>" href="<?= e(url('reports/?tab=expenses')) ?>">Expenses</a></li>
-    <li class="nav-item"><a class="nav-link <?= $tab === 'prices' ? 'active' : '' ?>" href="<?= e(url('reports/?tab=prices')) ?>">Price History</a></li>
-    <li class="nav-item"><a class="nav-link <?= $tab === 'pantry' ? 'active' : '' ?>" href="<?= e(url('reports/?tab=pantry')) ?>">Pantry Inventory</a></li>
+    <li class="nav-item"><a class="nav-link <?= $tab === 'purchases' ? 'active' : '' ?>" href="<?= e(url('reports/?tab=purchases')) ?>"<?= $tab === 'purchases' ? ' aria-current="page"' : '' ?>><i class="bi bi-receipt" aria-hidden="true"></i> Purchases</a></li>
+    <li class="nav-item"><a class="nav-link <?= $tab === 'expenses' ? 'active' : '' ?>" href="<?= e(url('reports/?tab=expenses')) ?>"<?= $tab === 'expenses' ? ' aria-current="page"' : '' ?>><i class="bi bi-cash-stack" aria-hidden="true"></i> Expenses</a></li>
+    <li class="nav-item"><a class="nav-link <?= $tab === 'prices' ? 'active' : '' ?>" href="<?= e(url('reports/?tab=prices')) ?>"<?= $tab === 'prices' ? ' aria-current="page"' : '' ?>><i class="bi bi-graph-up-arrow" aria-hidden="true"></i> Price History</a></li>
+    <li class="nav-item"><a class="nav-link <?= $tab === 'pantry' ? 'active' : '' ?>" href="<?= e(url('reports/?tab=pantry')) ?>"<?= $tab === 'pantry' ? ' aria-current="page"' : '' ?>><i class="bi bi-box-seam" aria-hidden="true"></i> Pantry Inventory</a></li>
 </ul>
 
 <?php if ($tab === 'purchases'): ?>

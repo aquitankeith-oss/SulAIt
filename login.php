@@ -95,12 +95,14 @@ $pageTitle = 'Log in';
 require __DIR__ . '/includes/header.php';
 ?>
 
-<div class="row justify-content-center">
-    <div class="col-md-7 col-lg-5">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h1 class="h3 mb-1 text-center">Welcome back</h1>
-                <p class="text-muted text-center mb-4">Log in to plan smarter groceries with SulAIt!</p>
+<div class="auth-form-head mb-4">
+    <h1>Welcome back</h1>
+    <p class="text-muted mb-0">Log in to plan smarter groceries with SulAIt!</p>
+</div>
+<div>
+    <div>
+        <div>
+            <div>
 
                 <?php if (!empty($errors)): ?>
                     <div class="alert alert-danger" role="alert">
@@ -139,10 +141,12 @@ require __DIR__ . '/includes/header.php';
                         <?php endif; ?>
                     </div>
 
-                    <button type="submit" class="btn btn-primary w-100">Log in</button>
+                    <button type="submit" class="btn btn-primary btn-lg w-100">
+                        Log in <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </button>
                 </form>
 
-                <p class="text-center mt-3 mb-0">
+                <p class="auth-switch mb-0">
                     New to SulAIt!? <a href="<?= e(url('register.php')) ?>">Create an account</a>
                 </p>
             </div>

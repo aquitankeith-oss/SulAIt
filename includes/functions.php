@@ -341,6 +341,26 @@ function log_exception(Throwable $e, string $context = ''): void
  * Stop the request with an error page (403, 404, 500).
  * Call it BEFORE the page includes header.php, so no HTML is sent twice.
  */
+/**
+ * Check whether a parameterized query returns at least one row.
+ * SQL structure must be authored by the application; values are bound.
+ */
+function db_exists(string $sql, array $params = []): bool
+{
+    $stmt = db()->prepare($sql);
+    $stmt->execute($params);
+    return $stmt->fetchColumn() !== false;
+}
+
+/**
+ * Identify MySQL foreign-key RESTRICT failures (error 1451).
+ */
+function is_foreign_key_delete_error(PDOException $e): bool
+{
+    $driverCode = $e->errorInfo[1] ?? null;
+    return $e->getCode() === '23000' && (int) $driverCode === 1451;
+}
+
 function abort(int $status, string $message = ''): void
 {
     $titles = [403 => 'Access Denied', 404 => 'Not Found', 500 => 'Something Went Wrong'];

@@ -27,18 +27,21 @@ $errors = [];
 $old    = ['full_name' => '', 'email' => ''];   // sticky values (never the password)
 
 /* ===================== PROCESS (POST) ===================== */
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if (is_post_request()) {
 
     // 1. CSRF check first
-    if (!csrf_verify($_POST['csrf_token'] ?? '')) {
+    if (!csrf_verify()) {
         $errors[] = 'Your session expired or the form was invalid. Please try again.';
     } else {
 
         // 2. Read input
-        $full_name        = trim($_POST['full_name'] ?? '');
-        $email            = strtolower(trim($_POST['email'] ?? ''));
-        $password         = $_POST['password'] ?? '';
-        $confirm_password = $_POST['confirm_password'] ?? '';
+        // post_string() rejects array-shaped input instead of passing it to trim().
+        $full_name = post_string('full_name');
+        $email = strtolower(post_string('email'));
+        $password = isset($_POST['password']) && is_string($_POST['password'])
+            ? $_POST['password'] : '';
+        $confirm_password = isset($_POST['confirm_password']) && is_string($_POST['confirm_password'])
+            ? $_POST['confirm_password'] : '';
 
         $old['full_name'] = $full_name;
         $old['email']     = $email;
@@ -53,7 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // 4. Validate: email
         if ($email === '') {
             $errors['email'] = 'Email address is required.';
-        } elseif (mb_strlen($email) > 255 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        } elseif (mb_strlen($email) > 150 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $errors['email'] = 'Please enter a valid email address.';
         }
 
@@ -158,7 +161,7 @@ require __DIR__ . '/includes/header.php';
                         <label for="email" class="form-label">Email Address</label>
                         <input type="email" id="email" name="email"
                                class="form-control <?= isset($errors['email']) ? 'is-invalid' : '' ?>"
-                               value="<?= e($old['email']) ?>" maxlength="255"
+                               value="<?= e($old['email']) ?>" maxlength="150"
                                autocomplete="email" required>
                         <?php if (isset($errors['email'])): ?>
                             <div class="invalid-feedback"><?= e($errors['email']) ?></div>

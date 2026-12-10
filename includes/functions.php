@@ -338,10 +338,6 @@ function log_exception(Throwable $e, string $context = ''): void
 }
 
 /**
- * Stop the request with an error page (403, 404, 500).
- * Call it BEFORE the page includes header.php, so no HTML is sent twice.
- */
-/**
  * Check whether a parameterized query returns at least one row.
  * SQL structure must be authored by the application; values are bound.
  */
@@ -361,6 +357,10 @@ function is_foreign_key_delete_error(PDOException $e): bool
     return $e->getCode() === '23000' && (int) $driverCode === 1451;
 }
 
+/**
+ * Stop the request with an error page (403, 404, 500).
+ * Call it BEFORE the page includes header.php, so no HTML is sent twice.
+ */
 function abort(int $status, string $message = ''): void
 {
     $titles = [403 => 'Access Denied', 404 => 'Not Found', 500 => 'Something Went Wrong'];

@@ -153,12 +153,6 @@ function is_household_member(int $householdId, ?int $userId = null): bool
     return get_membership($householdId, $userId) !== null;
 }
 
-function get_household_role(int $householdId, ?int $userId = null): ?string
-{
-    $membership = get_membership($householdId, $userId);
-    return $membership['role'] ?? null;
-}
-
 function is_household_owner(int $householdId, ?int $userId = null): bool
 {
     return get_household_role($householdId, $userId) === 'owner';

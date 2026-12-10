@@ -763,3 +763,7 @@ body:has(.auth-page) .footer-sulait{background:transparent;border-top:0}
     font-size: .75rem;
     font-weight: 700;
 }
+
+@media (max-width: 767.98px) {
+    .reports-page .pantry-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

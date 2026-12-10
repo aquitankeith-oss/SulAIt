@@ -7,14 +7,33 @@
  */
 
 // ---------------------------------------------------------------
-// Connection settings (default XAMPP values)
+// Connection settings
+// Secrets belong in config/local.php (git-ignored) or environment vars.
+// Never commit database credentials to the repository.
 // ---------------------------------------------------------------
-define('DB_HOST', '127.0.0.1');     // Same computer. 127.0.0.1 avoids Windows "localhost" IPv6 delays.
-define('DB_PORT', '3306');          // Change to '3307' ONLY if you moved MySQL's port in Phase 1.
-define('DB_NAME', 'sulait_db');     // The database created in Phase 2.
-define('DB_USER', 'root');          // Default XAMPP user.
-define('DB_PASS', 'imdbsys31');              // Default XAMPP password is empty (fine on your own laptop only).
-define('DB_CHARSET', 'utf8mb4');    // Must match the database character set.
+$localConfig = [];
+$localConfigPath = __DIR__ . '/local.php';
+if (is_file($localConfigPath)) {
+    $loadedConfig = require $localConfigPath;
+    if (is_array($loadedConfig)) {
+        $localConfig = $loadedConfig;
+    }
+}
+
+$dbSetting = static function (string $key, string $environmentName, string $default) use ($localConfig): string {
+    $environmentValue = getenv($environmentName);
+    if ($environmentValue !== false) {
+        return (string) $environmentValue;
+    }
+    return isset($localConfig[$key]) ? (string) $localConfig[$key] : $default;
+};
+
+define('DB_HOST', $dbSetting('host', 'SULAIT_DB_HOST', '127.0.0.1'));
+define('DB_PORT', $dbSetting('port', 'SULAIT_DB_PORT', '3306'));
+define('DB_NAME', $dbSetting('name', 'SULAIT_DB_NAME', 'sulait_db'));
+define('DB_USER', $dbSetting('user', 'SULAIT_DB_USER', 'root'));
+define('DB_PASS', $dbSetting('pass', 'SULAIT_DB_PASS', ''));
+define('DB_CHARSET', $dbSetting('charset', 'SULAIT_DB_CHARSET', 'utf8mb4'));
 
 /**
  * Returns the one shared PDO connection (created on the first call).

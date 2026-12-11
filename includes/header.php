@@ -64,6 +64,7 @@ $headerNavItem = function (string $key, string $path, string $label) use ($heade
     </div>
     <nav class="sidebar-nav" aria-label="Application pages">
         <span class="sidebar-section-label">WORKSPACE</span>
+        <ul class="navbar-nav">
         <?= $headerNavItem('dashboard', 'dashboard.php', 'Overview') ?>
         <?= $headerNavItem('households', 'households/', 'Household') ?>
         <?php if ($headerHome !== null): ?>
@@ -75,6 +76,7 @@ $headerNavItem = function (string $key, string $path, string $label) use ($heade
             <?php endif; ?>
             <?= $headerNavItem('reports', 'reports/', 'Reports') ?>
         <?php endif; ?>
+        </ul>
     </nav>
     <div class="sidebar-account">
         <div class="sidebar-user">

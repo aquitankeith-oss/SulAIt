@@ -1034,7 +1034,7 @@ body:has(.auth-page) main.container > .alert {
 
 
 /* Dashboard welcome: strengthen text and role-badge contrast. */
-.dashboard-welcome{background:linear-gradient(115deg,#103b2b,#1d5639);color:#fff}
+.dashboard-welcome{background:linear-gradient(115deg,#071f16,#0b2d1e);color:#fff}
 .dashboard-welcome h1{color:#fff}
 .dashboard-welcome p{color:#f0f6f1}
 .dashboard-welcome p strong{color:#fff}

@@ -1031,3 +1031,13 @@ body:has(.auth-page) main.container > .alert {
 @media(max-width:991.98px){.dashboard-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-content-grid{grid-template-columns:1fr 1fr}.dashboard-lists-panel{grid-column:1/-1}}
 @media(max-width:767.98px){.dashboard-welcome{align-items:flex-start;flex-direction:column}.dashboard-welcome-meta{align-items:flex-start}.dashboard-content-grid{grid-template-columns:1fr}.dashboard-lists-panel{grid-column:auto}.dashboard-quick-actions{align-items:flex-start;flex-direction:column}.dashboard-household-switch{align-items:stretch;flex-wrap:wrap}.dashboard-household-switch select{flex:1}.dashboard-budget-numbers{gap:.45rem}.dashboard-budget-numbers strong{font-size:.78rem}}
 @media(max-width:420px){.dashboard-stat-grid{gap:.6rem}.dashboard-stat-card{padding:.9rem}.dashboard-stat-card>strong{font-size:1.3rem}.dashboard-panel{padding:1rem}.dashboard-budget-title{flex-direction:column}}
+
+
+/* Dashboard welcome: strengthen text and role-badge contrast. */
+.dashboard-welcome{background:linear-gradient(115deg,#103b2b,#1d5639);color:#fff}
+.dashboard-welcome h1{color:#fff}
+.dashboard-welcome p{color:#f0f6f1}
+.dashboard-welcome p strong{color:#fff}
+.dashboard-welcome .dashboard-eyebrow{color:#d9f29b}
+.dashboard-welcome-meta{color:#f0f6f1}
+.dashboard-welcome-meta .badge{background:#d9f29b!important;color:#173d2b!important;border:1px solid #efffc9}

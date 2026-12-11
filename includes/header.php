@@ -52,7 +52,7 @@ $headerNavItem = function (string $key, string $path, string $label) use ($heade
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="<?= e(url('assets/css/style.css?v=20261211-sidebar-icons')) ?>" rel="stylesheet">
+    <link href="<?= e(url('assets/css/style.css?v=20261211-toggle-beside-logo')) ?>" rel="stylesheet">
     <link href="<?= e(url('assets/css/ui-refresh-v2.css?v=20261210-v2')) ?>" rel="stylesheet">
 </head>
 <body class="d-flex flex-column min-vh-100<?= $headerUser !== null ? ' has-sidebar' : '' ?>">

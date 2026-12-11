@@ -980,7 +980,11 @@ body:has(.auth-page) main.container > .alert {
 /* Collapsed sidebar (desktop only): icon rail. Names, tagline, labels and text are hidden. */
 @media(min-width:768px){
  .has-sidebar.sidebar-collapsed .app-sidebar{width:78px;padding-right:.8rem;padding-left:.8rem}
- .has-sidebar.sidebar-collapsed .sidebar-top{flex-direction:column;justify-content:center;gap:.75rem}
+ .has-sidebar.sidebar-collapsed .sidebar-top{justify-content:center}
+ /* The hamburger leaves the rail and sits on the page, just to the right of the logo */
+ .has-sidebar.sidebar-collapsed .sidebar-toggle{position:fixed;z-index:1041;top:1.5rem;left:calc(78px + .85rem);border-color:#dce7dc;background:#fff;color:#174b36;box-shadow:0 2px 8px rgba(16,59,43,.1)}
+ .has-sidebar.sidebar-collapsed .sidebar-toggle:hover{background:#edf4e6}
+ .has-sidebar.sidebar-collapsed .app-main{padding-top:4.75rem}
  .has-sidebar.sidebar-collapsed .sidebar-brand{justify-content:center}
  .has-sidebar.sidebar-collapsed .sidebar-brand-copy,
  .has-sidebar.sidebar-collapsed .sidebar-household,

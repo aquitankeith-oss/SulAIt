@@ -101,60 +101,79 @@ require __DIR__ . '/../includes/header.php';
 </div>
 
 <!-- =========================================================
-     HOUSEHOLD ACTIONS (EXPAND ONLY WHEN NEEDED)
+     HOUSEHOLD ACTION BUTTONS AND POPUP FORMS
      ========================================================= -->
 
-<div class="household-actions-grid mb-4">
-    <details class="household-action-disclosure">
-        <summary>
-            <span class="household-action-icon">+</span>
-            <span class="household-action-copy">
-                <strong>Create a Household</strong>
-                <small>Set up a new household and become its owner.</small>
-            </span>
-            <span class="household-action-toggle">Open</span>
-        </summary>
-        <div class="household-action-content">
+<div class="household-page-actions mb-4">
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createHouseholdModal">
+        <span aria-hidden="true">+</span> Create Household
+    </button>
+    <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#joinHouseholdModal">
+        Join Household
+    </button>
+</div>
+
+<!-- Create Household Popup -->
+<div class="modal fade" id="createHouseholdModal" tabindex="-1" aria-labelledby="createHouseholdModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content household-modal-content">
+            <div class="modal-header">
+                <div>
+                    <h2 class="modal-title fs-5" id="createHouseholdModalLabel">Create a Household</h2>
+                    <p class="text-muted small mb-0">Set up a household and become its owner.</p>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
             <form method="post" action="<?= e(url('households/process.php')) ?>">
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="create">
-                <div class="mb-3">
-                    <label for="household_name" class="form-label">Household Name</label>
-                    <input type="text" class="form-control" id="household_name" name="household_name"
-                           maxlength="100" placeholder="e.g. Aquitan Family" required>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="household_name" class="form-label">Household Name</label>
+                        <input type="text" class="form-control" id="household_name" name="household_name"
+                               maxlength="100" placeholder="e.g. Aquitan Family" required>
+                    </div>
+                    <div class="mb-1">
+                        <label for="city" class="form-label">City <span class="text-muted fw-normal">(optional)</span></label>
+                        <input type="text" class="form-control" id="city" name="city"
+                               maxlength="100" placeholder="e.g. Lapu-Lapu City">
+                    </div>
                 </div>
-                <div class="mb-3">
-                    <label for="city" class="form-label">City <span class="text-muted fw-normal">(optional)</span></label>
-                    <input type="text" class="form-control" id="city" name="city"
-                           maxlength="100" placeholder="e.g. Lapu-Lapu City">
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Household</button>
                 </div>
-                <button type="submit" class="btn btn-primary">Create Household</button>
             </form>
         </div>
-    </details>
+    </div>
+</div>
 
-    <details class="household-action-disclosure">
-        <summary>
-            <span class="household-action-icon">↗</span>
-            <span class="household-action-copy">
-                <strong>Join a Household</strong>
-                <small>Use an invitation code shared by a household owner.</small>
-            </span>
-            <span class="household-action-toggle">Open</span>
-        </summary>
-        <div class="household-action-content">
+<!-- Join Household Popup -->
+<div class="modal fade" id="joinHouseholdModal" tabindex="-1" aria-labelledby="joinHouseholdModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content household-modal-content">
+            <div class="modal-header">
+                <div>
+                    <h2 class="modal-title fs-5" id="joinHouseholdModalLabel">Join a Household</h2>
+                    <p class="text-muted small mb-0">Enter the invitation code shared by a household owner.</p>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
             <form method="post" action="<?= e(url('households/process.php')) ?>">
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="join">
-                <div class="mb-3">
+                <div class="modal-body">
                     <label for="invite_code" class="form-label">Invitation Code</label>
                     <input type="text" class="form-control text-uppercase" id="invite_code" name="invite_code"
                            maxlength="20" placeholder="Enter invitation code" required>
                 </div>
-                <button type="submit" class="btn btn-outline-primary">Join Household</button>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Join Household</button>
+                </div>
             </form>
         </div>
-    </details>
+    </div>
 </div>
 
 <!-- =========================================================
@@ -251,23 +270,15 @@ require __DIR__ . '/../includes/header.php';
 
     </div>
 
-    <!-- =====================================================
-         HOUSEHOLD SETTINGS (OWNER ONLY)
-         ===================================================== -->
-
-    <?php if ($isOwner): ?>
-        <details class="household-settings-disclosure mb-4">
-            <summary>
-                <span>
-                    <strong>Household Settings</strong>
-                    <small>Edit household details or review permanent deletion options.</small>
-                </span>
-                <span class="household-settings-toggle">Manage</span>
-            </summary>
-
-            <div class="household-settings-content">
+            <?php if ($isOwner): ?>
+                <hr class="my-4">
                 <section class="household-edit-section">
-                    <h3 class="h5 mb-3">Edit Household Information</h3>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div>
+                            <h3 class="h5 mb-1">Household Information</h3>
+                            <p class="text-muted small mb-0">Update your household name or city.</p>
+                        </div>
+                    </div>
                     <form method="post" action="<?= e(url('households/process.php')) ?>">
                         <?= csrf_field() ?>
                         <input type="hidden" name="action" value="update">
@@ -286,7 +297,26 @@ require __DIR__ . '/../includes/header.php';
                         <button type="submit" class="btn btn-primary mt-3">Save Changes</button>
                     </form>
                 </section>
+            <?php endif; ?>
 
+        </div>
+
+    </div>
+
+    <!-- =====================================================
+         DELETE HOUSEHOLD (OWNER ONLY)
+         ===================================================== -->
+
+    <?php if ($isOwner): ?>
+        <details class="household-settings-disclosure mb-4">
+            <summary>
+                <span>
+                    <strong>Advanced Settings</strong>
+                    <small>Permanent household actions.</small>
+                </span>
+                <span class="household-settings-toggle">Manage</span>
+            </summary>
+            <div class="household-settings-content">
                 <section class="household-delete-section">
                     <h3 class="h6 text-danger mb-2">Delete Household</h3>
                     <p class="text-muted small mb-3">

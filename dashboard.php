@@ -1,26 +1,13 @@
 <?php
 /**
  * SulAIt! - dashboard.php
- * Phase 5: Role-aware dashboard.
- * Location: C:\xampp\htdocs\sulait\dashboard.php
- *
- * Roles live in household_members (not in users). The role shown here is the
- * user's role in their ACTIVE household: 'owner' (Actor 1) or 'member' (Actor 2,
- * the shopper).
- *
- * The dashboard focuses on household context and module navigation; detailed spending and inventory information lives in Reports.
+ * Household overview and recent grocery activity.
  */
-
 require_once __DIR__ . '/includes/bootstrap.php';
-
-// Protect the page: visitors who are not logged in go to login.php
 require_login();
 
-/* ===================== PROCESS (POST): switch household ===================== */
-// Only shown when the user belongs to more than one household.
 if (is_post_request()) {
     csrf_require('dashboard.php');
-
     $targetId = post_int('household_id');
     if ($targetId !== null && set_active_household($targetId)) {
         flash_success('Active household changed.');
@@ -30,205 +17,114 @@ if (is_post_request()) {
     redirect('dashboard.php');
 }
 
-/* ===================== LOAD DATA ===================== */
-$user       = current_user();
-$household  = get_active_household();     // [household_id, household_name, city, role] or null
-$households = get_user_households();      // every household the user belongs to
-$role       = $household['role'] ?? null;
-$isOwner    = ($role === 'owner');
-
+$user = current_user();
+$household = get_active_household();
+$households = get_user_households();
+$isOwner = $household !== null && $household['role'] === 'owner';
 $memberCount = 0;
-$inviteCode  = null;
+$inviteCode = null;
+$stats = ['products' => 0, 'lists' => 0, 'purchases' => 0, 'month_spending' => 0, 'low_stock' => 0];
+$budget = null;
+$lists = [];
+$purchases = [];
 
 if ($household !== null) {
-    $householdId = (int) $household['household_id'];
-
+    $hid = (int) $household['household_id'];
     try {
         $stmt = $pdo->prepare('SELECT COUNT(*) FROM household_members WHERE household_id = :id');
-        $stmt->execute([':id' => $householdId]);
+        $stmt->execute([':id' => $hid]);
         $memberCount = (int) $stmt->fetchColumn();
 
-        // The invite code is shown to the Household Owner only
         if ($isOwner) {
             $stmt = $pdo->prepare('SELECT invite_code FROM households WHERE household_id = :id LIMIT 1');
-            $stmt->execute([':id' => $householdId]);
-            $code       = $stmt->fetchColumn();
-            $inviteCode = $code === false ? null : (string) $code;
+            $stmt->execute([':id' => $hid]);
+            $value = $stmt->fetchColumn();
+            $inviteCode = $value === false ? null : (string) $value;
         }
+
+        $countQueries = [
+            'products' => 'SELECT COUNT(*) FROM products WHERE household_id = :id AND is_active = 1',
+            'lists' => 'SELECT COUNT(*) FROM grocery_lists WHERE household_id = :id',
+            'purchases' => 'SELECT COUNT(*) FROM purchases WHERE household_id = :id',
+            'low_stock' => 'SELECT COUNT(*) FROM pantry_items WHERE household_id = :id AND quantity <= reorder_level',
+            'month_spending' => 'SELECT COALESCE(SUM(amount), 0) FROM expenses WHERE household_id = :id AND expense_date >= DATE_FORMAT(CURDATE(), "%Y-%m-01") AND expense_date < DATE_ADD(DATE_FORMAT(CURDATE(), "%Y-%m-01"), INTERVAL 1 MONTH)'
+        ];
+        foreach ($countQueries as $key => $sql) {
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute([':id' => $hid]);
+            $stats[$key] = $key === 'month_spending' ? (float) $stmt->fetchColumn() : (int) $stmt->fetchColumn();
+        }
+
+        $stmt = $pdo->prepare('SELECT b.budget_id, b.budget_name, b.amount, b.period_start, b.period_end, COALESCE(SUM(e.amount), 0) AS spent FROM budgets b LEFT JOIN expenses e ON e.budget_id = b.budget_id AND e.household_id = b.household_id WHERE b.household_id = :id AND b.status = "active" GROUP BY b.budget_id, b.budget_name, b.amount, b.period_start, b.period_end ORDER BY b.period_start DESC, b.created_at DESC LIMIT 1');
+        $stmt->execute([':id' => $hid]);
+        $budget = $stmt->fetch() ?: null;
+
+        $sql = 'SELECT l.list_id, l.list_name, l.status, l.created_at, (SELECT COUNT(*) FROM grocery_list_items gi WHERE gi.list_id = l.list_id) AS item_count, shopper.full_name AS shopper_name FROM grocery_lists l LEFT JOIN users shopper ON shopper.user_id = l.assigned_shopper_id WHERE l.household_id = :id';
+        $params = [':id' => $hid];
+        if (!$isOwner) {
+            $sql .= ' AND l.assigned_shopper_id = :uid';
+            $params[':uid'] = current_user_id();
+        }
+        $stmt = $pdo->prepare($sql . ' ORDER BY l.created_at DESC LIMIT 5');
+        $stmt->execute($params);
+        $lists = $stmt->fetchAll();
+
+        $stmt = $pdo->prepare('SELECT p.purchase_date, p.store_name, p.total_amount, u.full_name AS shopper FROM purchases p JOIN users u ON u.user_id = p.shopper_id WHERE p.household_id = :id ORDER BY p.purchase_date DESC, p.purchase_id DESC LIMIT 5');
+        $stmt->execute([':id' => $hid]);
+        $purchases = $stmt->fetchAll();
     } catch (PDOException $ex) {
-        log_exception($ex, 'dashboard household details');
-        flash_error('Some household details could not be loaded.');
+        log_exception($ex, 'load dashboard overview');
+        flash_error('Some dashboard information could not be loaded. Please refresh the page.');
     }
 }
 
-/* ===================== MODULES ===================== */
-/*
- * One entry per module. Set 'built' => true when that phase is finished and
- * its card turns into a working link automatically.
- * 'roles' = who sees the card. 'owner' / 'member' = the text for that role.
- */
-$modules = [
-    [
-        'title' => 'Household',
-        'path'  => 'households/',
-        'built' => true,
-        'roles' => ['owner', 'member'],
-        'owner'  => 'Manage your household, members and invite code.',
-        'member' => 'See your household and its members.',
-    ],
-    [
-        'title' => 'Products',
-        'path'  => 'products/',
-        'built' => true,
-        'roles' => ['owner', 'member'],
-        'owner'  => 'Add and organise the products your household buys.',
-        'member' => 'Browse the household product catalog.',
-    ],
-    [
-        'title' => 'Budgets',
-        'path'  => 'budgets/',
-        'built' => true,
-        'roles' => ['owner', 'member'],
-        'owner'  => 'Create budgets and record manual expenses.',
-        'member' => 'See the household budgets.',
-    ],
-    [
-        'title' => 'Grocery Lists',
-        'path'  => 'lists/',
-        'built' => true,
-        'roles' => ['owner', 'member'],
-        'owner'  => 'Create grocery lists and assign a shopper.',
-        'member' => 'View the lists shared with you.',
-    ],
-    [
-        'title' => 'Shopping',
-        'path'  => 'shopping/',
-        'built' => true,
-        'roles' => ['member'],                       // shoppers only (same rule as the navbar)
-        'owner'  => '',
-        'member' => 'Open a list assigned to you and confirm your purchase.',
-    ],
-    [
-        'title' => 'Reports',
-        'path'  => 'reports/',
-        'built' => true,
-        'roles' => ['owner', 'member'],
-        'owner'  => 'Review spending, price history and manage the pantry.',
-        'member' => 'Review spending, price history and the pantry.',
-    ],
-];
-
-/* ===================== DISPLAY ===================== */
 $pageTitle = 'Dashboard';
 $activeNav = 'dashboard';
 require __DIR__ . '/includes/header.php';
 ?>
 
-<section class="dashboard-hero">
-    <div><span class="dashboard-eyebrow">YOUR HOUSEHOLD WORKSPACE</span><h1>Welcome back, <?= e($user['full_name']) ?>.</h1><p>Everything you need to plan and manage your household groceries, in one place.</p></div>
-    <?php if ($household !== null): ?><div class="dashboard-role-pill"><span class="dashboard-role-dot"></span><?= e(ucfirst($role)) ?> workspace</div><?php endif; ?>
-</section>
-
 <?php if ($household === null): ?>
-
-    <!-- ========== User has no household yet ========== -->
-    <section class="dashboard-first-step">
-        <div class="dashboard-first-icon">01</div>
-        <div class="dashboard-first-copy"><span class="dashboard-eyebrow">LET’S GET YOU STARTED</span><h2>First, set up your household.</h2><p>Your household is the shared space for products, budgets, and grocery lists. You can create a new one as the Owner or join an existing one with an invite code.</p></div>
-        <a class="btn btn-primary" href="<?= e(url('households/')) ?>">Set up household <span aria-hidden="true">→</span></a>
-    </section>
-
+<section class="dashboard-welcome"><div><span class="dashboard-eyebrow">WELCOME TO SULAIT!</span><h1>Good day, <?= e($user['full_name']) ?>.</h1><p>Your household overview will appear here after you create or join a household.</p></div></section>
+<section class="dashboard-empty-state"><div class="dashboard-empty-icon">⌂</div><h2>Start with your household</h2><p>Create a household to manage groceries, or join one using an invitation code from its owner.</p><a class="btn btn-primary" href="<?= e(url('households/')) ?>">Create or join a household</a></section>
 <?php else: ?>
+<?php
+$budgetLimit = $budget ? (float) $budget['amount'] : 0;
+$budgetSpent = $budget ? (float) $budget['spent'] : 0;
+$remaining = $budgetLimit - $budgetSpent;
+$percent = $budgetLimit > 0 ? min(100, max(0, $budgetSpent / $budgetLimit * 100)) : 0;
+?>
+<section class="dashboard-welcome"><div><span class="dashboard-eyebrow">HOUSEHOLD OVERVIEW</span><h1>Good day, <?= e($user['full_name']) ?>.</h1><p>Here is the latest snapshot of <strong><?= e($household['household_name']) ?></strong>.</p></div><div class="dashboard-welcome-meta"><?= status_badge((string) $household['role']) ?><span><?= $memberCount ?> household member<?= $memberCount === 1 ? '' : 's' ?></span></div></section>
 
-    <!-- ========== Household summary ========== -->
-    <div class="card mb-4">
-        <div class="card-body p-4">
-            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
-                <div>
-                    <div class="auth-kicker mb-2">Your household</div>
-                    <h2 class="h4 mb-1">
-                        <?= e($household['household_name']) ?>
-                        <?= status_badge((string) $role) ?>
-                    </h2>
-                    <?php if (!empty($household['city'])): ?>
-                        <div class="text-muted"><?= e($household['city']) ?></div>
-                    <?php endif; ?>
-                    <div class="household-meta mt-2"><span><?= e((string) $memberCount) ?> member<?= $memberCount === 1 ? '' : 's' ?></span></div>
-                </div>
+<?php if (count($households) > 1): ?>
+<form method="post" action="<?= e(url('dashboard.php')) ?>" class="dashboard-household-switch"><?= csrf_field() ?><label for="household_id">Viewing household</label><select name="household_id" id="household_id" class="form-select"><?php foreach ($households as $h): ?><option value="<?= e((string) $h['household_id']) ?>" <?= selected_attr($household['household_id'], $h['household_id']) ?>><?= e($h['household_name']) ?> (<?= e(ucfirst($h['role'])) ?>)</option><?php endforeach; ?></select><button class="btn btn-outline-primary" type="submit">Switch</button></form>
+<?php endif; ?>
 
-                <?php if ($isOwner && $inviteCode !== null): ?>
-                    <div class="text-md-end"><div class="text-muted small mb-2">Invite code · share with your shopper</div><div class="invite-code"><code class="fs-5"><?= e($inviteCode) ?></code></div></div>
-                <?php endif; ?>
-            </div>
+<div class="dashboard-stat-grid">
+    <article class="dashboard-stat-card dashboard-stat-spending"><span>Spent this month</span><strong><?= e(format_money($stats['month_spending'])) ?></strong><small>Based on recorded expenses</small></article>
+    <article class="dashboard-stat-card"><span>Active budget</span><strong><?= $budget ? e(format_money($budgetLimit)) : '—' ?></strong><small><?= $budget ? e($budget['budget_name']) : 'No active budget yet' ?></small></article>
+    <article class="dashboard-stat-card"><span>Grocery lists</span><strong><?= $stats['lists'] ?></strong><small><?= $isOwner ? 'Created for this household' : 'Assigned to your account' ?></small></article>
+    <article class="dashboard-stat-card"><span>Pantry low-stock alerts</span><strong><?= $stats['low_stock'] ?></strong><small>At or below reorder level</small></article>
+</div>
 
-            <hr>
+<div class="dashboard-content-grid">
+<section class="dashboard-panel"><div class="dashboard-panel-heading"><div><span class="dashboard-eyebrow">BUDGET HEALTH</span><h2>Budget at a glance</h2></div><a href="<?= e(url('budgets/')) ?>">View budgets →</a></div>
+<?php if ($budget): ?>
+<div class="dashboard-budget-title"><div><strong><?= e($budget['budget_name']) ?></strong><small><?= e(format_date($budget['period_start'])) ?> – <?= e(format_date($budget['period_end'])) ?></small></div><span><?= number_format($percent, 1) ?>% used</span></div>
+<div class="progress dashboard-budget-progress"><div class="progress-bar <?= $remaining < 0 ? 'bg-danger' : '' ?>" style="width:<?= e((string) $percent) ?>%"></div></div>
+<div class="dashboard-budget-numbers"><div><small>Recorded spending</small><strong><?= e(format_money($budgetSpent)) ?></strong></div><div><small><?= $remaining < 0 ? 'Over budget' : 'Remaining' ?></small><strong class="<?= $remaining < 0 ? 'text-danger' : 'text-success' ?>"><?= e(format_money(abs($remaining))) ?></strong></div><div><small>Budget limit</small><strong><?= e(format_money($budgetLimit)) ?></strong></div></div>
+<?php else: ?><div class="dashboard-panel-empty"><p>No active budget has been set up for this household.</p><?php if ($isOwner): ?><a class="btn btn-primary btn-sm" href="<?= e(url('budgets/')) ?>">Create a budget</a><?php else: ?>Ask your Household Owner to create one.<?php endif; ?></div><?php endif; ?></section>
 
-            <div class="dashboard-household-next">
-                <span class="dashboard-next-icon">→</span>
-                <p class="mb-0"><?php if ($isOwner): ?><strong>Your next step:</strong> Add your household products and budget, then create a grocery list and assign a Member to shop.<?php else: ?><strong>Your next step:</strong> Open Shopping to view the list assigned to you, record what you bought, and confirm the purchase.<?php endif; ?></p>
-            </div>
-        </div>
-    </div>
+<section class="dashboard-panel"><div class="dashboard-panel-heading"><div><span class="dashboard-eyebrow">PANTRY CHECK</span><h2>Stock watch</h2></div><a href="<?= e(url('reports/?tab=pantry')) ?>">Open pantry →</a></div><div class="dashboard-pantry-count"><strong><?= $stats['low_stock'] ?></strong><span><?= $stats['low_stock'] === 1 ? 'item needs' : 'items need' ?> attention</span></div><p class="dashboard-pantry-note"><?= $stats['low_stock'] ? 'Some pantry quantities have reached their reorder level.' : 'No low-stock items are currently recorded.' ?></p><div class="dashboard-pantry-extra"><span><?= $stats['products'] ?> active products</span><span><?= $stats['purchases'] ?> recorded purchases</span></div></section>
 
-    <!-- ========== Switch household (only if the user has several) ========== -->
-    <?php if (count($households) > 1): ?>
-        <form method="post" action="<?= e(url('dashboard.php')) ?>"
-              class="row g-2 align-items-center mb-4 dashboard-switch">
-            <?= csrf_field() ?>
-            <div class="col-auto">
-                <label for="household_id" class="col-form-label">Switch household:</label>
-            </div>
-            <div class="col-auto">
-                <select name="household_id" id="household_id" class="form-select">
-                    <?php foreach ($households as $h): ?>
-                        <option value="<?= e((string) $h['household_id']) ?>"
-                            <?= selected_attr($household['household_id'], $h['household_id']) ?>>
-                            <?= e($h['household_name']) ?> (<?= e(ucfirst($h['role'])) ?>)
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-            <div class="col-auto">
-                <button type="submit" class="btn btn-outline-primary">Switch</button>
-            </div>
-        </form>
-    <?php endif; ?>
+<section class="dashboard-panel dashboard-lists-panel"><div class="dashboard-panel-heading"><div><span class="dashboard-eyebrow">GROCERY ACTIVITY</span><h2>Recent grocery lists</h2></div><a href="<?= e(url('lists/')) ?>">All lists →</a></div>
+<?php if (!$lists): ?><div class="dashboard-panel-empty"><p>No grocery lists have been created<?= $isOwner ? ' for this household' : ' and assigned to you' ?> yet.</p><?php if ($isOwner): ?><a class="btn btn-primary btn-sm" href="<?= e(url('lists/')) ?>">Create a list</a><?php endif; ?></div>
+<?php else: ?><div class="dashboard-table-wrap"><table class="table dashboard-table align-middle mb-0"><thead><tr><th>List</th><th>Items</th><?php if ($isOwner): ?><th>Shopper</th><?php endif; ?><th>Status</th></tr></thead><tbody><?php foreach ($lists as $list): ?><tr><td><a href="<?= e(url('lists/view.php?id=' . (int) $list['list_id'])) ?>"><?= e($list['list_name']) ?></a><small><?= e(format_date($list['created_at'])) ?></small></td><td><?= (int) $list['item_count'] ?></td><?php if ($isOwner): ?><td><?= e($list['shopper_name'] ?? 'Not assigned') ?></td><?php endif; ?><td><?= status_badge((string) $list['status']) ?></td></tr><?php endforeach; ?></tbody></table></div><?php endif; ?></section>
 
-    <!-- ========== Modules for this role ========== -->
-    <div class="dashboard-section-heading"><div><span class="dashboard-eyebrow">YOUR TOOLS</span><h2><?= $isOwner ? 'Manage your household' : 'Your shopping workspace' ?></h2><p><?= $isOwner ? 'Choose a section below. Each card explains what you can do next.' : 'Your assigned shopping tasks and household information are ready here.' ?></p></div><span class="dashboard-section-hint">Select any card to open it</span></div>
+<section class="dashboard-panel"><div class="dashboard-panel-heading"><div><span class="dashboard-eyebrow">PURCHASE HISTORY</span><h2>Recent purchases</h2></div><a href="<?= e(url('reports/?tab=purchases')) ?>">View reports →</a></div>
+<?php if (!$purchases): ?><div class="dashboard-panel-empty"><p>No confirmed grocery purchases have been recorded yet.</p></div><?php else: ?><div class="dashboard-recent-list"><?php foreach ($purchases as $purchase): ?><div class="dashboard-recent-row"><span class="dashboard-recent-icon">₱</span><div><strong><?= e($purchase['store_name']) ?></strong><small><?= e(format_date($purchase['purchase_date'])) ?> · <?= e($purchase['shopper']) ?></small></div><b><?= e(format_money($purchase['total_amount'])) ?></b></div><?php endforeach; ?></div><?php endif; ?></section>
+</div>
 
-    <div class="row g-3">
-        <?php foreach ($modules as $module): ?>
-            <?php if (!in_array($role, $module['roles'], true)) { continue; } ?>
-            <div class="col-sm-6 col-lg-4">
-                <div class="card module-card h-100">
-                    <div class="card-body d-flex flex-column">
-                        <span class="module-icon" aria-hidden="true"><?php
-                            $moduleIcons = ['Household' => '⌂', 'Products' => '▦', 'Budgets' => '₱', 'Grocery Lists' => '☷', 'Shopping' => '✓', 'Reports' => '▤'];
-                            echo e($moduleIcons[$module['title']] ?? '•');
-                        ?></span>
-                        <h3 class="h6 mb-2">
-                            <?= e($module['title']) ?>
-                            <?php if (!$module['built']): ?>
-                                <span class="badge text-bg-secondary ms-1">Coming soon</span>
-                            <?php endif; ?>
-                        </h3>
-                        <p class="text-muted small flex-grow-1">
-                            <?= e($isOwner ? $module['owner'] : $module['member']) ?>
-                        </p>
-
-                        <?php if ($module['built']): ?>
-                            <a class="dashboard-module-link" href="<?= e(url($module['path'])) ?>">Open section <span aria-hidden="true">→</span></a>
-                        <?php else: ?>
-                            <span class="btn btn-outline-secondary btn-sm align-self-start disabled"
-                                  aria-disabled="true">Not available yet</span>
-                        <?php endif; ?>
-                    </div>
-                </div>
-            </div>
-        <?php endforeach; ?>
-    </div>
-
+<section class="dashboard-quick-actions"><div><span class="dashboard-eyebrow">QUICK ACCESS</span><h2>Household tools</h2></div><div class="dashboard-quick-links"><a href="<?= e(url('products/')) ?>">Products</a><a href="<?= e(url('budgets/')) ?>">Budgets</a><a href="<?= e(url('lists/')) ?>">Grocery lists</a><a href="<?= e(url('reports/')) ?>">Reports & pantry</a><?php if (!$isOwner): ?><a href="<?= e(url('shopping/')) ?>">My shopping tasks</a><?php endif; ?></div></section>
 <?php endif; ?>
 
 <?php require __DIR__ . '/includes/footer.php'; ?>

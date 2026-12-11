@@ -101,132 +101,60 @@ require __DIR__ . '/../includes/header.php';
 </div>
 
 <!-- =========================================================
-     CREATE AND JOIN HOUSEHOLD
+     HOUSEHOLD ACTIONS (EXPAND ONLY WHEN NEEDED)
      ========================================================= -->
 
-<div class="row g-4 mb-4">
-
-    <!-- CREATE HOUSEHOLD -->
-    <div class="col-md-6">
-
-        <div class="card management-action-card h-100 shadow-sm">
-
-            <div class="card-body p-4">
-
-                <h2 class="h5 mb-3">Create a Household</h2>
-
-                <p class="text-muted small">
-                    Create your own household and automatically become its owner.
-                </p>
-
-                <form method="post"
-                      action="<?= e(url('households/process.php')) ?>">
-
-                    <?= csrf_field() ?>
-
-                    <input type="hidden"
-                           name="action"
-                           value="create">
-
-                    <div class="mb-3">
-
-                        <label for="household_name" class="form-label">
-                            Household Name
-                        </label>
-
-                        <input
-                            type="text"
-                            class="form-control"
-                            id="household_name"
-                            name="household_name"
-                            maxlength="100"
-                            placeholder="e.g. Aquitan Family"
-                            required
-                        >
-
-                    </div>
-
-                    <div class="mb-3">
-
-                        <label for="city" class="form-label">
-                            City
-                        </label>
-
-                        <input
-                            type="text"
-                            class="form-control"
-                            id="city"
-                            name="city"
-                            maxlength="100"
-                            placeholder="e.g. Lapu-Lapu City"
-                        >
-
-                    </div>
-
-                    <button type="submit" class="btn btn-primary w-100">
-                        Create Household
-                    </button>
-
-                </form>
-
-            </div>
-
+<div class="household-actions-grid mb-4">
+    <details class="household-action-disclosure">
+        <summary>
+            <span class="household-action-icon">+</span>
+            <span class="household-action-copy">
+                <strong>Create a Household</strong>
+                <small>Set up a new household and become its owner.</small>
+            </span>
+            <span class="household-action-toggle">Open</span>
+        </summary>
+        <div class="household-action-content">
+            <form method="post" action="<?= e(url('households/process.php')) ?>">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="create">
+                <div class="mb-3">
+                    <label for="household_name" class="form-label">Household Name</label>
+                    <input type="text" class="form-control" id="household_name" name="household_name"
+                           maxlength="100" placeholder="e.g. Aquitan Family" required>
+                </div>
+                <div class="mb-3">
+                    <label for="city" class="form-label">City <span class="text-muted fw-normal">(optional)</span></label>
+                    <input type="text" class="form-control" id="city" name="city"
+                           maxlength="100" placeholder="e.g. Lapu-Lapu City">
+                </div>
+                <button type="submit" class="btn btn-primary">Create Household</button>
+            </form>
         </div>
+    </details>
 
-    </div>
-
-    <!-- JOIN HOUSEHOLD -->
-    <div class="col-md-6">
-
-        <div class="card management-action-card h-100 shadow-sm">
-
-            <div class="card-body p-4">
-
-                <h2 class="h5 mb-3">Join a Household</h2>
-
-                <p class="text-muted small">
-                    Already have an invitation code? Enter it below to join an existing household.
-                </p>
-
-                <form method="post"
-                      action="<?= e(url('households/process.php')) ?>">
-
-                    <?= csrf_field() ?>
-
-                    <input type="hidden"
-                           name="action"
-                           value="join">
-
-                    <div class="mb-3">
-
-                        <label for="invite_code" class="form-label">
-                            Invitation Code
-                        </label>
-
-                        <input
-                            type="text"
-                            class="form-control text-uppercase"
-                            id="invite_code"
-                            name="invite_code"
-                            maxlength="20"
-                            placeholder="Enter invitation code"
-                            required
-                        >
-
-                    </div>
-
-                    <button type="submit" class="btn btn-outline-primary w-100">
-                        Join Household
-                    </button>
-
-                </form>
-
-            </div>
-
+    <details class="household-action-disclosure">
+        <summary>
+            <span class="household-action-icon">↗</span>
+            <span class="household-action-copy">
+                <strong>Join a Household</strong>
+                <small>Use an invitation code shared by a household owner.</small>
+            </span>
+            <span class="household-action-toggle">Open</span>
+        </summary>
+        <div class="household-action-content">
+            <form method="post" action="<?= e(url('households/process.php')) ?>">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="join">
+                <div class="mb-3">
+                    <label for="invite_code" class="form-label">Invitation Code</label>
+                    <input type="text" class="form-control text-uppercase" id="invite_code" name="invite_code"
+                           maxlength="20" placeholder="Enter invitation code" required>
+                </div>
+                <button type="submit" class="btn btn-outline-primary">Join Household</button>
+            </form>
         </div>
-
-    </div>
-
+    </details>
 </div>
 
 <!-- =========================================================
@@ -324,94 +252,57 @@ require __DIR__ . '/../includes/header.php';
     </div>
 
     <!-- =====================================================
-         EDIT HOUSEHOLD (OWNER ONLY)
+         HOUSEHOLD SETTINGS (OWNER ONLY)
          ===================================================== -->
 
     <?php if ($isOwner): ?>
+        <details class="household-settings-disclosure mb-4">
+            <summary>
+                <span>
+                    <strong>Household Settings</strong>
+                    <small>Edit household details or review permanent deletion options.</small>
+                </span>
+                <span class="household-settings-toggle">Manage</span>
+            </summary>
 
-        <div class="card shadow-sm mb-4">
-
-            <div class="card-body p-4">
-
-                <h3 class="h5 mb-3">Edit Household Information</h3>
-
-                <form method="post"
-                      action="<?= e(url('households/process.php')) ?>">
-
-                    <?= csrf_field() ?>
-
-                    <input type="hidden"
-                           name="action"
-                           value="update">
-
-                    <div class="row g-3">
-
-                        <div class="col-md-6">
-
-                            <label for="edit_household_name" class="form-label">
-                                Household Name
-                            </label>
-
-                            <input
-                                type="text"
-                                class="form-control"
-                                id="edit_household_name"
-                                name="household_name"
-                                maxlength="100"
-                                value="<?= e($householdDetails['household_name']) ?>"
-                                required
-                            >
-
+            <div class="household-settings-content">
+                <section class="household-edit-section">
+                    <h3 class="h5 mb-3">Edit Household Information</h3>
+                    <form method="post" action="<?= e(url('households/process.php')) ?>">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="action" value="update">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="edit_household_name" class="form-label">Household Name</label>
+                                <input type="text" class="form-control" id="edit_household_name" name="household_name"
+                                       maxlength="100" value="<?= e($householdDetails['household_name']) ?>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="edit_city" class="form-label">City</label>
+                                <input type="text" class="form-control" id="edit_city" name="city"
+                                       maxlength="100" value="<?= e($householdDetails['city']) ?>">
+                            </div>
                         </div>
+                        <button type="submit" class="btn btn-primary mt-3">Save Changes</button>
+                    </form>
+                </section>
 
-                        <div class="col-md-6">
-
-                            <label for="edit_city" class="form-label">
-                                City
-                            </label>
-
-                            <input
-                                type="text"
-                                class="form-control"
-                                id="edit_city"
-                                name="city"
-                                maxlength="100"
-                                value="<?= e($householdDetails['city']) ?>"
-                            >
-
-                        </div>
-
-                    </div>
-
-                    <button type="submit" class="btn btn-primary mt-3">
-                        Save Changes
-                    </button>
-
-                </form>
-
+                <section class="household-delete-section">
+                    <h3 class="h6 text-danger mb-2">Delete Household</h3>
+                    <p class="text-muted small mb-3">
+                        Permanent action. Deletion is allowed only when you are the sole member and the household
+                        has no products, budgets, grocery lists, purchases, expenses, or pantry records.
+                    </p>
+                    <form method="post" action="<?= e(url('households/process.php')) ?>"
+                          onsubmit="return confirm('Permanently delete this empty household? This cannot be undone.');">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="action" value="delete">
+                        <input type="hidden" name="household_id" value="<?= e((string) $householdId) ?>">
+                        <button type="submit" class="btn btn-outline-danger">Delete Household</button>
+                    </form>
+                </section>
             </div>
-
-        </div>
-
-    <?php endif; ?>
-
-    <?php if ($isOwner): ?>
-        <div class="card shadow-sm mb-4 border-danger-subtle">
-            <div class="card-body p-4">
-                <h3 class="h5 text-danger">Delete Household</h3>
-                <p class="text-muted small">
-                    This is permanent. A household can only be deleted when you are its only member
-                    and it has no products, budgets, grocery lists, purchases, expenses, or pantry records.
-                </p>
-                <form method="post" action="<?= e(url('households/process.php')) ?>"
-                      onsubmit="return confirm('Permanently delete this empty household? This cannot be undone.');">
-                    <?= csrf_field() ?>
-                    <input type="hidden" name="action" value="delete">
-                    <input type="hidden" name="household_id" value="<?= e((string) $householdId) ?>">
-                    <button type="submit" class="btn btn-outline-danger">Delete Household</button>
-                </form>
-            </div>
-        </div>
+        </details>
     <?php endif; ?>
 
     <!-- =====================================================

@@ -84,6 +84,11 @@
         if (desktopToggle) {
             desktopToggle.addEventListener('click', function () {
                 var collapsed = page.classList.toggle('sidebar-collapsed');
+                try {
+                    localStorage.setItem('sulaitSidebarCollapsed', collapsed ? 'true' : 'false');
+                } catch (error) {
+                    // The toggle remains usable for the current page if storage is unavailable.
+                }
                 desktopToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
                 desktopToggle.setAttribute('aria-label', collapsed ? 'Expand navigation' : 'Collapse navigation');
             });

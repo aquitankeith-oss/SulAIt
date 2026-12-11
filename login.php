@@ -98,7 +98,7 @@ require __DIR__ . '/includes/header.php';
 <div class="auth-page auth-login-page">
     <div class="auth-layout">
         <aside class="auth-story" aria-label="About SulAIt">
-            <a class="auth-wordmark" href="<?= e(url('login.php')) ?>">SulAIt<span>!</span></a>
+            <a class="auth-wordmark" href="<?= e(url('index.php')) ?>" aria-label="SulAIt home">SulAIt<span>!</span></a>
             <div class="auth-story-copy">
                 <span class="auth-eyebrow">BUY SMARTER. WASTE LESS.</span>
                 <h2>Your groceries, with a little more clarity.</h2>
@@ -115,7 +115,7 @@ require __DIR__ . '/includes/header.php';
         </aside>
         <section class="auth-form-panel">
             <div class="auth-form-wrap">
-                <div class="auth-mobile-brand">SulAIt<span>!</span></div>
+                <a class="auth-mobile-brand" href="<?= e(url('index.php')) ?>" aria-label="SulAIt home">SulAIt<span>!</span></a>
                 <div class="auth-heading">
                     <span class="auth-eyebrow">WELCOME BACK</span>
                     <h1>Good to see you again.</h1>
@@ -166,6 +166,7 @@ require __DIR__ . '/includes/header.php';
             </div>
                 </div>
                 <p class="auth-switch">New to SulAIt!? <a href="<?= e(url('register.php')) ?>">Create an account</a></p>
+                <p class="auth-home-link"><a href="<?= e(url('index.php')) ?>">← Back to home</a></p>
             </div>
         </section>
     </div>

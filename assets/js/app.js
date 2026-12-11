@@ -58,9 +58,9 @@
             }, 6000);
         });
     });
-})();
 
-    /* 4. SIGNED-IN SIDEBAR
+
+/* 4. SIGNED-IN SIDEBAR
        Desktop: collapse to an icon rail. Mobile: open as a slide-in drawer. */
     document.addEventListener('DOMContentLoaded', function () {
         var page = document.body;
@@ -114,3 +114,4 @@
         });
     });
 
+})();

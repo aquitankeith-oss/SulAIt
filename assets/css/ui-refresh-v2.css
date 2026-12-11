@@ -386,3 +386,17 @@ details[open] > summary .household-settings-toggle::after { content: " −"; }
     .household-modal-content .modal-body,
     .household-modal-content .modal-footer { padding-left: 1rem; padding-right: 1rem; }
 }
+
+
+/* Household edit modal: keep the destructive action separate from normal edits. */
+.household-modal-danger-zone {
+    margin: 0 1.5rem 1.35rem;
+    padding: 1.15rem;
+    border: 1px solid #f0d8d3;
+    border-radius: 16px;
+    background: #fff9f8;
+}
+.household-modal-danger-zone h3 { color: #a7352a; }
+@media (max-width: 575.98px) {
+    .household-modal-danger-zone { margin-left: 1rem; margin-right: 1rem; }
+}

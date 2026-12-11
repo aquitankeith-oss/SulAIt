@@ -23,5 +23,5 @@ csrf_require('dashboard.php');
 logout_user();
 flash_set('success', 'You have been logged out.');
 
-// Back to the login page.
-redirect('login.php');
+// Return to the public landing page after logout.
+redirect('index.php');

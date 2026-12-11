@@ -266,19 +266,11 @@ require __DIR__ . '/../includes/header.php';
 
             <?php endif; ?>
 
-        </div>
-
-    </div>
-
             <?php if ($isOwner): ?>
                 <hr class="my-4">
                 <section class="household-edit-section">
-                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                        <div>
-                            <h3 class="h5 mb-1">Household Information</h3>
-                            <p class="text-muted small mb-0">Update your household name or city.</p>
-                        </div>
-                    </div>
+                    <h3 class="h5 mb-1">Household Information</h3>
+                    <p class="text-muted small mb-3">Update your household name or city.</p>
                     <form method="post" action="<?= e(url('households/process.php')) ?>">
                         <?= csrf_field() ?>
                         <input type="hidden" name="action" value="update">

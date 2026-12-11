@@ -960,10 +960,11 @@ body:has(.auth-page) main.container > .alert {
 .sidebar-section-label{margin:0 0 .45rem .7rem;color:rgba(255,255,255,.45);font-size:.63rem;font-weight:800;letter-spacing:.13em}
 .sidebar-nav .nav-item{list-style:none}
 .sidebar-nav .nav-link{display:flex;align-items:center;min-height:2.8rem;padding:.7rem .8rem;border-radius:.7rem;color:rgba(255,255,255,.76);font-size:.87rem;font-weight:650;text-decoration:none;transition:background .16s ease,color .16s ease}
-.sidebar-nav .nav-link:before{display:inline-grid;width:1.55rem;flex:0 0 1.55rem;place-items:center;margin-right:.6rem;color:#c6df75;font-size:.9rem;content:"•"}
+.nav-icon{width:1.3rem;height:1.3rem;flex:0 0 1.3rem;margin-right:.75rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:#c6df75;transition:color .16s ease}
+.sidebar-nav .nav-link:hover .nav-icon{color:#e2f2a8}
 .sidebar-nav .nav-link:hover{background:rgba(255,255,255,.09);color:#fff}
 .sidebar-nav .nav-link.active{background:#c6df75;color:#123d2c}
-.sidebar-nav .nav-link.active:before{color:#123d2c}
+.sidebar-nav .nav-link.active .nav-icon{color:#123d2c}
 .sidebar-account{margin-top:1rem;padding-top:1rem;border-top:1px solid rgba(255,255,255,.13)}
 .sidebar-user{display:flex;min-width:0;align-items:center;gap:.65rem;margin-bottom:.75rem}
 .sidebar-avatar{display:grid;width:2.25rem;height:2.25rem;flex:0 0 auto;place-items:center;border-radius:50%;background:#c6df75;color:#123d2c;font-weight:850}
@@ -976,17 +977,25 @@ body:has(.auth-page) main.container > .alert {
 .has-sidebar .app-main{width:calc(100% - 264px);max-width:none;margin-left:264px;padding:2rem clamp(1.25rem,3vw,3rem) 3rem;transition:width .22s ease,margin-left .22s ease}
 .has-sidebar .footer-sulait{width:calc(100% - 264px);margin-left:264px;transition:width .22s ease,margin-left .22s ease}
 .sidebar-backdrop{display:none}
-.has-sidebar.sidebar-collapsed .app-sidebar{width:78px;padding-right:.8rem;padding-left:.8rem}
-.has-sidebar.sidebar-collapsed .sidebar-brand-copy,.has-sidebar.sidebar-collapsed .sidebar-toggle,.has-sidebar.sidebar-collapsed .sidebar-household-name,.has-sidebar.sidebar-collapsed .sidebar-household .badge,.has-sidebar.sidebar-collapsed .sidebar-section-label,.has-sidebar.sidebar-collapsed .sidebar-nav .nav-link{font-size:0}
-.has-sidebar.sidebar-collapsed .sidebar-brand{justify-content:center}
-.has-sidebar.sidebar-collapsed .sidebar-household{justify-content:center;padding:.55rem}
-.has-sidebar.sidebar-collapsed .sidebar-nav .nav-link{justify-content:center;padding:.7rem}
-.has-sidebar.sidebar-collapsed .sidebar-nav .nav-link:before{width:auto;flex-basis:auto;margin:0;font-size:1rem}
-.has-sidebar.sidebar-collapsed .sidebar-user{justify-content:center}
-.has-sidebar.sidebar-collapsed .sidebar-user-copy,.has-sidebar.sidebar-collapsed .sidebar-logout span:last-child{display:none}
-.has-sidebar.sidebar-collapsed .sidebar-logout{text-align:center}
-.has-sidebar.sidebar-collapsed .app-main{width:calc(100% - 78px);margin-left:78px}
-.has-sidebar.sidebar-collapsed .footer-sulait{width:calc(100% - 78px);margin-left:78px}
+/* Collapsed sidebar (desktop only): icon rail. Names, tagline, labels and text are hidden. */
+@media(min-width:768px){
+ .has-sidebar.sidebar-collapsed .app-sidebar{width:78px;padding-right:.8rem;padding-left:.8rem}
+ .has-sidebar.sidebar-collapsed .sidebar-top{flex-direction:column;justify-content:center;gap:.75rem}
+ .has-sidebar.sidebar-collapsed .sidebar-brand{justify-content:center}
+ .has-sidebar.sidebar-collapsed .sidebar-brand-copy,
+ .has-sidebar.sidebar-collapsed .sidebar-household,
+ .has-sidebar.sidebar-collapsed .sidebar-section-label,
+ .has-sidebar.sidebar-collapsed .nav-label,
+ .has-sidebar.sidebar-collapsed .sidebar-user-copy,
+ .has-sidebar.sidebar-collapsed .sidebar-logout span:last-child{display:none}
+ .has-sidebar.sidebar-collapsed .sidebar-nav{margin-top:1.5rem}
+ .has-sidebar.sidebar-collapsed .sidebar-nav .nav-link{justify-content:center;padding:.7rem}
+ .has-sidebar.sidebar-collapsed .nav-icon{margin-right:0}
+ .has-sidebar.sidebar-collapsed .sidebar-user{justify-content:center}
+ .has-sidebar.sidebar-collapsed .sidebar-logout{text-align:center}
+ .has-sidebar.sidebar-collapsed .app-main{width:calc(100% - 78px);margin-left:78px}
+ .has-sidebar.sidebar-collapsed .footer-sulait{width:calc(100% - 78px);margin-left:78px}
+}
 @media(max-width:767.98px){
  .has-sidebar .app-sidebar{width:280px;max-width:calc(100vw - 3rem);transform:translateX(-105%)}
  .has-sidebar.sidebar-open .app-sidebar{transform:translateX(0)}
@@ -996,12 +1005,4 @@ body:has(.auth-page) main.container > .alert {
  .has-sidebar .footer-sulait{width:100%;margin-left:0}
  .has-sidebar .sidebar-backdrop{position:fixed;z-index:1039;inset:0;display:block;visibility:hidden;border:0;background:rgba(8,24,16,.48);opacity:0;transition:opacity .2s ease,visibility .2s ease}
  .has-sidebar.sidebar-open .sidebar-backdrop{visibility:visible;opacity:1}
- .has-sidebar.sidebar-collapsed .app-sidebar{width:280px;padding:1.25rem 1rem}
- .has-sidebar.sidebar-collapsed .sidebar-brand-copy,.has-sidebar.sidebar-collapsed .sidebar-household-name,.has-sidebar.sidebar-collapsed .sidebar-household .badge,.has-sidebar.sidebar-collapsed .sidebar-section-label,.has-sidebar.sidebar-collapsed .sidebar-user-copy,.has-sidebar.sidebar-collapsed .sidebar-logout span:last-child{display:initial;font-size:initial}
- .has-sidebar.sidebar-collapsed .sidebar-brand{justify-content:flex-start}
- .has-sidebar.sidebar-collapsed .sidebar-household{justify-content:flex-start;padding:.75rem}
- .has-sidebar.sidebar-collapsed .sidebar-nav .nav-link{justify-content:flex-start;font-size:.87rem}
- .has-sidebar.sidebar-collapsed .sidebar-nav .nav-link:before{width:1.55rem;flex-basis:1.55rem;margin-right:.6rem;font-size:.9rem}
- .has-sidebar.sidebar-collapsed .sidebar-user{justify-content:flex-start}
- .has-sidebar.sidebar-collapsed .sidebar-logout{text-align:left}
 }

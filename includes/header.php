@@ -18,12 +18,26 @@ $headerUser    = current_user();
 $headerHome    = $headerUser !== null ? get_active_household() : null;
 $headerRole    = $headerHome['role'] ?? null;
 
-// Small helper that builds one navbar link
-$headerNavItem = function (string $key, string $path, string $label) use ($headerActive): string {
+// Inline SVG icons for the sidebar links (stroke icons, drawn in the link's text colour)
+$headerIcons = [
+    'dashboard'  => '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
+    'households' => '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+    'products'   => '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>',
+    'budgets'    => '<path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/>',
+    'lists'      => '<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/>',
+    'shopping'   => '<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>',
+    'reports'    => '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+];
+
+// Small helper that builds one navbar link (icon + label)
+$headerNavItem = function (string $key, string $path, string $label) use ($headerActive, $headerIcons): string {
     $isActive = ($key === $headerActive);
+    $icon = '<svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+          . ($headerIcons[$key] ?? '<circle cx="12" cy="12" r="3"/>') . '</svg>';
     return '<li class="nav-item"><a class="nav-link' . ($isActive ? ' active' : '') . '"'
          . ($isActive ? ' aria-current="page"' : '')
-         . ' href="' . e(url($path)) . '">' . e($label) . '</a></li>';
+         . ' title="' . e($label) . '"'
+         . ' href="' . e(url($path)) . '">' . $icon . '<span class="nav-label">' . e($label) . '</span></a></li>';
 };
 ?>
 <!DOCTYPE html>
@@ -38,7 +52,7 @@ $headerNavItem = function (string $key, string $path, string $label) use ($heade
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="<?= e(url('assets/css/style.css?v=20261211-sidebar-nav')) ?>" rel="stylesheet">
+    <link href="<?= e(url('assets/css/style.css?v=20261211-sidebar-icons')) ?>" rel="stylesheet">
     <link href="<?= e(url('assets/css/ui-refresh-v2.css?v=20261210-v2')) ?>" rel="stylesheet">
 </head>
 <body class="d-flex flex-column min-vh-100<?= $headerUser !== null ? ' has-sidebar' : '' ?>">

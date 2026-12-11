@@ -252,3 +252,26 @@ body .navbar-sulait .navbar-toggler { border: 0; filter: invert(1) brightness(.2
     * { transition: none !important; scroll-behavior: auto !important; }
     .module-card:hover, .landing-step-card:hover, .landing-role-card:hover { transform: none; }
 }
+
+/* Dashboard welcome: darken the hero so its text and household details stay readable. */
+.dashboard-welcome {
+    background: linear-gradient(115deg, #071f16 0%, #103b29 100%);
+    border-color: #174b36;
+    color: #fff;
+}
+.dashboard-welcome h1,
+.dashboard-welcome p strong {
+    color: #fff;
+}
+.dashboard-welcome p,
+.dashboard-welcome-meta {
+    color: #f0f6f1;
+}
+.dashboard-welcome .dashboard-eyebrow {
+    color: #d9f29b;
+}
+.dashboard-welcome-meta .badge {
+    background: #d9f29b !important;
+    color: #173d2b !important;
+    border: 1px solid #efffc9;
+}

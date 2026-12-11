@@ -1,0 +1,11 @@
+  cleanup-codebase          [m f395b6d [[34morigin/cleanup-codebase[m] Keep internal household role helper used by owner check
+* [32mlanding-page-only         [m 5f8fbeb [[34morigin/landing-page-only[m: ahead 1] Merge pull request #23 from aquitankeith-oss/landing-page-only
+  main                      [m 377aba5 [[34morigin/main[m: behind 2] Merge pull request #22 from aquitankeith-oss/ui/sidebar-redesign
+  phase-10-update-operations[m d6b93d3 [[34morigin/phase-10-update-operations[m] Fix unchanged-value grocery item updates
+  phase-11-delete           [m bcbfa91 [[34morigin/phase-11-delete[m] Phase 11: add delete operations for households, products, budgets, lists and list items
+  phase-14-reports-pantry   [m 18b06eb [[34morigin/phase-14-reports-pantry[m] phase 13-14
+  phase-16-delete-operations[m 1319f95 [[34morigin/phase-16-delete-operations[m: behind 2] Add Phase 16 deletion testing checklist
+  ui-modernization          [m 355c524 [[34morigin/ui-modernization[m] Polish report page hierarchy and refresh stylesheet cache
+  ui-page-redesign          [m 727bc2c [[34morigin/ui-page-redesign[m] Highlight low-stock pantry rows and storage labels
+  ui/sidebar-redesign       [m e456dda [[34morigin/ui/sidebar-redesign[m] UI redesign: left hamburger sidebar, landing page, dashboard
+  v0/ui-modernization       [m 608050f [[34morigin/v0/ui-modernization[m] Modernize SulAIt! UI with grocery-inspired design system

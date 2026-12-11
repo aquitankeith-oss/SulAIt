@@ -351,3 +351,38 @@ details[open] > summary .household-settings-toggle::after { content: " −"; }
     .households-page .household-actions-grid { grid-template-columns: 1fr; }
     .household-action-content { padding-left: 1.25rem; }
 }
+
+
+/* Household page: compact action buttons and clean Bootstrap popup cards. */
+.households-page .household-page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .7rem;
+}
+.households-page .household-page-actions .btn {
+    min-width: 175px;
+}
+.household-modal-content {
+    overflow: hidden;
+    border: 1px solid var(--ui-line);
+    border-radius: 22px;
+    box-shadow: 0 22px 60px rgba(16, 26, 20, .2);
+}
+.household-modal-content .modal-header {
+    padding: 1.35rem 1.5rem 1rem;
+    border-bottom: 1px solid var(--ui-line);
+}
+.household-modal-content .modal-body { padding: 1.35rem 1.5rem; }
+.household-modal-content .modal-footer {
+    padding: .9rem 1.5rem 1.25rem;
+    border-top: 1px solid var(--ui-line);
+}
+.household-edit-section {
+    padding-top: .15rem;
+}
+@media (max-width: 575.98px) {
+    .households-page .household-page-actions .btn { flex: 1 1 100%; }
+    .household-modal-content .modal-header,
+    .household-modal-content .modal-body,
+    .household-modal-content .modal-footer { padding-left: 1rem; padding-right: 1rem; }
+}

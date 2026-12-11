@@ -3,7 +3,7 @@
  * SulAIt! - includes/footer.php
  *
  * RESPONSIBILITY: closes <main>, prints the page footer, and loads
- * Bootstrap's JavaScript and our own assets/js/app.js.
+ * Bootstrap's JavaScript and our own assets/js/app.js?v=20261211-sidebar.
  * Opened by includes/header.php.
  */
 ?>

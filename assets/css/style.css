@@ -445,6 +445,7 @@ body:has(.auth-page) .footer-sulait{background:transparent;border-top:0}
 .auth-story-foot{position:relative;z-index:1;margin-top:1.4rem;color:rgba(255,255,255,.58);font-size:.75rem}
 .auth-form-panel{display:flex;align-items:center;justify-content:center;padding:3.2rem 3rem;background:#fff}
 .auth-form-wrap{width:100%;max-width:430px}
+.auth-form{padding:1rem 1.25rem}
 .auth-mobile-brand{display:none;color:#214f38}
 .auth-heading{margin-bottom:1.7rem}
 .auth-heading .auth-eyebrow{margin-bottom:.55rem}

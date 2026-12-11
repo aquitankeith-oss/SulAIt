@@ -52,7 +52,7 @@ $headerNavItem = function (string $key, string $path, string $label) use ($heade
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="<?= e(url('assets/css/style.css?v=20261211-toggle-separate')) ?>" rel="stylesheet">
+    <link href="<?= e(url('assets/css/style.css?v=20261211-chevron-toggle')) ?>" rel="stylesheet">
     <link href="<?= e(url('assets/css/ui-refresh-v2.css?v=20261210-v2')) ?>" rel="stylesheet">
 </head>
 <body class="d-flex flex-column min-vh-100<?= $headerUser !== null ? ' has-sidebar' : '' ?>">
@@ -65,7 +65,7 @@ $headerNavItem = function (string $key, string $path, string $label) use ($heade
             <span class="sidebar-brand-copy"><?= e(APP_NAME) ?><small>BUY SMARTER. WASTE LESS.</small></span>
         </a>
         <button class="sidebar-toggle" type="button" id="sidebarToggle" aria-label="Collapse navigation" aria-controls="appSidebar" aria-expanded="true">
-            <span aria-hidden="true">☰</span>
+            <svg class="toggle-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="15 18 9 12 15 6"/></svg>
         </button>
     </div>
     <div class="sidebar-household">

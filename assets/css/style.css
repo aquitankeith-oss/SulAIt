@@ -974,17 +974,20 @@ body:has(.auth-page) main.container > .alert {
 .sidebar-user-copy small{color:rgba(255,255,255,.58);font-size:.68rem}
 .sidebar-logout{width:100%;padding:.65rem .75rem;border:0;border-radius:.65rem;background:rgba(255,255,255,.07);color:rgba(255,255,255,.82);text-align:left;font-size:.82rem;font-weight:650}
 .sidebar-logout:hover{background:rgba(255,255,255,.14);color:#fff}
-.has-sidebar .app-main{width:calc(100% - 264px);max-width:none;margin-left:264px;padding:4.75rem clamp(1.25rem,3vw,3rem) 3rem;transition:width .22s ease,margin-left .22s ease}
+.has-sidebar .app-main{width:calc(100% - 264px);max-width:none;margin-left:264px;padding:2rem clamp(1.25rem,3vw,3rem) 3rem;transition:width .22s ease,margin-left .22s ease}
 .has-sidebar .footer-sulait{width:calc(100% - 264px);margin-left:264px;transition:width .22s ease,margin-left .22s ease}
 .sidebar-backdrop{display:none}
-/* The hamburger is a separate button on the page, just outside the sidebar edge */
-.has-sidebar .sidebar-toggle{position:fixed;z-index:1041;top:1.5rem;left:calc(264px + .85rem);border-color:#dce7dc;background:#fff;color:#174b36;box-shadow:0 2px 8px rgba(16,59,43,.1);transition:left .22s ease,background .16s ease}
-.has-sidebar .sidebar-toggle:hover{background:#edf4e6}
+/* Round chevron toggle that sits on the sidebar's right edge */
+.has-sidebar .sidebar-toggle{position:fixed;z-index:1041;top:1.55rem;left:calc(264px - 1rem);width:2rem;height:2rem;padding:0;border:2px solid #fff;border-radius:50%;background:#2c8058;color:#fff;box-shadow:0 3px 10px rgba(16,59,43,.28);transition:left .22s ease,background .16s ease,transform .16s ease}
+.has-sidebar .sidebar-toggle:hover{background:#174b36;transform:scale(1.08)}
+.has-sidebar .sidebar-toggle:focus-visible{outline:3px solid #c6df75;outline-offset:2px}
+.toggle-chevron{width:1rem;height:1rem;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .22s ease}
+.has-sidebar.sidebar-collapsed .toggle-chevron{transform:rotate(180deg)}
 /* Collapsed sidebar (desktop only): icon rail. Names, tagline, labels and text are hidden. */
 @media(min-width:768px){
  .has-sidebar.sidebar-collapsed .app-sidebar{width:78px;padding-right:.8rem;padding-left:.8rem}
  .has-sidebar.sidebar-collapsed .sidebar-top{justify-content:center}
- .has-sidebar.sidebar-collapsed .sidebar-toggle{left:calc(78px + .85rem)}
+ .has-sidebar.sidebar-collapsed .sidebar-toggle{left:calc(78px - 1rem)}
  .has-sidebar.sidebar-collapsed .sidebar-brand{justify-content:center}
  .has-sidebar.sidebar-collapsed .sidebar-brand-copy,
  .has-sidebar.sidebar-collapsed .sidebar-household,

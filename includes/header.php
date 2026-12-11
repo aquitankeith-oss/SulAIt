@@ -38,7 +38,7 @@ $headerNavItem = function (string $key, string $path, string $label) use ($heade
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="<?= e(url('assets/css/style.css?v=20261211-auth-form-padding')) ?>" rel="stylesheet">
+    <link href="<?= e(url('assets/css/style.css?v=20261211-sidebar-nav')) ?>" rel="stylesheet">
     <link href="<?= e(url('assets/css/ui-refresh-v2.css?v=20261210-v2')) ?>" rel="stylesheet">
 </head>
 <body class="d-flex flex-column min-vh-100<?= $headerUser !== null ? ' has-sidebar' : '' ?>">
@@ -87,6 +87,7 @@ $headerNavItem = function (string $key, string $path, string $label) use ($heade
         </form>
     </div>
 </aside>
+<button class="mobile-sidebar-toggle" type="button" id="mobileSidebarToggle" aria-label="Open navigation" aria-controls="appSidebar" aria-expanded="false"><span aria-hidden="true">☰</span></button>
 <button class="sidebar-backdrop" type="button" id="sidebarBackdrop" aria-label="Close navigation"></button>
 <?php else: ?>
 <nav class="navbar navbar-expand-lg navbar-dark navbar-sulait">

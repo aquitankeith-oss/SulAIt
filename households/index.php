@@ -268,63 +268,73 @@ require __DIR__ . '/../includes/header.php';
 
             <?php if ($isOwner): ?>
                 <hr class="my-4">
-                <section class="household-edit-section">
-                    <h3 class="h5 mb-1">Household Information</h3>
-                    <p class="text-muted small mb-3">Update your household name or city.</p>
-                    <form method="post" action="<?= e(url('households/process.php')) ?>">
-                        <?= csrf_field() ?>
-                        <input type="hidden" name="action" value="update">
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <label for="edit_household_name" class="form-label">Household Name</label>
-                                <input type="text" class="form-control" id="edit_household_name" name="household_name"
-                                       maxlength="100" value="<?= e($householdDetails['household_name']) ?>" required>
-                            </div>
-                            <div class="col-md-6">
-                                <label for="edit_city" class="form-label">City</label>
-                                <input type="text" class="form-control" id="edit_city" name="city"
-                                       maxlength="100" value="<?= e($householdDetails['city']) ?>">
-                            </div>
-                        </div>
-                        <button type="submit" class="btn btn-primary mt-3">Save Changes</button>
-                    </form>
-                </section>
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                        <h3 class="h5 mb-1">Household Settings</h3>
+                        <p class="text-muted small mb-0">Update or manage this household.</p>
+                    </div>
+                    <button type="button" class="btn btn-outline-primary"
+                            data-bs-toggle="modal" data-bs-target="#editHouseholdModal">
+                        Edit Household
+                    </button>
+                </div>
             <?php endif; ?>
 
         </div>
 
     </div>
 
-    <!-- =====================================================
-         DELETE HOUSEHOLD (OWNER ONLY)
-         ===================================================== -->
-
+    <!-- Edit Household Popup (includes the owner-only delete action) -->
     <?php if ($isOwner): ?>
-        <details class="household-settings-disclosure mb-4">
-            <summary>
-                <span>
-                    <strong>Advanced Settings</strong>
-                    <small>Permanent household actions.</small>
-                </span>
-                <span class="household-settings-toggle">Manage</span>
-            </summary>
-            <div class="household-settings-content">
-                <section class="household-delete-section">
-                    <h3 class="h6 text-danger mb-2">Delete Household</h3>
-                    <p class="text-muted small mb-3">
-                        Permanent action. Deletion is allowed only when you are the sole member and the household
-                        has no products, budgets, grocery lists, purchases, expenses, or pantry records.
-                    </p>
-                    <form method="post" action="<?= e(url('households/process.php')) ?>"
-                          onsubmit="return confirm('Permanently delete this empty household? This cannot be undone.');">
+        <div class="modal fade" id="editHouseholdModal" tabindex="-1"
+             aria-labelledby="editHouseholdModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content household-modal-content">
+                    <div class="modal-header">
+                        <div>
+                            <h2 class="modal-title fs-5" id="editHouseholdModalLabel">Edit Household</h2>
+                            <p class="text-muted small mb-0">Update your household information or manage the household.</p>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <form method="post" action="<?= e(url('households/process.php')) ?>">
                         <?= csrf_field() ?>
-                        <input type="hidden" name="action" value="delete">
-                        <input type="hidden" name="household_id" value="<?= e((string) $householdId) ?>">
-                        <button type="submit" class="btn btn-outline-danger">Delete Household</button>
+                        <input type="hidden" name="action" value="update">
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label for="edit_household_name" class="form-label">Household Name</label>
+                                <input type="text" class="form-control" id="edit_household_name" name="household_name"
+                                       maxlength="100" value="<?= e($householdDetails['household_name']) ?>" required>
+                            </div>
+                            <div>
+                                <label for="edit_city" class="form-label">City</label>
+                                <input type="text" class="form-control" id="edit_city" name="city"
+                                       maxlength="100" value="<?= e($householdDetails['city']) ?>">
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-primary">Save Changes</button>
+                        </div>
                     </form>
-                </section>
+
+                    <div class="household-modal-danger-zone">
+                        <h3 class="h6 text-danger mb-2">Delete Household</h3>
+                        <p class="text-muted small mb-3">
+                            This is permanent. Deletion is allowed only when you are the sole member and the household
+                            has no products, budgets, grocery lists, purchases, expenses, or pantry records.
+                        </p>
+                        <form method="post" action="<?= e(url('households/process.php')) ?>"
+                              onsubmit="return confirm('Permanently delete this empty household? This cannot be undone.');">
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="household_id" value="<?= e((string) $householdId) ?>">
+                            <button type="submit" class="btn btn-outline-danger">Delete Household</button>
+                        </form>
+                    </div>
+                </div>
             </div>
-        </details>
+        </div>
     <?php endif; ?>
 
     <!-- =====================================================

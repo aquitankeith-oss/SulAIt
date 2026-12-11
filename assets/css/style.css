@@ -415,7 +415,8 @@ code { padding: .18rem .42rem; border-radius: .4rem; background: #eff4ed; color:
 /* Stage 4: guest authentication experience */
 body:has(.auth-page){background:#f7f8f2}
 body:has(.auth-page) .navbar-sulait{display:none}
-body:has(.auth-page) main.container{display:flex;align-items:center;justify-content:center;width:100%;max-width:none;padding:2.25rem 1.25rem!important}
+body:has(.auth-page) main.container{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;max-width:none;padding:2.25rem 1.25rem!important}
+body:has(.auth-page) main.container > .alert{width:min(100%,1120px);flex:0 0 auto;margin:0 auto 1rem}
 body:has(.auth-page) .footer-sulait{background:transparent;border-top:0}
 .auth-page{width:min(100%,1120px);margin:auto}
 .auth-layout{display:grid;grid-template-columns:minmax(0, .92fr) minmax(0,1.08fr);min-height:650px;overflow:hidden;border:1px solid #e2e9dc;border-radius:1.5rem;background:#fff;box-shadow:0 22px 65px rgba(31,66,44,.10)}
@@ -909,4 +910,32 @@ body:has(.landing-page) .footer-sulait{background:#f3f6ee}
 @media(prefers-reduced-motion:reduce){
  .landing-primary-btn,.landing-primary-btn span,.dashboard-module-link span{transition:none}
  .module-card:hover{transform:none}
+}
+
+
+/* Authentication page: keep shared flash notifications above the auth card. */
+body:has(.auth-page) main.container > .alert {
+    align-self: center;
+}
+
+/* Authentication pages link back to the public landing page. */
+.auth-mobile-brand {
+    text-decoration: none;
+}
+.auth-mobile-brand:hover {
+    color: #214f38;
+}
+.auth-home-link {
+    margin: .65rem 0 0;
+    text-align: center;
+    font-size: .78rem;
+}
+.auth-home-link a {
+    color: #718071;
+    font-weight: 700;
+    text-decoration: none;
+}
+.auth-home-link a:hover {
+    color: #245b3d;
+    text-decoration: underline;
 }

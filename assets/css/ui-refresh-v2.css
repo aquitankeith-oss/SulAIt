@@ -631,9 +631,9 @@ details[open] > summary .household-settings-toggle::after { content: " −"; }
     .products-filter-form { grid-template-columns: 1fr; }
     .products-search-field, .products-filter-actions { grid-column: auto; }
     .products-filter-actions .btn { flex: 1; }
-    .products-modal-content .modal-header,
-    .products-modal-content .modal-body,
-    .products-modal-content .modal-footer { padding-left: 1rem; padding-right: 1rem; }
+    .product-modal-content .modal-header,
+    .product-modal-content .modal-body,
+    .product-modal-content .modal-footer { padding-left: 1rem; padding-right: 1rem; }
     .product-modal-danger-zone { align-items: stretch; flex-direction: column; margin-left: 1rem; margin-right: 1rem; }
     .product-modal-danger-zone form .btn { width: 100%; }
 }

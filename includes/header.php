@@ -52,10 +52,22 @@ $headerNavItem = function (string $key, string $path, string $label) use ($heade
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="<?= e(url('assets/css/style.css?v=20261211-chevron-toggle')) ?>" rel="stylesheet">
+    <link href="<?= e(url('assets/css/style.css?v=20261211-sidebar-state')) ?>" rel="stylesheet">
     <link href="<?= e(url('assets/css/ui-refresh-v2.css?v=20261210-v2')) ?>" rel="stylesheet">
 </head>
 <body class="d-flex flex-column min-vh-100<?= $headerUser !== null ? ' has-sidebar' : '' ?>">
+<?php if ($headerUser !== null): ?>
+<script>
+    // Restore the desktop sidebar preference before the page is displayed.
+    try {
+        if (localStorage.getItem('sulaitSidebarCollapsed') === 'true') {
+            document.body.classList.add('sidebar-collapsed');
+        }
+    } catch (error) {
+        // The sidebar still works for this page if browser storage is unavailable.
+    }
+</script>
+<?php endif; ?>
 
 <?php if ($headerUser !== null): ?>
 <aside class="app-sidebar" id="appSidebar" aria-label="Main navigation">

@@ -124,7 +124,6 @@ $percent = $budgetLimit > 0 ? min(100, max(0, $budgetSpent / $budgetLimit * 100)
 <?php if (!$purchases): ?><div class="dashboard-panel-empty"><p>No confirmed grocery purchases have been recorded yet.</p></div><?php else: ?><div class="dashboard-recent-list"><?php foreach ($purchases as $purchase): ?><div class="dashboard-recent-row"><span class="dashboard-recent-icon">₱</span><div><strong><?= e($purchase['store_name']) ?></strong><small><?= e(format_date($purchase['purchase_date'])) ?> · <?= e($purchase['shopper']) ?></small></div><b><?= e(format_money($purchase['total_amount'])) ?></b></div><?php endforeach; ?></div><?php endif; ?></section>
 </div>
 
-<section class="dashboard-quick-actions"><div><span class="dashboard-eyebrow">QUICK ACCESS</span><h2>Household tools</h2></div><div class="dashboard-quick-links"><a href="<?= e(url('products/')) ?>">Products</a><a href="<?= e(url('budgets/')) ?>">Budgets</a><a href="<?= e(url('lists/')) ?>">Grocery lists</a><a href="<?= e(url('reports/')) ?>">Reports & pantry</a><?php if (!$isOwner): ?><a href="<?= e(url('shopping/')) ?>">My shopping tasks</a><?php endif; ?></div></section>
 <?php endif; ?>
 
 <?php require __DIR__ . '/includes/footer.php'; ?>

@@ -940,3 +940,68 @@ body:has(.auth-page) main.container > .alert {
     color: #245b3d;
     text-decoration: underline;
 }
+
+
+/* Signed-in application sidebar */
+.has-sidebar .app-sidebar{position:fixed;z-index:1040;inset:0 auto 0 0;display:flex;width:264px;flex-direction:column;padding:1.25rem 1rem;background:#123d2c;color:#fff;box-shadow:8px 0 28px rgba(16,59,43,.12);transition:width .22s ease,transform .22s ease}
+.sidebar-top{display:flex;align-items:center;justify-content:space-between;gap:.6rem;min-height:3rem}
+.sidebar-brand{display:flex;min-width:0;align-items:center;gap:.7rem;color:#fff;text-decoration:none;font-size:1.15rem;font-weight:850}
+.sidebar-brand:hover{color:#fff}
+.sidebar-brand .brand-mark{flex:0 0 auto}
+.sidebar-brand-copy{display:grid;line-height:1.15}
+.sidebar-brand-copy small{margin-top:.3rem;color:rgba(255,255,255,.58);font-size:.55rem;font-weight:650;letter-spacing:.08em;white-space:nowrap}
+.sidebar-toggle,.mobile-sidebar-toggle{display:grid;width:2.5rem;height:2.5rem;flex:0 0 auto;place-items:center;border:1px solid rgba(255,255,255,.2);border-radius:.7rem;background:rgba(255,255,255,.08);color:#fff;font-size:1.15rem;cursor:pointer}
+.sidebar-toggle:hover,.mobile-sidebar-toggle:hover{background:rgba(255,255,255,.16)}
+.mobile-sidebar-toggle{display:none}
+.sidebar-household{display:flex;align-items:center;gap:.5rem;min-width:0;margin:1.7rem 0 1.1rem;padding:.75rem;border:1px solid rgba(255,255,255,.12);border-radius:.75rem;background:rgba(255,255,255,.06)}
+.sidebar-household-name{overflow:hidden;color:rgba(255,255,255,.88);font-size:.75rem;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
+.sidebar-household .badge{flex:0 0 auto}
+.sidebar-nav{display:flex;flex:1;flex-direction:column;gap:.3rem;overflow-y:auto}
+.sidebar-section-label{margin:0 0 .45rem .7rem;color:rgba(255,255,255,.45);font-size:.63rem;font-weight:800;letter-spacing:.13em}
+.sidebar-nav .nav-item{list-style:none}
+.sidebar-nav .nav-link{display:flex;align-items:center;min-height:2.8rem;padding:.7rem .8rem;border-radius:.7rem;color:rgba(255,255,255,.76);font-size:.87rem;font-weight:650;text-decoration:none;transition:background .16s ease,color .16s ease}
+.sidebar-nav .nav-link:before{display:inline-grid;width:1.55rem;flex:0 0 1.55rem;place-items:center;margin-right:.6rem;color:#c6df75;font-size:.9rem;content:"•"}
+.sidebar-nav .nav-link:hover{background:rgba(255,255,255,.09);color:#fff}
+.sidebar-nav .nav-link.active{background:#c6df75;color:#123d2c}
+.sidebar-nav .nav-link.active:before{color:#123d2c}
+.sidebar-account{margin-top:1rem;padding-top:1rem;border-top:1px solid rgba(255,255,255,.13)}
+.sidebar-user{display:flex;min-width:0;align-items:center;gap:.65rem;margin-bottom:.75rem}
+.sidebar-avatar{display:grid;width:2.25rem;height:2.25rem;flex:0 0 auto;place-items:center;border-radius:50%;background:#c6df75;color:#123d2c;font-weight:850}
+.sidebar-user-copy{display:grid;min-width:0}
+.sidebar-user-copy strong,.sidebar-user-copy small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sidebar-user-copy strong{color:#fff;font-size:.78rem}
+.sidebar-user-copy small{color:rgba(255,255,255,.58);font-size:.68rem}
+.sidebar-logout{width:100%;padding:.65rem .75rem;border:0;border-radius:.65rem;background:rgba(255,255,255,.07);color:rgba(255,255,255,.82);text-align:left;font-size:.82rem;font-weight:650}
+.sidebar-logout:hover{background:rgba(255,255,255,.14);color:#fff}
+.has-sidebar .app-main{width:calc(100% - 264px);max-width:none;margin-left:264px;padding:2rem clamp(1.25rem,3vw,3rem) 3rem;transition:width .22s ease,margin-left .22s ease}
+.has-sidebar .footer-sulait{width:calc(100% - 264px);margin-left:264px;transition:width .22s ease,margin-left .22s ease}
+.sidebar-backdrop{display:none}
+.has-sidebar.sidebar-collapsed .app-sidebar{width:78px;padding-right:.8rem;padding-left:.8rem}
+.has-sidebar.sidebar-collapsed .sidebar-brand-copy,.has-sidebar.sidebar-collapsed .sidebar-toggle,.has-sidebar.sidebar-collapsed .sidebar-household-name,.has-sidebar.sidebar-collapsed .sidebar-household .badge,.has-sidebar.sidebar-collapsed .sidebar-section-label,.has-sidebar.sidebar-collapsed .sidebar-nav .nav-link{font-size:0}
+.has-sidebar.sidebar-collapsed .sidebar-brand{justify-content:center}
+.has-sidebar.sidebar-collapsed .sidebar-household{justify-content:center;padding:.55rem}
+.has-sidebar.sidebar-collapsed .sidebar-nav .nav-link{justify-content:center;padding:.7rem}
+.has-sidebar.sidebar-collapsed .sidebar-nav .nav-link:before{width:auto;flex-basis:auto;margin:0;font-size:1rem}
+.has-sidebar.sidebar-collapsed .sidebar-user{justify-content:center}
+.has-sidebar.sidebar-collapsed .sidebar-user-copy,.has-sidebar.sidebar-collapsed .sidebar-logout span:last-child{display:none}
+.has-sidebar.sidebar-collapsed .sidebar-logout{text-align:center}
+.has-sidebar.sidebar-collapsed .app-main{width:calc(100% - 78px);margin-left:78px}
+.has-sidebar.sidebar-collapsed .footer-sulait{width:calc(100% - 78px);margin-left:78px}
+@media(max-width:767.98px){
+ .has-sidebar .app-sidebar{width:280px;max-width:calc(100vw - 3rem);transform:translateX(-105%)}
+ .has-sidebar.sidebar-open .app-sidebar{transform:translateX(0)}
+ .has-sidebar .sidebar-toggle{display:none}
+ .has-sidebar .mobile-sidebar-toggle{position:fixed;z-index:1035;top:.8rem;left:.8rem;display:grid;border-color:#dce7dc;background:#174b36;box-shadow:0 4px 14px rgba(16,59,43,.18)}
+ .has-sidebar .app-main{width:100%;margin-left:0;padding:4.2rem 1rem 2.5rem}
+ .has-sidebar .footer-sulait{width:100%;margin-left:0}
+ .has-sidebar .sidebar-backdrop{position:fixed;z-index:1039;inset:0;display:block;visibility:hidden;border:0;background:rgba(8,24,16,.48);opacity:0;transition:opacity .2s ease,visibility .2s ease}
+ .has-sidebar.sidebar-open .sidebar-backdrop{visibility:visible;opacity:1}
+ .has-sidebar.sidebar-collapsed .app-sidebar{width:280px;padding:1.25rem 1rem}
+ .has-sidebar.sidebar-collapsed .sidebar-brand-copy,.has-sidebar.sidebar-collapsed .sidebar-household-name,.has-sidebar.sidebar-collapsed .sidebar-household .badge,.has-sidebar.sidebar-collapsed .sidebar-section-label,.has-sidebar.sidebar-collapsed .sidebar-user-copy,.has-sidebar.sidebar-collapsed .sidebar-logout span:last-child{display:initial;font-size:initial}
+ .has-sidebar.sidebar-collapsed .sidebar-brand{justify-content:flex-start}
+ .has-sidebar.sidebar-collapsed .sidebar-household{justify-content:flex-start;padding:.75rem}
+ .has-sidebar.sidebar-collapsed .sidebar-nav .nav-link{justify-content:flex-start;font-size:.87rem}
+ .has-sidebar.sidebar-collapsed .sidebar-nav .nav-link:before{width:1.55rem;flex-basis:1.55rem;margin-right:.6rem;font-size:.9rem}
+ .has-sidebar.sidebar-collapsed .sidebar-user{justify-content:flex-start}
+ .has-sidebar.sidebar-collapsed .sidebar-logout{text-align:left}
+}

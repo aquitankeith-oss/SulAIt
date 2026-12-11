@@ -1,0 +1,344 @@
+From a30281451ffad2b5c64745e1d4061ca6deaff4c3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 11 Dec 2026 11:16:55 +0000
+Subject: [PATCH] Add standalone public landing page (index.php + landing.css)
+
+---
+ assets/css/landing.css |  91 +++++++++++++++++++
+ index.php              | 198 +++++++++++++++++++++++++++++------------
+ 2 files changed, 233 insertions(+), 56 deletions(-)
+ create mode 100644 assets/css/landing.css
+
+diff --git a/assets/css/landing.css b/assets/css/landing.css
+new file mode 100644
+index 0000000..7e00831
+--- /dev/null
++++ b/assets/css/landing.css
+@@ -0,0 +1,91 @@
++/* SulAIt! landing page only. Self-contained: does not depend on Bootstrap or style.css. */
++:root{--forest:#174b36;--forest-d:#0d2d20;--green:#2c8058;--lime:#c6df75;--orange:#f08a3c;--cream:#f7f8f3;--ink:#16221b;--muted:#5f6d65;--line:rgba(22,34,27,.09);--r:24px;--sh:0 1px 2px rgba(22,34,27,.05),0 16px 40px rgba(23,75,54,.09)}
++*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:84px}
++body{margin:0;font-family:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:radial-gradient(900px 480px at 5% -5%,#dff3e4,transparent 70%),radial-gradient(700px 400px at 100% 0,#fdeedd,transparent 65%),var(--cream);line-height:1.6;-webkit-font-smoothing:antialiased}
++a{color:inherit}img,svg{max-width:100%}
++.skip{position:absolute;left:-999px;background:#fff;padding:.5rem 1rem;border-radius:10px;z-index:99}.skip:focus{left:12px;top:8px}
++h1,h2,h3{font-weight:600;letter-spacing:-.03em;line-height:1.1;margin:0}
++/* nav */
++.nav{position:sticky;top:12px;z-index:50;margin:12px auto 0;width:min(1180px,calc(100% - 24px));display:flex;align-items:center;gap:1rem;padding:8px 10px 8px 16px;background:rgba(255,255,255,.8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:999px;box-shadow:var(--sh)}
++.brand{display:inline-flex;align-items:center;gap:10px;font-weight:800;text-decoration:none;font-size:1.1rem}
++.mark{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:12px;background:var(--forest);color:var(--lime);font-size:.85rem;font-weight:800}
++.nav-menu{margin-left:auto;display:flex;align-items:center;gap:.25rem}
++.nav-menu>a{padding:.5rem .9rem;border-radius:999px;text-decoration:none;font-weight:600;font-size:.92rem;color:#3c4a42;transition:background .2s}
++.nav-menu>a:hover{background:rgba(23,75,54,.08)}
++.nav-cta{display:flex;gap:.5rem;margin-left:.75rem}
++.nav-toggle{display:none;margin-left:auto;width:42px;height:42px;border:0;border-radius:50%;background:rgba(23,75,54,.08);cursor:pointer;flex-direction:column;justify-content:center;align-items:center;gap:4px}
++.nav-toggle span{width:18px;height:2px;background:var(--ink);border-radius:2px}
++/* buttons */
++.btn{display:inline-flex;align-items:center;gap:.5rem;justify-content:center;padding:.62rem 1.3rem;border-radius:999px;font:inherit;font-weight:700;font-size:.92rem;text-decoration:none;border:1px solid transparent;transition:transform .2s,box-shadow .2s,background .2s,color .2s;cursor:pointer}
++.btn-lg{padding:.9rem 1.7rem;font-size:1rem}
++.btn-solid{background:linear-gradient(135deg,var(--green),var(--forest));color:#fff;box-shadow:0 8px 20px rgba(23,75,54,.28)}
++.btn-solid:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(23,75,54,.34)}
++.btn-ghost{background:#fff;border-color:rgba(22,34,27,.14);color:var(--ink)}.btn-ghost:hover{background:var(--ink);color:#fff}
++.btn-lime{background:var(--lime);color:var(--forest-d)}.btn-lime:hover{transform:translateY(-2px);background:#d6ec8d}
++.btn-outline-light{border-color:rgba(255,255,255,.4);color:#fff}.btn-outline-light:hover{background:#fff;color:var(--forest)}
++:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
++/* layout */
++main{width:min(1180px,calc(100% - 24px));margin:0 auto}
++.section{padding:clamp(3.5rem,8vw,6rem) clamp(.5rem,2vw,1rem)}
++.pill{display:inline-flex;align-items:center;gap:.5rem;padding:.4rem .9rem;border-radius:999px;background:rgba(255,255,255,.8);border:1px solid var(--line);font-weight:700;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--forest)}
++.pill i{width:8px;height:8px;border-radius:50%;background:var(--green)}
++.pill-soft{background:#e6f3e8;border-color:transparent}.pill-dark{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2);color:var(--lime)}
++/* hero */
++.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:2rem;align-items:center;margin-top:1.25rem;padding:clamp(1.75rem,5vw,4.5rem);border-radius:36px;border:1px solid var(--line);background:linear-gradient(155deg,#d3efdb 0%,#eef8ea 50%,#fff 100%);overflow:hidden}
++.hero h1{font-size:clamp(2.8rem,6.4vw,5rem);font-weight:500;margin:1.1rem 0 1rem;color:var(--forest-d)}
++.hero h1 em{font-style:normal;font-weight:700;color:var(--green)}
++.lead{font-size:1.12rem;color:var(--muted);max-width:34rem;margin:0 0 1.75rem}
++.hero-actions{display:flex;flex-wrap:wrap;gap:.75rem}.hero-actions.center{justify-content:center}
++.ticks{list-style:none;display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;padding:0;margin:1.5rem 0 0;font-size:.88rem;font-weight:600;color:#44514a}
++.ticks li:before{content:"✓";color:var(--green);margin-right:.4rem;font-weight:800}
++.hero-visual{position:relative;min-height:380px;display:grid;place-items:center}
++.blob{position:absolute;width:78%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 30% 30%,#c6df75 0%,#8fcf9f 55%,transparent 72%);opacity:.55;filter:blur(8px)}
++.list-card{position:relative;width:min(360px,100%);background:#fff;border-radius:28px;padding:1.4rem;box-shadow:0 24px 60px rgba(23,75,54,.2);transform:rotate(2.5deg)}
++.list-top{display:flex;justify-content:space-between;align-items:center;font-weight:700}.list-top b{font-size:1.5rem;font-weight:700;color:var(--forest)}
++.bar{height:10px;border-radius:99px;background:#e9efe8;margin:.9rem 0 1.1rem;overflow:hidden}.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--lime),var(--green))}
++.list-card ul{list-style:none;margin:0;padding:0;display:grid;gap:.6rem}
++.list-card li{display:flex;align-items:center;gap:.8rem;padding:.65rem .8rem;border-radius:16px;background:#f5f8f3}
++.list-card li div{flex:1;display:grid;line-height:1.2}.list-card small{color:var(--muted)}
++.dot{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:#e6f3e8;color:var(--forest);font-weight:800}.dot.o{background:#fdeedd;color:#b8601c}.dot.g{background:#eef5d2;color:#5f7d12}
++.list-card em{font-style:normal;color:var(--green);font-weight:800}.list-card em.todo{width:18px;height:18px;border-radius:50%;border:2px solid #c9d4cb}
++.float{position:absolute;background:#fff;border-radius:16px;padding:.6rem .95rem;box-shadow:0 14px 34px rgba(23,75,54,.18);font-weight:700;font-size:.82rem;display:flex;align-items:center;gap:.5rem}
++.float b{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:8px;background:var(--lime);color:var(--forest-d)}
++.f1{top:-2%;right:2%}.f2{bottom:-3%;left:0}
++/* sections */
++.sec-head{max-width:46rem}.sec-head.center{margin:0 auto 2.5rem;text-align:center}
++.sec-head h2,.cta h2{font-size:clamp(2rem,4.4vw,3.2rem);font-weight:500;margin:1rem 0 .9rem;color:var(--forest-d)}
++.sec-head p{color:var(--muted);font-size:1.05rem;margin:0}
++.trio,.grid,.steps,.role-cards{display:grid;gap:1rem}
++.trio{grid-template-columns:repeat(3,1fr);margin-top:2.25rem}
++.trio article,.card,.steps li{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:1.6rem;box-shadow:var(--sh);transition:transform .25s,border-color .25s,box-shadow .25s}
++.trio article:hover,.card:hover,.steps li:hover{transform:translateY(-4px);border-color:var(--orange)}
++.ico{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:14px;background:#e6f3e8;color:var(--forest);font-weight:800;font-size:1.15rem;margin-bottom:1rem}
++h3{font-size:1.2rem;font-weight:700;letter-spacing:-.02em;margin-bottom:.4rem}
++.trio p,.card p,.steps p{margin:0;color:var(--muted);font-size:.95rem}
++.steps{grid-template-columns:repeat(3,1fr);list-style:none;padding:0;margin:0}
++.steps b{display:block;font-size:2.6rem;font-weight:300;color:var(--orange);letter-spacing:-.04em;line-height:1;margin-bottom:1rem}
++.grid{grid-template-columns:repeat(3,1fr)}
++/* roles */
++.roles{background:linear-gradient(160deg,var(--forest),var(--forest-d));border-radius:36px;margin:0;color:#e4efe7;padding:clamp(2rem,6vw,4.5rem)}
++.roles-inner{display:grid;grid-template-columns:1fr 1.2fr;gap:2.5rem;align-items:center}
++.roles h2{color:#fff}.roles .sec-head p{color:#b9cfc0}
++.role-cards{grid-template-columns:1fr 1fr}
++.role{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:var(--r);padding:1.5rem;transition:background .25s,border-color .25s}
++.role:hover{background:rgba(255,255,255,.13);border-color:var(--lime)}
++.role small{color:var(--lime);font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:.7rem}.role h3{color:#fff;margin:.6rem 0 .5rem;font-size:1.3rem}.role p{margin:0;color:#b9cfc0;font-size:.95rem}
++/* cta + footer */
++.cta{margin:clamp(3rem,7vw,5rem) 0 2rem;padding:clamp(2.5rem,6vw,4.5rem) 1.5rem;text-align:center;border-radius:36px;color:#dcebe1;background:radial-gradient(500px 240px at 90% 0,rgba(198,223,117,.3),transparent 70%),linear-gradient(135deg,#1d5d3d,#0d2d20)}
++.cta h2{color:#fff;margin-top:0}.cta p{margin:0 0 1.75rem}
++.foot{width:min(1180px,calc(100% - 24px));margin:0 auto;padding:1.5rem 0 2.5rem;display:flex;flex-wrap:wrap;gap:1rem 2rem;align-items:center;justify-content:space-between;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line)}
++.foot nav{display:flex;gap:1.25rem}.foot nav a{text-decoration:none;font-weight:600;color:#3c4a42}.foot nav a:hover{color:var(--green)}
++/* entrance (only when JS is on) */
++.js .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}.js .reveal.in{opacity:1;transform:none}
++/* responsive */
++@media(max-width:991px){.hero{grid-template-columns:1fr}.hero-visual{min-height:340px}.roles-inner{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}}
++@media(max-width:820px){
++ .nav-toggle{display:flex}
++ .nav-menu{position:absolute;top:calc(100% + 8px);left:0;right:0;flex-direction:column;align-items:stretch;background:#fff;border:1px solid var(--line);border-radius:24px;padding:.6rem;box-shadow:var(--sh);display:none}
++ .nav-menu.open{display:flex}.nav-cta{margin:.4rem 0 0;flex-direction:column}.nav-cta .btn{width:100%}
++}
++@media(max-width:700px){.trio,.steps,.grid,.role-cards{grid-template-columns:1fr}.f2{left:0}.hero-actions .btn{flex:1 1 100%}}
++@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}.js .reveal{opacity:1;transform:none}}
+diff --git a/index.php b/index.php
+index 0a3d0e6..e2c6f17 100644
+--- a/index.php
++++ b/index.php
+@@ -1,7 +1,8 @@
+ <?php
+ /**
+  * SulAIt! - public landing page.
+- * Presentation only: existing registration and login routes remain unchanged.
++ * Shown to visitors BEFORE login/registration. Presentation only:
++ * it links to the existing login.php and register.php and changes nothing else.
+  */
+ require_once __DIR__ . '/includes/bootstrap.php';
+ 
+@@ -9,78 +10,163 @@ if (is_logged_in()) {
+     redirect('dashboard.php');
+ }
+ 
+-$pageTitle = 'Smarter Household Grocery Planning';
+-$activeNav = 'home';
+-require __DIR__ . '/includes/header.php';
++$register = e(url('register.php'));
++$login    = e(url('login.php'));
+ ?>
++<!DOCTYPE html>
++<html lang="en">
++<head>
++    <meta charset="UTF-8">
++    <meta name="viewport" content="width=device-width, initial-scale=1">
++    <meta name="theme-color" content="#174b36">
++    <meta name="description" content="SulAIt! helps households plan groceries, follow a budget, and shop together. Buy smarter. Waste less.">
++    <title>SulAIt! — Buy Smarter. Waste Less.</title>
++    <link rel="preconnect" href="https://fonts.googleapis.com">
++    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
++    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
++    <link href="<?= e(url('assets/css/landing.css?v=1')) ?>" rel="stylesheet">
++</head>
++<body>
++<a class="skip" href="#about">Skip to content</a>
+ 
+-<div class="landing-page">
+-    <section class="landing-hero">
+-        <div class="landing-hero-copy">
+-            <span class="landing-kicker"><span class="landing-kicker-dot"></span> HOUSEHOLD GROCERY PLANNING</span>
+-            <h1>Make every grocery trip <em>feel simpler.</em></h1>
+-            <p class="landing-lead">Plan what your household needs, keep your grocery spending organised, and shop together with a clear plan.</p>
+-            <div class="landing-actions">
+-                <a class="btn landing-primary-btn" href="<?= e(url('register.php')) ?>">Get started <span aria-hidden="true">→</span></a>
+-                <a class="landing-secondary-link" href="<?= e(url('login.php')) ?>">I already have an account</a>
+-            </div>
+-            <div class="landing-trust-row">
+-                <span><b aria-hidden="true">✓</b> Simple to follow</span>
+-                <span><b aria-hidden="true">✓</b> Made for households</span>
++<header class="nav" id="top">
++    <a class="brand" href="<?= e(url('index.php')) ?>"><span class="mark" aria-hidden="true">S!</span>SulAIt!</a>
++    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navMenu" aria-label="Open menu"><span></span><span></span><span></span></button>
++    <nav class="nav-menu" id="navMenu" aria-label="Main">
++        <a href="#about">About</a>
++        <a href="#how">How it works</a>
++        <a href="#features">Features</a>
++        <a href="#roles">Who it’s for</a>
++        <span class="nav-cta">
++            <a class="btn btn-ghost" href="<?= $login ?>">Log In</a>
++            <a class="btn btn-solid" href="<?= $register ?>">Get Started</a>
++        </span>
++    </nav>
++</header>
++
++<main>
++    <!-- HERO -->
++    <section class="hero">
++        <div class="hero-copy reveal">
++            <span class="pill"><i></i> Household grocery planning</span>
++            <h1>Buy Smarter.<br><em>Waste Less.</em></h1>
++            <p class="lead">SulAIt! helps your household plan groceries, stay within a budget, and shop together — all in one simple place.</p>
++            <div class="hero-actions">
++                <a class="btn btn-solid btn-lg" href="<?= $register ?>">Get Started <span aria-hidden="true">→</span></a>
++                <a class="btn btn-ghost btn-lg" href="<?= $login ?>">Log In</a>
+             </div>
++            <ul class="ticks"><li>Made for households</li><li>Easy to follow</li><li>Clear roles</li></ul>
+         </div>
+ 
+-        <div class="landing-visual" aria-label="Illustration of a household grocery plan">
+-            <div class="landing-visual-glow"></div>
+-            <div class="landing-floating-note landing-note-top"><span class="landing-note-icon">✓</span><span><strong>Plan together</strong><small>One shared grocery list</small></span></div>
+-            <div class="landing-plan-card">
+-                <div class="landing-plan-head">
+-                    <div><span class="landing-plan-eyebrow">A CLEARER PLAN</span><h2>This week’s groceries</h2></div>
+-                    <span class="landing-plan-menu" aria-hidden="true">•••</span>
+-                </div>
+-                <div class="landing-plan-budget"><span>Planned budget</span><strong>₱3,500</strong><small>Know what you plan to spend</small></div>
+-                <div class="landing-plan-list">
+-                    <div class="landing-plan-item"><span class="landing-food-icon food-rice">R</span><span><strong>Rice</strong><small>5 kg · Essential</small></span><b>✓</b></div>
+-                    <div class="landing-plan-item"><span class="landing-food-icon food-eggs">E</span><span><strong>Eggs</strong><small>1 tray · Essential</small></span><b>✓</b></div>
+-                    <div class="landing-plan-item"><span class="landing-food-icon food-greens">T</span><span><strong>Tomatoes</strong><small>½ kg · Fresh produce</small></span><b>✓</b></div>
+-                </div>
+-                <div class="landing-plan-footer"><span><i></i> A plan everyone can follow</span><strong>3 items</strong></div>
++        <div class="hero-visual reveal" aria-hidden="true">
++            <div class="blob"></div>
++            <div class="list-card">
++                <div class="list-top"><span>This week’s groceries</span><b>₱3,500</b></div>
++                <div class="bar"><i style="width:68%"></i></div>
++                <ul>
++                    <li><span class="dot">R</span><div><strong>Rice</strong><small>5 kg</small></div><em>✓</em></li>
++                    <li><span class="dot o">E</span><div><strong>Eggs</strong><small>1 tray</small></div><em>✓</em></li>
++                    <li><span class="dot g">T</span><div><strong>Tomatoes</strong><small>½ kg</small></div><em class="todo"></em></li>
++                </ul>
+             </div>
+-            <div class="landing-floating-note landing-note-bottom"><span class="landing-note-bag">↗</span><span><strong>Ready when you are</strong><small>From planning to shopping</small></span></div>
+-            <div class="landing-deco-leaf landing-leaf-one"></div>
+-            <div class="landing-deco-leaf landing-leaf-two"></div>
++            <div class="float f1"><b>✓</b> Budget on track</div>
++            <div class="float f2"><b>2</b> shoppers, one plan</div>
+         </div>
+     </section>
+ 
+-    <section class="landing-value-strip" aria-label="SulAIt benefits">
+-        <div><span class="landing-value-mark">01</span><span><strong>Plan with purpose</strong><small>Know what your household needs.</small></span></div>
+-        <div><span class="landing-value-mark">02</span><span><strong>Stay organised</strong><small>Keep lists, products, and budgets together.</small></span></div>
+-        <div><span class="landing-value-mark">03</span><span><strong>Shop as a team</strong><small>Make the owner-shopper handoff clear.</small></span></div>
++    <!-- ABOUT -->
++    <section class="section about" id="about">
++        <div class="sec-head reveal">
++            <span class="pill pill-soft">What is SulAIt!?</span>
++            <h2>One shared plan for your household’s groceries.</h2>
++            <p>Most households shop without a clear plan, so money gets spent twice and food gets wasted. SulAIt! brings the plan, the budget, and the shopping trip together, so everyone knows what to buy and how much to spend.</p>
++        </div>
++        <div class="trio">
++            <article class="reveal"><span class="ico">1</span><h3>Plan</h3><p>Decide what your household needs before you go to the store.</p></article>
++            <article class="reveal"><span class="ico">2</span><h3>Budget</h3><p>Set how much to spend and keep an eye on it as you go.</p></article>
++            <article class="reveal"><span class="ico">3</span><h3>Shop together</h3><p>One person plans, another shops, and the purchase is confirmed.</p></article>
++        </div>
+     </section>
+ 
+-    <section class="landing-how" id="how-it-works">
+-        <div class="landing-section-heading">
+-            <span class="landing-kicker">HOW IT WORKS</span>
++    <!-- HOW IT WORKS -->
++    <section class="section how" id="how">
++        <div class="sec-head reveal center">
++            <span class="pill pill-soft">How it works</span>
+             <h2>From household setup to checkout.</h2>
+-            <p>Everything has a place, and every step has a clear next action.</p>
+         </div>
+-        <div class="landing-steps">
+-            <article class="landing-step-card"><span class="landing-step-number">01</span><div class="landing-step-icon">⌂</div><h3>Set up your household</h3><p>Create a household as the Owner, or join one using an invite code as a Member.</p></article>
+-            <article class="landing-step-card"><span class="landing-step-number">02</span><div class="landing-step-icon">☷</div><h3>Prepare the grocery list</h3><p>Organise products, set a budget, add the items, and assign a household shopper.</p></article>
+-            <article class="landing-step-card"><span class="landing-step-number">03</span><div class="landing-step-icon">✓</div><h3>Shop and confirm</h3><p>The assigned Member follows the list, records the purchase, and confirms the shopping trip.</p></article>
++        <ol class="steps">
++            <li class="reveal"><b>01</b><h3>Set up your household</h3><p>Create a household as the Owner, or join one with an invite code as a Member.</p></li>
++            <li class="reveal"><b>02</b><h3>Prepare the grocery list</h3><p>Add your products, set a budget, build the list, and assign a household shopper.</p></li>
++            <li class="reveal"><b>03</b><h3>Shop and confirm</h3><p>The shopper follows the list, records what was bought, and confirms the purchase.</p></li>
++        </ol>
++    </section>
++
++    <!-- FEATURES -->
++    <section class="section" id="features">
++        <div class="sec-head reveal center">
++            <span class="pill pill-soft">What you can do</span>
++            <h2>Everything your household needs, in one place.</h2>
++        </div>
++        <div class="grid">
++            <article class="card reveal"><span class="ico">⌂</span><h3>Household</h3><p>Create a household or join one with an invite code.</p></article>
++            <article class="card reveal"><span class="ico">▦</span><h3>Products</h3><p>Keep the products your household buys organised in one list.</p></article>
++            <article class="card reveal"><span class="ico">₱</span><h3>Budgets</h3><p>Set a grocery budget and follow how it is being used.</p></article>
++            <article class="card reveal"><span class="ico">☷</span><h3>Grocery Lists</h3><p>Prepare a list, add items, and assign a shopper.</p></article>
++            <article class="card reveal"><span class="ico">✓</span><h3>Shopping</h3><p>Record what was bought and confirm the purchase.</p></article>
++            <article class="card reveal"><span class="ico">▤</span><h3>Reports</h3><p>Review purchases, expenses, price history, and pantry inventory.</p></article>
+         </div>
+     </section>
+ 
+-    <section class="landing-roles">
+-        <div class="landing-roles-copy"><span class="landing-kicker">MADE TO WORK TOGETHER</span><h2>Two people. One shared plan.</h2><p>SulAIt! keeps the household planning and shopping roles easy to understand.</p></div>
+-        <div class="landing-role-card"><span class="landing-role-label">ACTOR 01</span><div class="landing-role-icon">⌂</div><h3>Household Owner</h3><p>Sets up the household, manages products and budgets, prepares grocery lists, and assigns the shopper.</p><span class="landing-role-flow">PREPARES THE PLAN <b>→</b></span></div>
+-        <div class="landing-role-card landing-role-member"><span class="landing-role-label">ACTOR 02</span><div class="landing-role-icon">✓</div><h3>Household Member</h3><p>Opens the assigned list, shops for the items, and confirms the purchase details.</p><span class="landing-role-flow">COMPLETES THE SHOP <b>→</b></span></div>
++    <!-- ROLES -->
++    <section class="section roles" id="roles">
++        <div class="roles-inner">
++            <div class="sec-head reveal">
++                <span class="pill pill-dark">Two roles, one plan</span>
++                <h2>Made for the people who share a kitchen.</h2>
++                <p>Everyone has a clear part, so nothing gets missed.</p>
++            </div>
++            <div class="role-cards">
++                <article class="role reveal"><small>Household Owner</small><h3>Plans the groceries</h3><p>Sets up the household, manages products and budgets, creates grocery lists, and assigns a shopper.</p></article>
++                <article class="role reveal"><small>Household Member</small><h3>Does the shopping</h3><p>Opens the assigned list, buys the items, records the purchase, and confirms it.</p></article>
++            </div>
++        </div>
+     </section>
+ 
+-    <section class="landing-bottom-cta">
+-        <div><span class="landing-kicker">A BETTER WAY TO PLAN TOGETHER</span><h2>Start with a clearer grocery plan.</h2><p>Create your account and set up your household in a few simple steps.</p></div>
+-        <a class="btn landing-primary-btn" href="<?= e(url('register.php')) ?>">Create your account <span aria-hidden="true">→</span></a>
++    <!-- CTA -->
++    <section class="cta reveal">
++        <h2>Take control of your grocery budget.</h2>
++        <p>Create your account and set up your household in a few simple steps.</p>
++        <div class="hero-actions center">
++            <a class="btn btn-lime btn-lg" href="<?= $register ?>">Get Started <span aria-hidden="true">→</span></a>
++            <a class="btn btn-outline-light btn-lg" href="<?= $login ?>">I already have an account</a>
++        </div>
+     </section>
+-</div>
++</main>
++
++<footer class="foot">
++    <a class="brand" href="#top"><span class="mark" aria-hidden="true">S!</span>SulAIt!</a>
++    <span>Buy smarter. Waste less.</span>
++    <nav aria-label="Footer"><a href="<?= $login ?>">Log In</a><a href="<?= $register ?>">Create account</a></nav>
++    <small>&copy; <?= e(date('Y')) ?> SulAIt!</small>
++</footer>
+ 
+-<?php require __DIR__ . '/includes/footer.php'; ?>
++<script>
++(function () {
++    var t = document.querySelector('.nav-toggle'), m = document.getElementById('navMenu');
++    t.addEventListener('click', function () {
++        var o = m.classList.toggle('open');
++        t.setAttribute('aria-expanded', o ? 'true' : 'false');
++        t.setAttribute('aria-label', o ? 'Close menu' : 'Open menu');
++    });
++    m.addEventListener('click', function (e) { if (e.target.tagName === 'A') { m.classList.remove('open'); t.setAttribute('aria-expanded', 'false'); } });
++    var items = document.querySelectorAll('.reveal');
++    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
++        items.forEach(function (i) { i.classList.add('in'); }); return;
++    }
++    document.documentElement.classList.add('js');
++    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: .12 });
++    items.forEach(function (i) { io.observe(i); });
++})();
++</script>
++</body>
++</html>
+-- 
+2.43.0
+

@@ -59,3 +59,58 @@
         });
     });
 })();
+
+    /* 4. SIGNED-IN SIDEBAR
+       Desktop: collapse to an icon rail. Mobile: open as a slide-in drawer. */
+    document.addEventListener('DOMContentLoaded', function () {
+        var page = document.body;
+        var sidebar = document.getElementById('appSidebar');
+        var desktopToggle = document.getElementById('sidebarToggle');
+        var mobileToggle = document.getElementById('mobileSidebarToggle');
+        var backdrop = document.getElementById('sidebarBackdrop');
+
+        if (!sidebar) {
+            return;
+        }
+
+        function setMobileOpen(open) {
+            page.classList.toggle('sidebar-open', open);
+            if (mobileToggle) {
+                mobileToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+                mobileToggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+            }
+        }
+
+        if (desktopToggle) {
+            desktopToggle.addEventListener('click', function () {
+                var collapsed = page.classList.toggle('sidebar-collapsed');
+                desktopToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+                desktopToggle.setAttribute('aria-label', collapsed ? 'Expand navigation' : 'Collapse navigation');
+            });
+        }
+
+        if (mobileToggle) {
+            mobileToggle.addEventListener('click', function () {
+                setMobileOpen(!page.classList.contains('sidebar-open'));
+            });
+        }
+
+        if (backdrop) {
+            backdrop.addEventListener('click', function () {
+                setMobileOpen(false);
+            });
+        }
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                setMobileOpen(false);
+            }
+        });
+
+        sidebar.querySelectorAll('a').forEach(function (link) {
+            link.addEventListener('click', function () {
+                setMobileOpen(false);
+            });
+        });
+    });
+

@@ -325,7 +325,7 @@ $units = [
                                             </p>
                                         </div>
                                         <form method="post" action="<?= e(url('products/process.php')) ?>"
-                                              onsubmit="return confirm('Delete <?= e(addslashes((string) $product['product_name'])) ?>? This cannot be undone.');">
+                                              onsubmit="return confirm('Delete this product? This cannot be undone.');">
                                             <?= csrf_field() ?>
                                             <input type="hidden" name="action" value="delete">
                                             <input type="hidden" name="product_id" value="<?= e((string) $product['product_id']) ?>">

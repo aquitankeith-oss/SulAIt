@@ -101,10 +101,10 @@ require __DIR__ . '/../includes/header.php';
     </div>
     <div class="household-page-actions">
         <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createHouseholdModal">
-            <span aria-hidden="true">+</span> <?= $householdDetails !== null && $householdDetails !== false ? 'Create Another Household' : 'Create Household' ?>
+            <span aria-hidden="true">+</span> Create Household
         </button>
         <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#joinHouseholdModal">
-            <?= $householdDetails !== null && $householdDetails !== false ? 'Join Another Household' : 'Join Household' ?>
+            Join Household
         </button>
     </div>
 </div>

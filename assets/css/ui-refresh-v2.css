@@ -1513,3 +1513,175 @@ details[open] > summary .household-settings-toggle::after { content: " −"; }
     .budgets-action-modal .modal-footer { align-items: stretch; flex-direction: column-reverse; padding-right: 1rem; padding-left: 1rem; }
     .budgets-action-modal .modal-footer .btn { width: 100%; }
 }
+
+
+/* =====================================================================
+   Household page refresh — aligned with Pantry, Budgets and Reports.
+   ===================================================================== */
+.households-page { max-width: 1440px; margin: 0 auto; }
+.households-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: clamp(1.5rem, 3vw, 2.4rem);
+    border: 1px solid #174b36;
+    border-radius: 26px;
+    background: linear-gradient(115deg, #071f16 0%, #103b29 72%, #174b36 100%);
+    color: #edf5ef;
+}
+.households-hero-copy { max-width: 700px; }
+.households-hero .page-title { color: #fff; font-weight: 800; letter-spacing: -.035em; }
+.households-hero-copy p { color: #d1dfd5; line-height: 1.65; }
+.households-eyebrow,
+.households-section-kicker {
+    display: inline-block;
+    margin-bottom: .55rem;
+    color: #d9f29b;
+    font-size: .66rem;
+    font-weight: 850;
+    letter-spacing: .14em;
+}
+.households-page .household-page-actions { display: flex; flex-wrap: wrap; gap: .7rem; }
+.households-page .household-page-actions .btn { min-width: 165px; font-weight: 750; }
+.households-page .household-page-actions .btn-primary {
+    background: #d9f29b;
+    border-color: #d9f29b;
+    color: #173d2b;
+}
+.households-page .household-page-actions .btn-primary:hover {
+    background: #efffc9;
+    border-color: #efffc9;
+    color: #173d2b;
+}
+.households-page .household-page-actions .btn-outline-primary {
+    border-color: rgba(255,255,255,.55);
+    color: #fff;
+}
+.households-page .household-page-actions .btn-outline-primary:hover {
+    background: rgba(255,255,255,.12);
+    border-color: #fff;
+    color: #fff;
+}
+.households-overview-panel,
+.household-members-panel,
+.household-other-panel {
+    overflow: hidden;
+    border: 1px solid var(--ui-line);
+    border-radius: 22px;
+    background: #fff;
+    box-shadow: var(--ui-shadow);
+}
+.households-overview-panel .card-body { padding: clamp(1.25rem, 2.5vw, 2rem) !important; }
+.households-overview-panel .text-muted.small:first-child {
+    color: #6b7c70 !important;
+    font-size: .68rem;
+    font-weight: 850;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+.households-overview-panel h2 {
+    color: var(--ui-ink);
+    font-size: clamp(1.35rem, 2vw, 1.75rem);
+    font-weight: 800;
+    letter-spacing: -.025em;
+}
+.households-overview-panel .display-6 {
+    color: #174b36;
+    font-size: 2.25rem;
+    font-weight: 850 !important;
+    line-height: 1.1;
+}
+.households-overview-panel hr { border-color: #e9eee8; opacity: 1; }
+.household-invite-panel {
+    padding: 1.15rem 1.25rem;
+    border: 1px solid #e1eadb;
+    border-radius: 16px;
+    background: #f6f9f2;
+}
+.household-invite-panel code {
+    color: #174b36;
+    font-size: clamp(1.2rem, 3vw, 1.65rem);
+    font-weight: 850;
+    letter-spacing: .08em;
+}
+.household-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.35rem 1.5rem;
+}
+.household-section-heading h2 { color: var(--ui-ink); font-weight: 800; letter-spacing: -.025em; }
+.household-section-heading p { font-size: .82rem; }
+.households-section-kicker { margin-bottom: .35rem; color: #6d8a70; }
+.household-member-count {
+    flex: 0 0 auto;
+    padding: .45rem .75rem;
+    border: 1px solid #e2eadc;
+    border-radius: 999px;
+    background: #f4f8ef;
+    color: #315b3c;
+    font-size: .75rem;
+    font-weight: 800;
+}
+.household-members-table-wrap {
+    margin: 0 1.25rem 1.25rem;
+    width: calc(100% - 2.5rem);
+}
+.household-table { min-width: 680px; }
+.household-table th:first-child,
+.household-table td:first-child { padding-left: 1.15rem !important; }
+.household-table td { overflow-wrap: anywhere; }
+.household-empty-state {
+    padding: clamp(2rem, 5vw, 3.5rem) 1.5rem;
+    border: 1px dashed #cbd9c8;
+    border-radius: 22px;
+    background: linear-gradient(145deg, #fff 0%, #f7faf4 100%);
+}
+.household-empty-icon {
+    display: grid;
+    width: 3.6rem;
+    height: 3.6rem;
+    margin: 0 auto 1rem;
+    place-items: center;
+    border-radius: 18px;
+    background: #eaf3e4;
+    color: #285b3d;
+    font-size: 2rem;
+}
+.household-empty-state h2 { color: var(--ui-ink); font-weight: 800; }
+.household-empty-state p { max-width: 520px; margin-right: auto; margin-left: auto; }
+.household-other-panel { padding-bottom: .75rem; }
+.household-other-list { margin: 0 1.25rem; border: 0; gap: .65rem; }
+.household-other-list .list-group-item {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .8rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid #e7ede5;
+    border-radius: 14px !important;
+    background: #fff;
+}
+.household-other-list .list-group-item > div:first-child { min-width: 180px; }
+.household-other-list .list-group-item .fw-semibold { color: var(--ui-ink); font-weight: 800 !important; }
+.household-other-list .list-group-item > div:last-child {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .45rem;
+}
+.households-page .household-modal-content .modal-title { color: var(--ui-ink); font-weight: 800; }
+@media (max-width: 767.98px) {
+    .households-hero { align-items: flex-start; flex-direction: column; }
+    .households-page .household-page-actions { width: 100%; }
+    .households-page .household-page-actions .btn { flex: 1 1 100%; }
+    .household-section-heading { align-items: flex-start; padding: 1.15rem; }
+    .household-members-table-wrap { margin: 0 .85rem .85rem; width: calc(100% - 1.7rem); }
+    .household-other-list { margin: 0 .85rem; }
+}
+@media (max-width: 575.98px) {
+    .household-section-heading { flex-direction: column; }
+    .household-member-count { align-self: flex-start; }
+    .household-other-list .list-group-item { align-items: flex-start; flex-direction: column; }
+}

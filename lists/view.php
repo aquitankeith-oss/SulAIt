@@ -99,271 +99,423 @@ $activeNav = 'lists';
 require __DIR__ . '/../includes/header.php';
 ?>
 
-<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
-    <div>
-        <a class="small text-decoration-none" href="<?= e(url('lists/')) ?>">&larr; Back to Grocery Lists</a>
-        <h1 class="page-title mt-2 mb-1"><?= e($list['list_name']) ?></h1>
-        <p class="text-muted mb-0">Created by <?= e($list['owner_name']) ?> · <?= e(format_datetime($list['created_at'])) ?></p>
-    </div>
-    <?= status_badge($list['status']) ?>
-</div>
 
-<div class="row g-3 mb-4 list-stat-row">
-    <div class="col-md-4">
-        <div class="card list-stat-card"><div class="card-body">
-            <div class="small text-muted">Selected Budget</div>
-            <div class="fw-semibold"><?= e($list['budget_name']) ?></div>
-            <div class="fs-5"><?= e(format_money($list['budget_amount'])) ?></div>
-        </div></div>
-    </div>
-    <div class="col-md-4">
-        <div class="card list-stat-card"><div class="card-body">
-            <div class="small text-muted">Estimated Grocery Total</div>
-            <div class="fs-4 fw-semibold"><?= e(format_money($estimatedTotal)) ?></div>
-            <div class="small text-muted"><?= count($items) ?> item<?= count($items) === 1 ? '' : 's' ?> · <?= $unpricedCount ?> without estimated price</div>
-        </div></div>
-    </div>
-    <div class="col-md-4">
-        <div class="card list-stat-card"><div class="card-body">
-            <div class="small text-muted">Remaining Budget</div>
-            <div class="fs-4 fw-semibold <?= $remainingBudget < 0 ? 'text-danger' : 'text-success' ?>">
-                <?= e(format_money($remainingBudget)) ?>
-            </div>
-            <?php if ($remainingBudget < 0): ?><div class="small text-danger">Estimated list is over budget.</div><?php endif; ?>
-        </div></div>
-    </div>
-</div>
+<?php
+$budgetPercent = (float) $list['budget_amount'] > 0
+    ? min(100, max(0, ($estimatedTotal / (float) $list['budget_amount']) * 100))
+    : 0;
+$isOverBudget = $remainingBudget < 0;
+$isDraft = $list['status'] === 'draft';
+$listStatusLabel = ucwords(str_replace('_', ' ', (string) $list['status']));
+$essentialCount = 0;
+$optionalCount = 0;
+foreach ($items as $summaryItem) {
+    if ($summaryItem['priority'] === 'essential') {
+        $essentialCount++;
+    } else {
+        $optionalCount++;
+    }
+}
+$editableBudgets = [];
+if ($isOwner && $isDraft) {
+    $stmt = $pdo->prepare("SELECT budget_id, budget_name, amount FROM budgets
+                           WHERE household_id = :household_id AND status = 'active'
+                           ORDER BY budget_name");
+    $stmt->execute([':household_id' => $householdId]);
+    $editableBudgets = $stmt->fetchAll();
+}
+?>
 
-<div class="card mb-4">
-    <div class="card-body p-4">
-        <div class="row g-3">
-            <div class="col-md-6">
-                <div class="small text-muted">Assigned Shopper</div>
-                <div class="fw-semibold"><?= e($list['shopper_name'] ?? 'Not assigned') ?></div>
+<div class="list-detail-page">
+    <div class="list-detail-back-row">
+        <a class="list-detail-back" href="<?= e(url('lists/')) ?>">
+            <span aria-hidden="true">←</span> All grocery lists
+        </a>
+        <span class="list-detail-breadcrumb">HOUSEHOLD WORKSPACE / GROCERY LIST</span>
+    </div>
+
+    <section class="list-detail-hero mb-4">
+        <div class="list-detail-hero-copy">
+            <span class="list-detail-eyebrow">SHOPPING PLAN</span>
+            <div class="list-detail-title-row">
+                <h1 class="page-title mb-0"><?= e($list['list_name']) ?></h1>
+                <?= status_badge($list['status']) ?>
             </div>
-            <div class="col-md-6">
-                <div class="small text-muted">Budget</div>
-                <div class="fw-semibold"><?= e($list['budget_name']) ?></div>
+            <p class="mb-0">Created by <?= e($list['owner_name']) ?> · <?= e(format_datetime($list['created_at'])) ?></p>
+        </div>
+        <div class="list-detail-hero-actions">
+            <?php if ($isOwner && $isDraft): ?>
+                <button class="btn list-detail-manage-button" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#listManagePanel"
+                        aria-expanded="false" aria-controls="listManagePanel">
+                    <span aria-hidden="true">⚙</span> Manage list
+                </button>
+            <?php endif; ?>
+            <?php if ($isOwner && $isDraft): ?>
+                <button class="btn btn-light" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#addItemPanel"
+                        aria-expanded="false" aria-controls="addItemPanel">
+                    <span aria-hidden="true">＋</span> Add item
+                </button>
+            <?php endif; ?>
+        </div>
+    </section>
+
+    <section class="list-detail-summary-grid mb-4" aria-label="Grocery list summary">
+        <article class="list-detail-summary-card">
+            <span class="list-detail-summary-label">Budget limit</span>
+            <strong><?= e(format_money($list['budget_amount'])) ?></strong>
+            <small><?= e($list['budget_name']) ?></small>
+        </article>
+        <article class="list-detail-summary-card">
+            <span class="list-detail-summary-label">Estimated total</span>
+            <strong><?= e(format_money($estimatedTotal)) ?></strong>
+            <small><?= count($items) ?> planned item<?= count($items) === 1 ? '' : 's' ?></small>
+        </article>
+        <article class="list-detail-summary-card<?= $isOverBudget ? ' is-warning' : '' ?>">
+            <span class="list-detail-summary-label"><?= $isOverBudget ? 'Over budget' : 'Budget remaining' ?></span>
+            <strong><?= e(format_money(abs($remainingBudget))) ?></strong>
+            <small><?= $isOverBudget ? 'Estimated list exceeds the budget' : 'Available based on current estimates' ?></small>
+        </article>
+        <article class="list-detail-summary-card">
+            <span class="list-detail-summary-label">Items without prices</span>
+            <strong><?= number_format($unpricedCount) ?></strong>
+            <small>Need an estimated unit price</small>
+        </article>
+    </section>
+
+    <section class="list-detail-budget-card mb-4">
+        <div class="list-detail-budget-heading">
+            <div>
+                <span class="list-detail-section-kicker">BUDGET TRACKER</span>
+                <h2>Estimated spending</h2>
+                <p class="mb-0">Compare the planned grocery cost with the selected household budget.</p>
+            </div>
+            <strong class="<?= $isOverBudget ? 'text-danger' : '' ?>"><?= number_format($budgetPercent, 0) ?>%</strong>
+        </div>
+        <div class="progress list-detail-budget-progress" role="progressbar"
+             aria-label="Estimated spending against budget"
+             aria-valuenow="<?= (int) round($budgetPercent) ?>" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-bar<?= $isOverBudget ? ' bg-danger' : '' ?>"
+                 style="width: <?= e((string) $budgetPercent) ?>%"></div>
+        </div>
+        <div class="list-detail-budget-legend">
+            <span><i class="list-detail-legend-dot"></i> Estimated: <strong><?= e(format_money($estimatedTotal)) ?></strong></span>
+            <span><i class="list-detail-legend-dot remaining"></i> Budget: <strong><?= e(format_money($list['budget_amount'])) ?></strong></span>
+            <span><?= $isOverBudget ? '<strong class="text-danger">Over budget</strong>' : '<strong>' . e(format_money($remainingBudget)) . ' remaining</strong>' ?></span>
+        </div>
+    </section>
+
+    <section class="list-detail-info-card mb-4">
+        <div class="list-detail-info-heading">
+            <div>
+                <span class="list-detail-section-kicker">LIST DETAILS</span>
+                <h2>Shopping assignment</h2>
+                <p class="mb-0">See who is responsible for this grocery trip and which budget it uses.</p>
+            </div>
+            <?php if ($isOwner && $isDraft): ?>
+                <button class="btn btn-sm btn-outline-primary" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#listManagePanel"
+                        aria-controls="listManagePanel">Edit details</button>
+            <?php endif; ?>
+        </div>
+        <div class="list-detail-info-grid">
+            <div class="list-detail-info-item">
+                <span class="list-detail-info-icon" aria-hidden="true">◎</span>
+                <div><small>Assigned shopper</small><strong><?= e($list['shopper_name'] ?? 'Not assigned yet') ?></strong></div>
+            </div>
+            <div class="list-detail-info-item">
+                <span class="list-detail-info-icon" aria-hidden="true">₱</span>
+                <div><small>Household budget</small><strong><?= e($list['budget_name']) ?></strong></div>
+            </div>
+            <div class="list-detail-info-item">
+                <span class="list-detail-info-icon" aria-hidden="true">▤</span>
+                <div><small>List owner</small><strong><?= e($list['owner_name']) ?></strong></div>
             </div>
         </div>
-        <?php if ($isOwner && $list['status'] === 'draft'): ?>
-            <hr>
-            <h2 class="h6">Edit Grocery List</h2>
-            <?php
-            $stmt = $pdo->prepare("SELECT budget_id, budget_name, amount FROM budgets WHERE household_id=:household_id AND status='active' ORDER BY budget_name");
-            $stmt->execute([':household_id'=>$householdId]);
-            $editableBudgets = $stmt->fetchAll();
-            ?>
-            <form method="post" action="<?= e(url('lists/process.php')) ?>" class="row g-2 mb-3">
-                <?= csrf_field() ?>
-                <input type="hidden" name="action" value="update_list">
-                <input type="hidden" name="list_id" value="<?= e($listId) ?>">
-                <div class="col-md-6">
-                    <label class="form-label" for="edit_list_name">List Name</label>
-                    <input class="form-control" id="edit_list_name" name="list_name" maxlength="100" value="<?= e($list['list_name']) ?>" required>
-                </div>
-                <div class="col-md-6">
-                    <label class="form-label" for="edit_budget_id">Budget</label>
-                    <select class="form-select" id="edit_budget_id" name="budget_id" required>
-                        <?php foreach ($editableBudgets as $editableBudget): ?>
-                            <option value="<?= e($editableBudget['budget_id']) ?>" <?= selected_attr($list['budget_id'], $editableBudget['budget_id']) ?>><?= e($editableBudget['budget_name']) ?> — <?= e(format_money($editableBudget['amount'])) ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-                <div class="col-12"><button class="btn btn-primary btn-sm" type="submit">Save List Changes</button></div>
-            </form>
-            <hr>
-            <h2 class="h6">Assign a Household Shopper</h2>
-            <?php if (!$members): ?>
-                <p class="text-muted mb-0">No eligible household members are available. Invite a member before marking this list ready.</p>
-            <?php else: ?>
-            <form method="post" action="<?= e(url('lists/process.php')) ?>" class="row g-2 align-items-end">
-                <?= csrf_field() ?>
-                <input type="hidden" name="action" value="assign_shopper">
-                <input type="hidden" name="list_id" value="<?= e($listId) ?>">
-                <div class="col-md-8">
-                    <label for="assigned_shopper_id" class="form-label">Shopper (must be a different household member)</label>
-                    <select class="form-select" id="assigned_shopper_id" name="assigned_shopper_id" required>
-                        <option value="">Select a member</option>
-                        <?php foreach ($members as $member): ?>
-                            <option value="<?= e($member['user_id']) ?>"
-                                <?= selected_attr($list['assigned_shopper_id'], $member['user_id']) ?>>
-                                <?= e($member['full_name']) ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-                <div class="col-md-4"><button class="btn btn-outline-primary w-100" type="submit">Save Shopper</button></div>
-            </form>
-            <?php endif; ?>
-        <?php endif; ?>
-    </div>
-</div>
+    </section>
 
-<?php if ($isOwner && $list['status'] === 'draft'): ?>
-<div class="card mb-4">
-    <div class="card-body p-4">
-        <h2 class="h5">Add Grocery Item</h2>
-        <?php if (!$products): ?>
-            <p class="text-muted mb-0">There are no active products in your household catalog. Add products first in the Products module.</p>
-        <?php else: ?>
-        <form method="post" action="<?= e(url('lists/process.php')) ?>">
-            <?= csrf_field() ?>
-            <input type="hidden" name="action" value="add_item">
-            <input type="hidden" name="list_id" value="<?= e($listId) ?>">
-            <div class="row g-3">
-                <div class="col-md-5">
-                    <label for="product_id" class="form-label">Household Product</label>
-                    <select class="form-select" id="product_id" name="product_id" required>
-                        <option value="">Select a product</option>
-                        <?php foreach ($products as $product): ?>
-                            <option value="<?= e($product['product_id']) ?>"
-                                <?= selected_attr(old('product_id'), $product['product_id']) ?>>
-                                <?= e($product['product_name']) ?> (<?= e($product['default_unit']) ?>)
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
+    <?php if ($isOwner && $isDraft): ?>
+    <section class="collapse mb-4" id="listManagePanel">
+        <div class="list-detail-manage-panel">
+            <div class="list-detail-panel-heading">
+                <div>
+                    <span class="list-detail-section-kicker">LIST SETTINGS</span>
+                    <h2>Manage grocery list</h2>
+                    <p class="mb-0">Update the list details and choose the household member who will shop.</p>
                 </div>
-                <div class="col-md-2">
-                    <label for="planned_qty" class="form-label">Planned Qty</label>
-                    <input class="form-control" type="number" id="planned_qty" name="planned_qty"
-                           min="0.01" max="99999999.99" step="0.01" value="<?= e(old('planned_qty', '1')) ?>" required>
+                <button type="button" class="btn-close" data-bs-toggle="collapse"
+                        data-bs-target="#listManagePanel" aria-label="Close list settings"></button>
+            </div>
+            <div class="list-detail-manage-grid">
+                <div class="list-detail-manage-section">
+                    <h3>Basic information</h3>
+                    <p>Change the list name or the budget it belongs to.</p>
+                    <form method="post" action="<?= e(url('lists/process.php')) ?>">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="action" value="update_list">
+                        <input type="hidden" name="list_id" value="<?= e($listId) ?>">
+                        <label class="form-label" for="edit_list_name">List name</label>
+                        <input class="form-control mb-3" id="edit_list_name" name="list_name"
+                               maxlength="100" value="<?= e($list['list_name']) ?>" required>
+                        <label class="form-label" for="edit_budget_id">Household budget</label>
+                        <select class="form-select mb-3" id="edit_budget_id" name="budget_id" required>
+                            <?php foreach ($editableBudgets as $editableBudget): ?>
+                                <option value="<?= e($editableBudget['budget_id']) ?>"
+                                    <?= selected_attr($list['budget_id'], $editableBudget['budget_id']) ?>>
+                                    <?= e($editableBudget['budget_name']) ?> — <?= e(format_money($editableBudget['amount'])) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                        <button class="btn btn-primary" type="submit">Save list details</button>
+                    </form>
                 </div>
-                <div class="col-md-2">
-                    <label for="estimated_price" class="form-label">Est. Unit Price (₱)</label>
-                    <input class="form-control" type="number" id="estimated_price" name="estimated_price"
-                           min="0" max="99999999.99" step="0.01" value="<?= e(old('estimated_price')) ?>"
-                           placeholder="Optional">
-                </div>
-                <div class="col-md-3">
-                    <label for="priority" class="form-label">Priority</label>
-                    <select class="form-select" id="priority" name="priority" required>
-                        <option value="essential" <?= selected_attr(old('priority', 'essential'), 'essential') ?>>Essential</option>
-                        <option value="optional" <?= selected_attr(old('priority'), 'optional') ?>>Optional</option>
-                    </select>
+                <div class="list-detail-manage-section">
+                    <h3>Shopper assignment</h3>
+                    <p>Assign a different household member to handle this shopping trip.</p>
+                    <?php if (!$members): ?>
+                        <div class="list-detail-inline-note">No eligible household members are available. Invite a member before marking this list ready.</div>
+                    <?php else: ?>
+                    <form method="post" action="<?= e(url('lists/process.php')) ?>">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="action" value="assign_shopper">
+                        <input type="hidden" name="list_id" value="<?= e($listId) ?>">
+                        <label class="form-label" for="assigned_shopper_id">Choose shopper</label>
+                        <select class="form-select mb-3" id="assigned_shopper_id" name="assigned_shopper_id" required>
+                            <option value="">Select a household member</option>
+                            <?php foreach ($members as $member): ?>
+                                <option value="<?= e($member['user_id']) ?>"
+                                    <?= selected_attr($list['assigned_shopper_id'], $member['user_id']) ?>>
+                                    <?= e($member['full_name']) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                        <button class="btn btn-outline-primary" type="submit">Save shopper</button>
+                    </form>
+                    <?php endif; ?>
                 </div>
             </div>
-            <button class="btn btn-primary mt-3" type="submit">Add Item</button>
-        </form>
-        <?php endif; ?>
-    </div>
-</div>
-<?php endif; ?>
+        </div>
+    </section>
 
-<div class="card list-section-card mb-4">
-    <div class="card-body p-4">
-        <div class="auth-kicker mb-1">Your shopping plan</div><h2 class="h5 mb-3">Grocery Items</h2>
+    <section class="collapse mb-4" id="addItemPanel">
+        <div class="list-detail-add-panel">
+            <div class="list-detail-panel-heading">
+                <div>
+                    <span class="list-detail-section-kicker">BUILD YOUR SHOPPING PLAN</span>
+                    <h2>Add grocery item</h2>
+                    <p class="mb-0">Choose a product, set the quantity, and add an estimated price to track spending.</p>
+                </div>
+                <button type="button" class="btn-close" data-bs-toggle="collapse"
+                        data-bs-target="#addItemPanel" aria-label="Close add item form"></button>
+            </div>
+            <?php if (!$products): ?>
+                <div class="list-detail-inline-note">There are no active products in your household catalog. Add products first in the <a href="<?= e(url('products/')) ?>">Products</a> module.</div>
+            <?php else: ?>
+            <form method="post" action="<?= e(url('lists/process.php')) ?>">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="add_item">
+                <input type="hidden" name="list_id" value="<?= e($listId) ?>">
+                <div class="row g-3">
+                    <div class="col-lg-5">
+                        <label for="product_id" class="form-label">Household product</label>
+                        <select class="form-select" id="product_id" name="product_id" required>
+                            <option value="">Select a product</option>
+                            <?php foreach ($products as $product): ?>
+                                <option value="<?= e($product['product_id']) ?>"
+                                    <?= selected_attr(old('product_id'), $product['product_id']) ?>>
+                                    <?= e($product['product_name']) ?> (<?= e($product['default_unit']) ?>)
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="col-sm-4 col-lg-2">
+                        <label for="planned_qty" class="form-label">Quantity</label>
+                        <input class="form-control" type="number" id="planned_qty" name="planned_qty"
+                               min="0.01" max="99999999.99" step="0.01"
+                               value="<?= e(old('planned_qty', '1')) ?>" required>
+                    </div>
+                    <div class="col-sm-4 col-lg-2">
+                        <label for="estimated_price" class="form-label">Unit price (₱)</label>
+                        <input class="form-control" type="number" id="estimated_price" name="estimated_price"
+                               min="0" max="99999999.99" step="0.01"
+                               value="<?= e(old('estimated_price')) ?>" placeholder="Optional">
+                    </div>
+                    <div class="col-sm-4 col-lg-3">
+                        <label for="priority" class="form-label">Priority</label>
+                        <select class="form-select" id="priority" name="priority" required>
+                            <option value="essential" <?= selected_attr(old('priority', 'essential'), 'essential') ?>>Essential</option>
+                            <option value="optional" <?= selected_attr(old('priority'), 'optional') ?>>Optional</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="list-detail-form-footer">
+                    <span>Products can only be added once to each list.</span>
+                    <button class="btn btn-primary" type="submit">＋ Add to grocery list</button>
+                </div>
+            </form>
+            <?php endif; ?>
+        </div>
+    </section>
+    <?php endif; ?>
+
+    <section class="list-detail-items-card mb-4">
+        <div class="list-detail-items-heading">
+            <div>
+                <span class="list-detail-section-kicker">SHOPPING CHECKLIST</span>
+                <h2>Grocery items</h2>
+                <p class="mb-0"><?= number_format(count($items)) ?> planned item<?= count($items) === 1 ? '' : 's' ?> · <?= number_format($essentialCount) ?> essential · <?= number_format($optionalCount) ?> optional</p>
+            </div>
+            <?php if ($isOwner && $isDraft): ?>
+                <button class="btn btn-primary" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#addItemPanel" aria-controls="addItemPanel">＋ Add item</button>
+            <?php endif; ?>
+        </div>
+
         <?php if (!$items): ?>
-            <p class="text-muted mb-0">No items have been added to this list yet.</p>
+            <div class="list-detail-empty">
+                <span class="list-detail-empty-icon" aria-hidden="true">＋</span>
+                <h3>No grocery items yet</h3>
+                <p>Add products to build the shopping plan and see how the estimated total compares with the household budget.</p>
+                <?php if ($isOwner && $isDraft && $products): ?>
+                    <button class="btn btn-primary" type="button" data-bs-toggle="collapse" data-bs-target="#addItemPanel">Add the first item</button>
+                <?php elseif ($isOwner && $isDraft): ?>
+                    <a class="btn btn-outline-primary" href="<?= e(url('products/')) ?>">Go to products</a>
+                <?php endif; ?>
+            </div>
         <?php else: ?>
-        <div class="table-responsive">
-            <table class="table table-hover align-middle list-item-table">
+        <div class="table-responsive list-detail-table-wrap">
+            <table class="table align-middle list-detail-table mb-0">
                 <thead><tr>
-                    <th>Product</th><th>Planned Quantity</th><th>Estimated Unit Price</th>
-                    <th>Estimated Subtotal</th><th>Priority</th>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Unit price</th>
+                    <th>Subtotal</th>
+                    <th>Priority</th>
+                    <?php if ($isOwner && $isDraft): ?><th class="text-end">Actions</th><?php endif; ?>
                 </tr></thead>
                 <tbody>
                 <?php foreach ($items as $item): ?>
-                    <?php $lineTotal = $item['estimated_price'] === null ? null : (float) $item['planned_qty'] * (float) $item['estimated_price']; ?>
+                    <?php
+                    $lineTotal = $item['estimated_price'] === null ? null : (float) $item['planned_qty'] * (float) $item['estimated_price'];
+                    $pantryMatch = $pantryByProduct[(int) $item['product_id']] ?? null;
+                    $canEditItem = $isOwner && $isDraft && $item['item_status'] === 'pending';
+                    ?>
                     <tr>
-                        <td class="fw-semibold">
-                            <?= e($item['product_name']) ?>
-                            <?php $pantryMatch = $pantryByProduct[(int) $item['product_id']] ?? null; ?>
+                        <td>
+                            <div class="list-detail-product-name"><?= e($item['product_name']) ?></div>
                             <?php if ($pantryMatch !== null): ?>
-                                <div class="small <?= (float)$pantryMatch['quantity'] > 0 ? 'text-success' : 'text-warning' ?>">
-                                    <?= (float)$pantryMatch['quantity'] > 0
-                                        ? 'Already have ' . e(format_qty($pantryMatch['quantity'])) . ' ' . e($item['default_unit']) . ' (' . e($pantryMatch['storage_location']) . ')'
-                                        : 'Pantry record exists — currently out of stock' ?>
+                                <div class="list-detail-pantry-note<?= (float) $pantryMatch['quantity'] > 0 ? ' has-stock' : ' no-stock' ?>">
+                                    <?= (float) $pantryMatch['quantity'] > 0
+                                        ? 'Pantry: ' . e(format_qty($pantryMatch['quantity'])) . ' ' . e($item['default_unit']) . ' · ' . e($pantryMatch['storage_location'])
+                                        : 'Pantry record exists · currently out of stock' ?>
                                 </div>
                             <?php endif; ?>
                         </td>
-                        <td><?= e(format_qty($item['planned_qty'])) ?> <?= e($item['default_unit']) ?></td>
+                        <td><strong><?= e(format_qty($item['planned_qty'])) ?></strong> <span class="list-detail-unit"><?= e($item['default_unit']) ?></span></td>
                         <td><?= e(format_money($item['estimated_price'])) ?></td>
-                        <td><?= e(format_money($lineTotal)) ?></td>
-                        <td>
-                            <?= status_badge($item['priority']) ?>
-                            <?php if ($isOwner && $list['status'] === 'draft' && $item['item_status'] === 'pending'): ?>
-                                <details class="mt-2">
-                                    <summary class="btn btn-sm btn-outline-primary">Edit Item</summary>
-                                    <form method="post" action="<?= e(url('lists/process.php')) ?>" class="border rounded p-2 mt-2 bg-light">
+                        <td><strong><?= e(format_money($lineTotal)) ?></strong></td>
+                        <td><?= status_badge($item['priority']) ?></td>
+                        <?php if ($isOwner && $isDraft): ?>
+                        <td class="text-end">
+                            <?php if ($canEditItem): ?>
+                                <details class="list-detail-item-actions">
+                                    <summary class="btn btn-sm btn-outline-primary">Edit</summary>
+                                    <form method="post" action="<?= e(url('lists/process.php')) ?>" class="list-detail-edit-form">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="action" value="update_item">
                                         <input type="hidden" name="list_id" value="<?= e($listId) ?>">
                                         <input type="hidden" name="list_item_id" value="<?= e($item['list_item_id']) ?>">
-                                        <label class="form-label">Planned Quantity</label>
-                                        <input class="form-control form-control-sm mb-2" type="number" name="planned_qty" min="0.01" max="99999999.99" step="0.01" value="<?= e($item['planned_qty']) ?>" required>
-                                        <label class="form-label">Estimated Unit Price (₱)</label>
-                                        <input class="form-control form-control-sm mb-2" type="number" name="estimated_price" min="0" max="99999999.99" step="0.01" value="<?= e($item['estimated_price']) ?>" placeholder="Leave blank for no estimate">
+                                        <label class="form-label">Planned quantity</label>
+                                        <input class="form-control form-control-sm mb-2" type="number" name="planned_qty"
+                                               min="0.01" max="99999999.99" step="0.01" value="<?= e($item['planned_qty']) ?>" required>
+                                        <label class="form-label">Estimated unit price (₱)</label>
+                                        <input class="form-control form-control-sm mb-2" type="number" name="estimated_price"
+                                               min="0" max="99999999.99" step="0.01" value="<?= e($item['estimated_price']) ?>" placeholder="No estimate">
                                         <label class="form-label">Priority</label>
-                                        <select class="form-select form-select-sm mb-2" name="priority" required>
-                                            <option value="essential" <?= selected_attr($item['priority'],'essential') ?>>Essential</option>
-                                            <option value="optional" <?= selected_attr($item['priority'],'optional') ?>>Optional</option>
+                                        <select class="form-select form-select-sm mb-3" name="priority" required>
+                                            <option value="essential" <?= selected_attr($item['priority'], 'essential') ?>>Essential</option>
+                                            <option value="optional" <?= selected_attr($item['priority'], 'optional') ?>>Optional</option>
                                         </select>
-                                        <button class="btn btn-primary btn-sm" type="submit">Save Item</button>
+                                        <button class="btn btn-primary btn-sm w-100" type="submit">Save changes</button>
                                     </form>
                                 </details>
-                            <?php endif; ?>
-                            <?php if ($isOwner && $list['status'] === 'draft' && $item['item_status'] === 'pending'): ?>
-                                <form method="post" action="<?= e(url('lists/process.php')) ?>" class="mt-2"
+                                <form method="post" action="<?= e(url('lists/process.php')) ?>" class="list-detail-delete-item"
                                       onsubmit="return confirm('Remove this item from the grocery list?');">
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="action" value="delete_item">
                                     <input type="hidden" name="list_id" value="<?= e($listId) ?>">
                                     <input type="hidden" name="list_item_id" value="<?= e($item['list_item_id']) ?>">
-                                    <button class="btn btn-sm btn-outline-danger" type="submit">Delete Item</button>
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">Remove</button>
                                 </form>
+                            <?php else: ?>
+                                <span class="list-detail-readonly">Locked</span>
                             <?php endif; ?>
                         </td>
+                        <?php endif; ?>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
-                <tfoot><tr class="fw-semibold">
-                    <td colspan="3" class="text-end">Estimated Total</td>
-                    <td><?= e(format_money($estimatedTotal)) ?></td>
-                    <td></td>
-                </tr></tfoot>
+                <tfoot>
+                    <tr>
+                        <td colspan="3" class="text-end">Estimated grocery total</td>
+                        <td><strong><?= e(format_money($estimatedTotal)) ?></strong></td>
+                        <?php if ($isOwner && $isDraft): ?><td colspan="2"></td><?php else: ?><td></td><?php endif; ?>
+                    </tr>
+                </tfoot>
             </table>
         </div>
         <?php endif; ?>
-    </div>
-</div>
+    </section>
 
-<?php if ($isOwner && $list['status'] === 'draft'): ?>
-<div class="card">
-    <div class="card-body p-4">
-        <h2 class="h5">Mark List as Ready</h2>
-        <?php if (empty($list['assigned_shopper_id'])): ?>
-            <div class="alert alert-warning mb-0">Assign a household member as the shopper before this list can be marked ready.</div>
-        <?php elseif (!$items): ?>
-            <div class="alert alert-warning mb-0">Add at least one grocery item before marking this list ready.</div>
-        <?php else: ?>
-            <p class="text-muted">The list will be shared with <?= e($list['shopper_name']) ?> for shopping.</p>
-            <form method="post" action="<?= e(url('lists/process.php')) ?>"
-                  onsubmit="return confirm('Mark this grocery list as ready?');">
-                <?= csrf_field() ?>
-                <input type="hidden" name="action" value="mark_ready">
-                <input type="hidden" name="list_id" value="<?= e($listId) ?>">
-                <button class="btn btn-success" type="submit">Mark as Ready</button>
-            </form>
-        <?php endif; ?>
+    <?php if ($isOwner && $isDraft): ?>
+    <section class="list-detail-ready-card mb-4">
+        <div class="list-detail-ready-copy">
+            <span class="list-detail-section-kicker">NEXT STEP</span>
+            <h2>Ready to send this list to the shopper?</h2>
+            <p class="mb-0">Once marked ready, the assigned household member can open the list and continue with the shopping task. List planning details will be locked.</p>
+        </div>
+        <div class="list-detail-ready-action">
+            <?php if (empty($list['assigned_shopper_id'])): ?>
+                <div class="list-detail-inline-note">Assign a household shopper first.</div>
+                <button class="btn btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#listManagePanel">Manage assignment</button>
+            <?php elseif (!$items): ?>
+                <div class="list-detail-inline-note">Add at least one grocery item before continuing.</div>
+                <button class="btn btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#addItemPanel">Add an item</button>
+            <?php else: ?>
+                <span class="list-detail-ready-shopper">Assigned to <strong><?= e($list['shopper_name']) ?></strong></span>
+                <form method="post" action="<?= e(url('lists/process.php')) ?>"
+                      onsubmit="return confirm('Mark this grocery list as ready?');">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="action" value="mark_ready">
+                    <input type="hidden" name="list_id" value="<?= e($listId) ?>">
+                    <button class="btn btn-success" type="submit">Mark list as ready →</button>
+                </form>
+            <?php endif; ?>
+        </div>
+    </section>
+    <?php elseif (!$isOwner): ?>
+    <div class="list-detail-member-note mb-4">
+        <span aria-hidden="true">i</span>
+        <p class="mb-0"><strong>Shopping list assigned to you.</strong> This page is read-only for list planning. Your Household Owner manages list details and item estimates.</p>
     </div>
-</div>
-<?php endif; ?>
+    <?php endif; ?>
 
-<?php if ($isOwner && in_array($list['status'], ['draft', 'cancelled'], true)): ?>
-<div class="card mt-4 list-danger-zone">
-    <div class="card-body p-4">
-        <h2 class="h5 text-danger">Delete Grocery List</h2>
-        <p class="text-muted">Only draft or cancelled lists without a confirmed purchase can be deleted. Their list items will also be removed.</p>
+    <?php if ($isOwner && in_array($list['status'], ['draft', 'cancelled'], true)): ?>
+    <section class="list-detail-danger-zone">
+        <div>
+            <strong>Delete this grocery list</strong>
+            <p class="mb-0">Only draft or cancelled lists without a confirmed purchase can be deleted. Associated pending items will also be removed.</p>
+        </div>
         <form method="post" action="<?= e(url('lists/process.php')) ?>"
               onsubmit="return confirm('Permanently delete this grocery list and its items?');">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="delete_list">
             <input type="hidden" name="list_id" value="<?= e($listId) ?>">
-            <button class="btn btn-outline-danger" type="submit">Delete Grocery List</button>
+            <button class="btn btn-outline-danger" type="submit">Delete list</button>
         </form>
-    </div>
+    </section>
+    <?php endif; ?>
 </div>
-<?php endif; ?>
 
 <?php require __DIR__ . '/../includes/footer.php'; ?>

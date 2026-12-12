@@ -91,27 +91,23 @@ require __DIR__ . '/../includes/header.php';
 ?>
 
 <div class="management-page households-page">
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
-    <div>
-        <h1 class="page-title mb-1">Household Management</h1>
-        <p class="text-muted mb-0">
-            Manage your household, invite members, and organize your grocery activities.
-        </p>
+<div class="households-hero mb-4">
+    <div class="households-hero-copy">
+        <span class="households-eyebrow">HOUSEHOLD WORKSPACE</span>
+        <h1 class="page-title mb-2">Your Household</h1>
+        <p class="mb-0">Manage your household, invite members, and organize your grocery activities together.</p>
+    </div>
+    <div class="household-page-actions">
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createHouseholdModal">
+            <span aria-hidden="true">+</span> Create Household
+        </button>
+        <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#joinHouseholdModal">
+            Join Household
+        </button>
     </div>
 </div>
 
-<!-- =========================================================
-     HOUSEHOLD ACTION BUTTONS AND POPUP FORMS
-     ========================================================= -->
-
-<div class="household-page-actions mb-4">
-    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createHouseholdModal">
-        <span aria-hidden="true">+</span> Create Household
-    </button>
-    <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#joinHouseholdModal">
-        Join Household
-    </button>
-</div>
+<!-- Household creation and joining forms are available from the page header. -->
 
 <!-- Create Household Popup -->
 <div class="modal fade" id="createHouseholdModal" tabindex="-1" aria-labelledby="createHouseholdModalLabel" aria-hidden="true">
@@ -182,7 +178,7 @@ require __DIR__ . '/../includes/header.php';
 
 <?php if ($householdDetails !== null && $householdDetails !== false): ?>
 
-    <div class="card household-overview-card shadow-sm mb-4">
+    <section class="household-overview-card households-overview-panel mb-4">
 
         <div class="card-body p-4">
 
@@ -282,7 +278,7 @@ require __DIR__ . '/../includes/header.php';
 
         </div>
 
-    </div>
+    </section>
 
     <!-- Edit Household Popup (includes the owner-only delete action) -->
     <?php if ($isOwner): ?>
@@ -341,17 +337,18 @@ require __DIR__ . '/../includes/header.php';
          HOUSEHOLD MEMBERS
          ===================================================== -->
 
-    <div class="card shadow-sm mb-4">
-
-        <div class="card-header bg-white py-3">
-
-            <h3 class="h5 mb-0">Household Members</h3>
-
+    <section class="household-members-panel mb-4">
+        <div class="household-section-heading">
+            <div>
+                <span class="households-section-kicker">YOUR HOUSEHOLD</span>
+                <h2 class="h4 mb-1">Household Members</h2>
+                <p class="text-muted mb-0">People who share this household and its grocery activities.</p>
+            </div>
+            <span class="household-member-count"><?= count($members) ?> <?= count($members) === 1 ? 'member' : 'members' ?></span>
         </div>
 
-        <div class="table-responsive">
-
-            <table class="table table-hover align-middle mb-0 management-table household-table">
+        <div class="reports-table-wrap household-members-table-wrap">
+            <table class="table table-hover align-middle mb-0 reports-table household-table">
 
                 <thead class="table-light">
 
@@ -380,7 +377,7 @@ require __DIR__ . '/../includes/header.php';
 
                             <tr>
 
-                                <td>
+                                <td data-label="Member">
 
                                     <div class="fw-semibold">
                                         <?= e($member['full_name']) ?>
@@ -392,15 +389,15 @@ require __DIR__ . '/../includes/header.php';
 
                                 </td>
 
-                                <td>
+                                <td data-label="Email Address">
                                     <?= e($member['email']) ?>
                                 </td>
 
-                                <td>
+                                <td data-label="Role">
                                     <?= status_badge((string) $member['role']) ?>
                                 </td>
 
-                                <td>
+                                <td data-label="Date Joined">
                                     <?= e(format_datetime($member['joined_at'])) ?>
                                 </td>
 
@@ -416,7 +413,7 @@ require __DIR__ . '/../includes/header.php';
 
         </div>
 
-    </div>
+    </section>
 
 <?php else: ?>
 
@@ -424,19 +421,16 @@ require __DIR__ . '/../includes/header.php';
          NO ACTIVE HOUSEHOLD
          ===================================================== -->
 
-    <div class="card shadow-sm">
+    <section class="household-empty-state text-center mb-4">
 
-        <div class="card-body text-center py-5">
-
-            <h2 class="h5">You are not part of a household yet.</h2>
+        <div class="household-empty-icon" aria-hidden="true">⌂</div>
+        <h2 class="h4">You are not part of a household yet.</h2>
 
             <p class="text-muted mb-0">
                 Create a new household or join an existing one using an invitation code.
             </p>
 
-        </div>
-
-    </div>
+    </section>
 
 <?php endif; ?>
 
@@ -446,13 +440,17 @@ require __DIR__ . '/../includes/header.php';
 
 <?php if (count($households) > 1): ?>
 
-    <div class="card shadow-sm mt-4">
+    <section class="household-other-panel mt-4">
 
-        <div class="card-body p-4">
+        <div class="household-section-heading">
+            <div>
+                <span class="households-section-kicker">YOUR WORKSPACES</span>
+                <h2 class="h4 mb-1">My Other Households</h2>
+                <p class="text-muted mb-0">Switch between the households you belong to.</p>
+            </div>
+        </div>
 
-            <h3 class="h5 mb-3">My Other Households</h3>
-
-            <div class="list-group">
+            <div class="list-group household-other-list">
 
                 <?php foreach ($households as $other): ?>
 
@@ -511,7 +509,7 @@ require __DIR__ . '/../includes/header.php';
 
         </div>
 
-    </div>
+    </section>
 
 <?php endif; ?>
 

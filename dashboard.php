@@ -99,12 +99,11 @@ $percent = $budgetLimit > 0 ? min(100, max(0, $budgetSpent / $budgetLimit * 100)
 <form method="post" action="<?= e(url('dashboard.php')) ?>" class="dashboard-household-switch"><?= csrf_field() ?><label for="household_id">Viewing household</label><select name="household_id" id="household_id" class="form-select"><?php foreach ($households as $h): ?><option value="<?= e((string) $h['household_id']) ?>" <?= selected_attr($household['household_id'], $h['household_id']) ?>><?= e($h['household_name']) ?> (<?= e(ucfirst($h['role'])) ?>)</option><?php endforeach; ?></select><button class="btn btn-outline-primary" type="submit">Switch</button></form>
 <?php endif; ?>
 
-<div class="dashboard-stat-grid">
-    <article class="dashboard-stat-card dashboard-stat-spending"><span>Spent this month</span><strong><?= e(format_money($stats['month_spending'])) ?></strong><small>Based on recorded expenses</small></article>
-    <article class="dashboard-stat-card"><span>Active budget</span><strong><?= $budget ? e(format_money($budgetLimit)) : '—' ?></strong><small><?= $budget ? e($budget['budget_name']) : 'No active budget yet' ?></small></article>
-    <article class="dashboard-stat-card"><span>Grocery lists</span><strong><?= $stats['lists'] ?></strong><small><?= $isOwner ? 'Created for this household' : 'Assigned to your account' ?></small></article>
-    <article class="dashboard-stat-card"><span>Pantry low-stock alerts</span><strong><?= $stats['low_stock'] ?></strong><small>At or below reorder level</small></article>
-</div>
+<section class="dashboard-summary" aria-label="Household summary">
+    <article class="dashboard-stat-card dashboard-stat-spending"><span>Spent this month</span><strong><?= e(format_money($stats['month_spending'])) ?></strong><small>Recorded household expenses</small></article>
+    <article class="dashboard-stat-card"><span>Grocery lists</span><strong><?= $stats['lists'] ?></strong><small><?= $isOwner ? 'Lists in this household' : 'Lists assigned to you' ?></small></article>
+    <article class="dashboard-stat-card dashboard-stock-summary"><span>Low-stock items</span><strong><?= $stats['low_stock'] ?></strong><small>Items at or below reorder level</small></article>
+</section>
 
 <div class="dashboard-content-grid">
 <section class="dashboard-panel"><div class="dashboard-panel-heading"><div><span class="dashboard-eyebrow">BUDGET HEALTH</span><h2>Budget at a glance</h2></div><a href="<?= e(url('budgets/')) ?>">View budgets →</a></div>
@@ -114,7 +113,7 @@ $percent = $budgetLimit > 0 ? min(100, max(0, $budgetSpent / $budgetLimit * 100)
 <div class="dashboard-budget-numbers"><div><small>Recorded spending</small><strong><?= e(format_money($budgetSpent)) ?></strong></div><div><small><?= $remaining < 0 ? 'Over budget' : 'Remaining' ?></small><strong class="<?= $remaining < 0 ? 'text-danger' : 'text-success' ?>"><?= e(format_money(abs($remaining))) ?></strong></div><div><small>Budget limit</small><strong><?= e(format_money($budgetLimit)) ?></strong></div></div>
 <?php else: ?><div class="dashboard-panel-empty"><p>No active budget has been set up for this household.</p><?php if ($isOwner): ?><a class="btn btn-primary btn-sm" href="<?= e(url('budgets/')) ?>">Create a budget</a><?php else: ?>Ask your Household Owner to create one.<?php endif; ?></div><?php endif; ?></section>
 
-<section class="dashboard-panel"><div class="dashboard-panel-heading"><div><span class="dashboard-eyebrow">PANTRY CHECK</span><h2>Stock watch</h2></div><a href="<?= e(url('reports/?tab=pantry')) ?>">Open pantry →</a></div><div class="dashboard-pantry-count"><strong><?= $stats['low_stock'] ?></strong><span><?= $stats['low_stock'] === 1 ? 'item needs' : 'items need' ?> attention</span></div><p class="dashboard-pantry-note"><?= $stats['low_stock'] ? 'Some pantry quantities have reached their reorder level.' : 'No low-stock items are currently recorded.' ?></p><div class="dashboard-pantry-extra"><span><?= $stats['products'] ?> active products</span><span><?= $stats['purchases'] ?> recorded purchases</span></div></section>
+<section class="dashboard-panel dashboard-stock-panel"><div class="dashboard-panel-heading"><div><span class="dashboard-eyebrow">PANTRY CHECK</span><h2>Stock status</h2></div><a href="<?= e(url('pantry/')) ?>">View pantry <span aria-hidden="true">→</span></a></div><div class="dashboard-pantry-count"><strong><?= $stats['low_stock'] ?></strong><span><?= $stats['low_stock'] === 1 ? 'item needs' : 'items need' ?> attention</span></div><p class="dashboard-pantry-note"><?= $stats['low_stock'] ? 'These items have reached their reorder level. Check your pantry before your next grocery trip.' : 'Your recorded pantry items are above their reorder levels.' ?></p></section>
 
 <section class="dashboard-panel dashboard-lists-panel"><div class="dashboard-panel-heading"><div><span class="dashboard-eyebrow">GROCERY ACTIVITY</span><h2>Recent grocery lists</h2></div><a href="<?= e(url('lists/')) ?>">All lists →</a></div>
 <?php if (!$lists): ?><div class="dashboard-panel-empty"><p>No grocery lists have been created<?= $isOwner ? ' for this household' : ' and assigned to you' ?> yet.</p><?php if ($isOwner): ?><a class="btn btn-primary btn-sm" href="<?= e(url('lists/')) ?>">Create a list</a><?php endif; ?></div>

@@ -386,8 +386,6 @@ try {
             ':unit_price'   => $line['unit_price'],
             ':subtotal'     => shop_cents_to_decimal($line['subtotal_cents']),
         ]);
-        $purchaseItemId = (int) $pdo->lastInsertId();
-
         /* STEP 5 (purchased half): grocery_list_items => purchased */
         $updateItem->execute([
             ':item_status'  => 'purchased',
@@ -428,54 +426,10 @@ try {
     }
 
     /* ---------------------------------------------------------------
-       STEP 6: INSERT the expense (links the money to household + budget)
+       STEP 6: Complete the grocery list.
+       Purchase header, purchase items, item statuses, and list status
+       are saved together as one multi-table transaction.
        --------------------------------------------------------------- */
-    $description = mb_substr('Purchase: ' . $listName . ' at ' . $storeName, 0, 255);
-
-    $stmt = $pdo->prepare(
-        "INSERT INTO expenses
-            (household_id, budget_id, purchase_id, recorded_by,
-             source, amount, expense_date, description)
-         VALUES
-            (:household_id, :budget_id, :purchase_id, :recorded_by,
-             'purchase', :amount, :expense_date, :description)"
-    );
-    $stmt->execute([
-        ':household_id' => $householdId,
-        ':budget_id'    => $budgetId,
-        ':purchase_id'  => $purchaseId,
-        ':recorded_by'  => $userId,
-        ':amount'       => shop_cents_to_decimal($totalCents),
-        ':expense_date' => $purchaseDate,
-        ':description'  => $description,
-    ]);
-
-    // Budget check (a WARNING only; it never blocks the purchase).
-    $stmt = $pdo->prepare(
-        'SELECT COALESCE(SUM(amount), 0)
-           FROM expenses
-          WHERE budget_id = :budget_id AND household_id = :household_id'
-    );
-    $stmt->execute([':budget_id' => $budgetId, ':household_id' => $householdId]);
-    $spentCents  = shop_to_cents($stmt->fetchColumn());
-    $budgetCents = shop_to_cents($budget['amount']);
-
-    if ($spentCents > $budgetCents) {
-        $warnings[] = 'Heads up: this purchase put the budget "' . $budget['budget_name']
-            . '" over its limit. Budget ' . shop_money($budgetCents)
-            . ', total spent ' . shop_money($spentCents)
-            . ' (over by ' . shop_money($spentCents - $budgetCents) . ').';
-    }
-    if ($purchaseDate < $budget['period_start'] || $purchaseDate > $budget['period_end']) {
-        $warnings[] = 'Note: the purchase date is outside the budget period ('
-            . format_date($budget['period_start']) . ' to ' . format_date($budget['period_end']) . ').';
-    }
-    if ($budget['status'] === 'closed') {
-        $warnings[] = 'Note: the budget "' . $budget['budget_name'] . '" is marked as closed.';
-    }
-
-    /* ---------------------------------------------------------------
-       STEP 9: Complete the grocery list
        The WHERE clause repeats the safety checks. Exactly one row must change.
        --------------------------------------------------------------- */
     $stmt = $pdo->prepare(
@@ -566,7 +520,7 @@ flash_success(
     'Purchase confirmed! ' . $purchasedCount . ' item' . ($purchasedCount === 1 ? '' : 's')
     . ' bought and ' . $skippedCount . ' skipped for "' . $listName . '" at ' . $storeName
     . '. Total spent: ' . shop_money($totalCents)
-    . '. The expense was recorded and the household pantry was updated.'
+    . '. The purchase was recorded successfully.'
 );
 
 foreach ($warnings as $warning) {

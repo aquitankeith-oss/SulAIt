@@ -170,6 +170,17 @@ require __DIR__ . '/../includes/header.php';
         </div>
     <?php endif; ?>
 
+    <?php if ($isOwner && $showCreateForm): ?>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var createModal = document.getElementById('createListModal');
+            if (createModal && window.bootstrap) {
+                window.bootstrap.Modal.getOrCreateInstance(createModal).show();
+            }
+        });
+    </script>
+    <?php endif; ?>
+
     <section class="lists-summary-grid mb-4" aria-label="Grocery list summary">
         <article class="lists-summary-card">
             <span class="lists-summary-label">Total lists</span>

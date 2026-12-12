@@ -107,7 +107,6 @@ $postedStatus = is_array($_POST['status'] ?? null) ? $_POST['status'] : [];
 $postedQty    = is_array($_POST['qty'] ?? null)    ? $_POST['qty']    : [];
 $postedPrice  = is_array($_POST['price'] ?? null)  ? $_POST['price']  : [];
 
-$warnings       = [];   // shown after success (for example, over budget)
 $totalCents     = 0;
 $purchasedCount = 0;
 $skippedCount   = 0;
@@ -470,7 +469,7 @@ flash_success(
     'Purchase confirmed! ' . $purchasedCount . ' item' . ($purchasedCount === 1 ? '' : 's')
     . ' bought and ' . $skippedCount . ' skipped for "' . $listName . '" at ' . $storeName
     . '. Total spent: ' . shop_money($totalCents)
-    . '. The expense was recorded and the household pantry was updated.'
+    . '. The transaction was saved successfully.'
 );
 
 // Post/Redirect/Get: refreshing the receipt page cannot re-submit the purchase.

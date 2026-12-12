@@ -54,7 +54,7 @@ $headerNavItem = function (string $key, string $path, string $label) use ($heade
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="<?= e(url('assets/css/style.css?v=20261211-dashboard-overview')) ?>" rel="stylesheet">
-    <link href="<?= e(url('assets/css/ui-refresh-v2.css?v=20261212-household-actions')) ?>" rel="stylesheet">
+    <link href="<?= e(url('assets/css/ui-refresh-v2.css?v=20261212-badges-sidebar')) ?>" rel="stylesheet">
 </head>
 <body class="d-flex flex-column min-vh-100<?= $headerUser !== null ? ' has-sidebar' : '' ?>">
 <?php if ($headerUser !== null): ?>

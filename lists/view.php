@@ -61,18 +61,6 @@ foreach ($items as $item) {
 }
 $remainingBudget = (float) $list['budget_amount'] - $estimatedTotal;
 
-// Pantry lookup for the already-have-it warning on each planned grocery item.
-$pantryLookupStmt = $pdo->prepare(
-    "SELECT product_id, quantity, storage_location, expiry_date
-       FROM pantry_items
-      WHERE household_id = :household_id"
-);
-$pantryLookupStmt->execute([':household_id' => $householdId]);
-$pantryByProduct = [];
-foreach ($pantryLookupStmt->fetchAll() as $pantryRow) {
-    $pantryByProduct[(int) $pantryRow['product_id']] = $pantryRow;
-}
-
 $products = [];
 $members = [];
 if ($isOwner && $list['status'] === 'draft') {
@@ -406,7 +394,6 @@ if ($isOwner && $isDraft) {
                 <?php foreach ($items as $item): ?>
                     <?php
                     $lineTotal = $item['estimated_price'] === null ? null : (float) $item['planned_qty'] * (float) $item['estimated_price'];
-                    $pantryMatch = $pantryByProduct[(int) $item['product_id']] ?? null;
                     $canEditItem = $isOwner && $isDraft && $item['item_status'] === 'pending';
                     ?>
                     <tr>
@@ -416,13 +403,6 @@ if ($isOwner && $isDraft) {
                                 <div class="list-detail-product-copy">
                                     <div class="list-detail-product-name"><?= e($item['product_name']) ?></div>
                                     <span class="list-detail-product-unit">Measured in <?= e($item['default_unit']) ?></span>
-                                    <?php if ($pantryMatch !== null): ?>
-                                        <div class="list-detail-pantry-note<?= (float) $pantryMatch['quantity'] > 0 ? ' has-stock' : ' no-stock' ?>">
-                                            <span aria-hidden="true"><?= (float) $pantryMatch['quantity'] > 0 ? '✓' : '!' ?></span>
-                                            <?= (float) $pantryMatch['quantity'] > 0
-                                                ? 'In pantry: ' . e(format_qty($pantryMatch['quantity'])) . ' ' . e($item['default_unit']) . ' · ' . e($pantryMatch['storage_location'])
-                                                : 'Pantry record exists · currently out of stock' ?>
-                                        </div>
                                     <?php endif; ?>
                                 </div>
                             </div>

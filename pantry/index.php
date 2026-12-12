@@ -66,26 +66,59 @@ require __DIR__ . '/../includes/header.php';
 
 
 
-        <section class="reports-panel mb-4">
-            <div class="reports-panel-heading">
-                <div><span class="reports-section-kicker">PANTRY MANAGEMENT</span><h2>Add a pantry item</h2><p>Start tracking a product by recording its current quantity and storage details.</p></div>
+        <section class="reports-panel mb-4 pantry-add-panel">
+            <div class="reports-panel-heading pantry-add-heading">
+                <div>
+                    <span class="reports-section-kicker">PANTRY MANAGEMENT</span>
+                    <h2>Manage your pantry</h2>
+                    <p>Add a product to your household stock whenever you bring groceries home.</p>
+                </div>
+                <?php if ($availableProducts): ?>
+                    <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#addPantryModal">
+                        <span aria-hidden="true">＋</span> Add to Pantry
+                    </button>
+                <?php endif; ?>
             </div>
             <?php if ($availableProducts): ?>
-                <form method="post" action="<?= e(url('pantry/process.php')) ?>" class="reports-pantry-form">
-                    <?= csrf_field() ?><input type="hidden" name="action" value="add">
-                    <div class="reports-pantry-form-grid">
-                        <div class="reports-form-field product-field"><label class="form-label" for="product_id">Product</label><select class="form-select" name="product_id" id="product_id" required><option value="">Select a product</option><?php foreach ($availableProducts as $product): ?><option value="<?= (int) $product['product_id'] ?>"><?= e($product['product_name'] . ' (' . $product['default_unit'] . ')') ?></option><?php endforeach; ?></select></div>
-                        <div class="reports-form-field"><label class="form-label" for="pantry_quantity">Quantity</label><input class="form-control" id="pantry_quantity" type="number" name="quantity" min="0" step="0.01" value="0" required></div>
-                        <div class="reports-form-field"><label class="form-label" for="pantry_storage">Storage location</label><select class="form-select" name="storage_location" id="pantry_storage"><option value="pantry">Pantry</option><option value="fridge">Fridge</option><option value="freezer">Freezer</option></select></div>
-                        <div class="reports-form-field"><label class="form-label" for="pantry_expiry">Expiration date</label><input class="form-control" id="pantry_expiry" type="date" name="expiry_date"></div>
-                        <div class="reports-form-field"><label class="form-label" for="pantry_reorder">Reorder level</label><input class="form-control" id="pantry_reorder" type="number" name="reorder_level" min="0" step="0.01" value="0" required></div>
-                    </div>
-                    <div class="reports-form-footer"><span>Each product can only have one pantry record per household.</span><button class="btn btn-primary" type="submit">＋ Add to pantry</button></div>
-                </form>
+                <div class="pantry-add-hint">You have <?= number_format(count($availableProducts)) ?> active product<?= count($availableProducts) === 1 ? '' : 's' ?> available to add.</div>
             <?php else: ?>
                 <div class="reports-inline-note">All active products are already in the pantry, or no active products exist. Visit the <a href="<?= e(url('products/')) ?>">Products</a> section to create or activate a product first.</div>
             <?php endif; ?>
         </section>
+
+        <?php if ($availableProducts): ?>
+            <div class="modal fade pantry-modal" id="addPantryModal" tabindex="-1" aria-labelledby="addPantryModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <div>
+                                <span class="reports-section-kicker">PANTRY MANAGEMENT</span>
+                                <h2 class="modal-title" id="addPantryModalLabel">Add to Pantry</h2>
+                                <p class="pantry-modal-description">Enter the quantity and storage details for this product.</p>
+                            </div>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <form method="post" action="<?= e(url('pantry/process.php')) ?>">
+                            <?= csrf_field() ?><input type="hidden" name="action" value="add">
+                            <div class="modal-body">
+                                <div class="reports-pantry-form-grid">
+                                    <div class="reports-form-field product-field"><label class="form-label" for="product_id">Product</label><select class="form-select" name="product_id" id="product_id" required><option value="">Select a product</option><?php foreach ($availableProducts as $product): ?><option value="<?= (int) $product['product_id'] ?>"><?= e($product['product_name'] . ' (' . $product['default_unit'] . ')') ?></option><?php endforeach; ?></select></div>
+                                    <div class="reports-form-field"><label class="form-label" for="pantry_quantity">Quantity</label><input class="form-control" id="pantry_quantity" type="number" name="quantity" min="0" step="0.01" value="0" required></div>
+                                    <div class="reports-form-field"><label class="form-label" for="pantry_storage">Storage location</label><select class="form-select" name="storage_location" id="pantry_storage"><option value="pantry">Pantry</option><option value="fridge">Fridge</option><option value="freezer">Freezer</option></select></div>
+                                    <div class="reports-form-field"><label class="form-label" for="pantry_expiry">Expiration date</label><input class="form-control" id="pantry_expiry" type="date" name="expiry_date"></div>
+                                    <div class="reports-form-field"><label class="form-label" for="pantry_reorder">Reorder level</label><input class="form-control" id="pantry_reorder" type="number" name="reorder_level" min="0" step="0.01" value="0" required></div>
+                                </div>
+                                <p class="pantry-modal-footnote">Each product can only have one pantry record per household.</p>
+                            </div>
+                            <div class="modal-footer">
+                                <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Cancel</button>
+                                <button class="btn btn-primary" type="submit">Add to Pantry</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        <?php endif; ?>
 
         <section class="reports-panel">
             <div class="reports-panel-heading">
@@ -115,26 +148,48 @@ require __DIR__ . '/../includes/header.php';
                                 <td data-label="Status"><?php if ((int) $item['is_low'] === 1): ?><span class="reports-stock-status is-low">Low stock</span><?php else: ?><span class="reports-stock-status is-good">In stock</span><?php endif; ?></td>
                                 <td data-label="Actions" class="reports-actions-cell">
                                     <div class="reports-pantry-actions">
-                                        <details class="reports-edit-details">
-                                            <summary class="btn btn-sm reports-edit-button">✎ Edit</summary>
-                                            <form method="post" action="<?= e(url('pantry/process.php')) ?>" class="reports-edit-form">
-                                                <?= csrf_field() ?><input type="hidden" name="action" value="update"><input type="hidden" name="pantry_id" value="<?= (int) $item['pantry_id'] ?>">
-                                                <label class="form-label">Quantity</label><input class="form-control mb-2" type="number" name="quantity" min="0" step="0.01" value="<?= e($item['quantity']) ?>" required>
-                                                <label class="form-label">Storage location</label><select class="form-select mb-2" name="storage_location"><?php foreach (['pantry', 'fridge', 'freezer'] as $loc): ?><option value="<?= e($loc) ?>" <?= selected_attr($item['storage_location'], $loc) ?>><?= e(ucfirst($loc)) ?></option><?php endforeach; ?></select>
-                                                <label class="form-label">Expiration date</label><input class="form-control mb-2" type="date" name="expiry_date" value="<?= e($item['expiry_date']) ?>">
-                                                <label class="form-label">Reorder level</label><input class="form-control mb-3" type="number" name="reorder_level" min="0" step="0.01" value="<?= e($item['reorder_level']) ?>" required>
-                                                <button class="btn btn-primary btn-sm w-100" type="submit">Save changes</button>
-                                            </form>
-                                        </details>
+                                        <button class="btn btn-sm reports-edit-button" type="button" data-bs-toggle="modal" data-bs-target="#editPantryModal<?= (int) $item['pantry_id'] ?>">✎ Edit</button>
                                         <?php if ($isOwner): ?>
-                                            <form method="post" action="<?= e(url('pantry/process.php')) ?>" onsubmit="return confirm('Remove this pantry item?');">
-                                                <?= csrf_field() ?><input type="hidden" name="action" value="remove"><input type="hidden" name="pantry_id" value="<?= (int) $item['pantry_id'] ?>">
-                                                <button class="btn btn-sm reports-remove-button" type="submit">Remove</button>
-                                            </form>
+                                            <button class="btn btn-sm reports-remove-button" type="button" data-bs-toggle="modal" data-bs-target="#removePantryModal<?= (int) $item['pantry_id'] ?>">Remove</button>
                                         <?php endif; ?>
                                     </div>
                                 </td>
                             </tr>
+                            <tr class="pantry-modal-host-row"><td colspan="7">
+                                <div class="modal fade pantry-modal" id="editPantryModal<?= (int) $item['pantry_id'] ?>" tabindex="-1" aria-labelledby="editPantryModalLabel<?= (int) $item['pantry_id'] ?>" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <div><span class="reports-section-kicker">UPDATE HOUSEHOLD STOCK</span><h2 class="modal-title" id="editPantryModalLabel<?= (int) $item['pantry_id'] ?>">Edit <?= e($item['product_name']) ?></h2><p class="pantry-modal-description">Update the current quantity and storage information.</p></div>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <form method="post" action="<?= e(url('pantry/process.php')) ?>">
+                                                <?= csrf_field() ?><input type="hidden" name="action" value="update"><input type="hidden" name="pantry_id" value="<?= (int) $item['pantry_id'] ?>">
+                                                <div class="modal-body">
+                                                    <div class="pantry-modal-fields">
+                                                        <div><label class="form-label">Quantity (<?= e($item['default_unit']) ?>)</label><input class="form-control" type="number" name="quantity" min="0" step="0.01" value="<?= e($item['quantity']) ?>" required></div>
+                                                        <div><label class="form-label">Storage location</label><select class="form-select" name="storage_location"><?php foreach (['pantry', 'fridge', 'freezer'] as $loc): ?><option value="<?= e($loc) ?>" <?= selected_attr($item['storage_location'], $loc) ?>><?= e(ucfirst($loc)) ?></option><?php endforeach; ?></select></div>
+                                                        <div><label class="form-label">Expiration date</label><input class="form-control" type="date" name="expiry_date" value="<?= e($item['expiry_date']) ?>"></div>
+                                                        <div><label class="form-label">Reorder level (<?= e($item['default_unit']) ?>)</label><input class="form-control" type="number" name="reorder_level" min="0" step="0.01" value="<?= e($item['reorder_level']) ?>" required></div>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer"><button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary" type="submit">Save changes</button></div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                                <?php if ($isOwner): ?>
+                                    <div class="modal fade pantry-modal pantry-remove-modal" id="removePantryModal<?= (int) $item['pantry_id'] ?>" tabindex="-1" aria-labelledby="removePantryModalLabel<?= (int) $item['pantry_id'] ?>" aria-hidden="true">
+                                        <div class="modal-dialog modal-dialog-centered modal-sm">
+                                            <div class="modal-content">
+                                                <div class="modal-header"><div><span class="reports-section-kicker">REMOVE STOCK ITEM</span><h2 class="modal-title" id="removePantryModalLabel<?= (int) $item['pantry_id'] ?>">Remove item?</h2></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+                                                <div class="modal-body"><p class="mb-0">Remove <strong><?= e($item['product_name']) ?></strong> from your pantry? This will delete its pantry record.</p></div>
+                                                <form method="post" action="<?= e(url('pantry/process.php')) ?>"><input type="hidden" name="action" value="remove"><input type="hidden" name="pantry_id" value="<?= (int) $item['pantry_id'] ?>"><?= csrf_field() ?><div class="modal-footer"><button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Cancel</button><button class="btn btn-danger" type="submit">Remove item</button></div></form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                <?php endif; ?>
+                            </td></tr>
                         <?php endforeach; ?></tbody>
                     </table>
                 </div>

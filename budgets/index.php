@@ -245,8 +245,8 @@ require __DIR__ . '/../includes/header.php';
                 <?php endif; ?>
             </div>
         <?php else: ?>
-            <div class="table-responsive budgets-table-wrap">
-                <table class="table align-middle budgets-table mb-0">
+            <div class="reports-table-wrap budgets-table-wrap">
+                <table class="table reports-table mb-0 budgets-table">
                     <thead>
                         <tr>
                             <th scope="col">Budget</th>
@@ -269,19 +269,19 @@ require __DIR__ . '/../includes/header.php';
                         $hasExpenses = (int) $budget['expense_count'] > 0;
                         ?>
                         <tr>
-                            <td>
+                            <td data-label="Budget">
                                 <div class="budgets-name-cell">
                                     <strong><?= e($budget['budget_name']) ?></strong>
                                     <small><?= e(ucfirst($budget['period_type'])) ?> budget</small>
                                 </div>
                             </td>
-                            <td>
+                            <td data-label="Period">
                                 <div class="budgets-date-cell">
                                     <strong><?= e(format_date($budget['period_start'])) ?></strong>
                                     <small>to <?= e(format_date($budget['period_end'])) ?></small>
                                 </div>
                             </td>
-                            <td class="budgets-spending-column">
+                            <td data-label="Spending progress" class="budgets-spending-column">
                                 <div class="budgets-spending-values">
                                     <strong><?= e(format_money($totalExpenses)) ?></strong>
                                     <span><?= number_format($spentPercent, 1) ?>% of <?= e(format_money($budgetAmount)) ?></span>
@@ -296,54 +296,29 @@ require __DIR__ . '/../includes/header.php';
                                     <small class="budgets-over-label">Spending limit exceeded</small>
                                 <?php endif; ?>
                             </td>
-                            <td>
+                            <td data-label="Remaining">
                                 <strong class="budgets-remaining<?= $remainingBudget < 0 ? ' is-negative' : '' ?>">
                                     <?= e(format_money($remainingBudget)) ?>
                                 </strong>
                                 <?php if ($remainingBudget < 0): ?><small class="budgets-over-label">Over budget</small><?php endif; ?>
                             </td>
-                            <td><?= status_badge($budget['status']) ?></td>
+                            <td data-label="Status"><?= status_badge($budget['status']) ?></td>
                             <?php if ($isOwner): ?>
-                            <td class="text-end budgets-actions-cell">
-                                <?php if (!$hasExpenses): ?>
-                                    <details class="budgets-edit-disclosure">
-                                        <summary class="btn btn-sm btn-outline-primary">Edit</summary>
-                                        <form method="post" action="<?= e(url('budgets/process.php')) ?>" class="budgets-edit-form">
-                                            <?= csrf_field() ?>
-                                            <input type="hidden" name="action" value="update">
-                                            <input type="hidden" name="budget_id" value="<?= e($budget['budget_id']) ?>">
-                                            <label class="form-label">Budget name</label>
-                                            <input class="form-control mb-2" name="budget_name" maxlength="100" value="<?= e($budget['budget_name']) ?>" required>
-                                            <label class="form-label">Period</label>
-                                            <select class="form-select mb-2" name="period_type" required>
-                                                <?php foreach (['weekly' => 'Weekly', 'monthly' => 'Monthly', 'custom' => 'Custom dates'] as $value => $label): ?>
-                                                    <option value="<?= e($value) ?>" <?= selected_attr($budget['period_type'], $value) ?>><?= e($label) ?></option>
-                                                <?php endforeach; ?>
-                                            </select>
-                                            <label class="form-label">Spending limit (₱)</label>
-                                            <input class="form-control mb-2" type="number" name="amount" min="0.01" max="99999999.99" step="0.01" value="<?= e($budget['amount']) ?>" required>
-                                            <label class="form-label">Start date</label>
-                                            <input class="form-control mb-2" type="date" name="period_start" value="<?= e($budget['period_start']) ?>" required>
-                                            <label class="form-label">End date</label>
-                                            <input class="form-control mb-2" type="date" name="period_end" value="<?= e($budget['period_end']) ?>" required>
-                                            <label class="form-label">Status</label>
-                                            <select class="form-select mb-3" name="status" required>
-                                                <option value="active" <?= selected_attr($budget['status'], 'active') ?>>Active</option>
-                                                <option value="closed" <?= selected_attr($budget['status'], 'closed') ?>>Closed</option>
-                                            </select>
-                                            <button class="btn btn-primary btn-sm w-100" type="submit">Save changes</button>
-                                        </form>
-                                    </details>
-                                <?php else: ?>
-                                    <span class="budgets-locked-label" title="Budgets with recorded expenses cannot be edited">Locked</span>
-                                <?php endif; ?>
-                                <form method="post" action="<?= e(url('budgets/process.php')) ?>" class="budgets-delete-form"
-                                      onsubmit="return confirm('Delete this budget? Budgets with expenses or grocery lists cannot be deleted.');">
-                                    <?= csrf_field() ?>
-                                    <input type="hidden" name="action" value="delete">
-                                    <input type="hidden" name="budget_id" value="<?= e($budget['budget_id']) ?>">
-                                    <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
-                                </form>
+                            <td data-label="Actions" class="text-end budgets-actions-cell">
+                                <div class="budgets-row-actions">
+                                    <?php if (!$hasExpenses): ?>
+                                        <button class="btn btn-sm reports-edit-button" type="button"
+                                                data-bs-toggle="modal" data-bs-target="#editBudgetModal<?= (int) $budget['budget_id'] ?>">
+                                            ✎ Edit
+                                        </button>
+                                    <?php else: ?>
+                                        <span class="budgets-locked-label" title="Budgets with recorded expenses cannot be edited">Locked</span>
+                                    <?php endif; ?>
+                                    <button class="btn btn-sm reports-remove-button" type="button"
+                                            data-bs-toggle="modal" data-bs-target="#deleteBudgetModal<?= (int) $budget['budget_id'] ?>">
+                                        Delete
+                                    </button>
+                                </div>
                             </td>
                             <?php endif; ?>
                         </tr>
@@ -351,6 +326,101 @@ require __DIR__ . '/../includes/header.php';
                     </tbody>
                 </table>
             </div>
+
+            <?php if ($isOwner): ?>
+                <?php foreach ($budgets as $budget): ?>
+                    <?php if ((int) $budget['expense_count'] === 0): ?>
+                        <div class="modal fade pantry-modal budgets-action-modal" id="editBudgetModal<?= (int) $budget['budget_id'] ?>"
+                             tabindex="-1" aria-labelledby="editBudgetModalLabel<?= (int) $budget['budget_id'] ?>" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <div>
+                                            <span class="reports-section-kicker">BUDGET MANAGEMENT</span>
+                                            <h2 class="modal-title" id="editBudgetModalLabel<?= (int) $budget['budget_id'] ?>">Edit budget</h2>
+                                            <p class="pantry-modal-description">Update the budget limit and coverage dates.</p>
+                                        </div>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <form method="post" action="<?= e(url('budgets/process.php')) ?>">
+                                        <?= csrf_field() ?>
+                                        <input type="hidden" name="action" value="update">
+                                        <input type="hidden" name="budget_id" value="<?= (int) $budget['budget_id'] ?>">
+                                        <div class="modal-body">
+                                            <div class="budgets-modal-fields">
+                                                <div class="budgets-modal-field">
+                                                    <label class="form-label" for="budget_name_<?= (int) $budget['budget_id'] ?>">Budget name</label>
+                                                    <input class="form-control" id="budget_name_<?= (int) $budget['budget_id'] ?>" name="budget_name"
+                                                           maxlength="100" value="<?= e($budget['budget_name']) ?>" required>
+                                                </div>
+                                                <div class="budgets-modal-field">
+                                                    <label class="form-label" for="period_type_<?= (int) $budget['budget_id'] ?>">Period</label>
+                                                    <select class="form-select" id="period_type_<?= (int) $budget['budget_id'] ?>" name="period_type" required>
+                                                        <?php foreach (['weekly' => 'Weekly', 'monthly' => 'Monthly', 'custom' => 'Custom dates'] as $value => $label): ?>
+                                                            <option value="<?= e($value) ?>" <?= selected_attr($budget['period_type'], $value) ?>><?= e($label) ?></option>
+                                                        <?php endforeach; ?>
+                                                    </select>
+                                                </div>
+                                                <div class="budgets-modal-field">
+                                                    <label class="form-label" for="budget_amount_<?= (int) $budget['budget_id'] ?>">Spending limit (₱)</label>
+                                                    <input class="form-control" id="budget_amount_<?= (int) $budget['budget_id'] ?>" type="number" name="amount"
+                                                           min="0.01" max="99999999.99" step="0.01" value="<?= e($budget['amount']) ?>" required>
+                                                </div>
+                                                <div class="budgets-modal-field">
+                                                    <label class="form-label" for="budget_status_<?= (int) $budget['budget_id'] ?>">Status</label>
+                                                    <select class="form-select" id="budget_status_<?= (int) $budget['budget_id'] ?>" name="status" required>
+                                                        <option value="active" <?= selected_attr($budget['status'], 'active') ?>>Active</option>
+                                                        <option value="closed" <?= selected_attr($budget['status'], 'closed') ?>>Closed</option>
+                                                    </select>
+                                                </div>
+                                                <div class="budgets-modal-field">
+                                                    <label class="form-label" for="budget_start_<?= (int) $budget['budget_id'] ?>">Start date</label>
+                                                    <input class="form-control" id="budget_start_<?= (int) $budget['budget_id'] ?>" type="date" name="period_start" value="<?= e($budget['period_start']) ?>" required>
+                                                </div>
+                                                <div class="budgets-modal-field">
+                                                    <label class="form-label" for="budget_end_<?= (int) $budget['budget_id'] ?>">End date</label>
+                                                    <input class="form-control" id="budget_end_<?= (int) $budget['budget_id'] ?>" type="date" name="period_end" value="<?= e($budget['period_end']) ?>" required>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Cancel</button>
+                                            <button class="btn btn-primary" type="submit">Save changes</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+
+                    <div class="modal fade pantry-modal pantry-remove-modal budgets-action-modal" id="deleteBudgetModal<?= (int) $budget['budget_id'] ?>"
+                         tabindex="-1" aria-labelledby="deleteBudgetModalLabel<?= (int) $budget['budget_id'] ?>" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered modal-sm">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <div>
+                                        <span class="reports-section-kicker">BUDGET MANAGEMENT</span>
+                                        <h2 class="modal-title" id="deleteBudgetModalLabel<?= (int) $budget['budget_id'] ?>">Delete budget?</h2>
+                                    </div>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <p class="mb-0">Are you sure you want to delete <strong><?= e($budget['budget_name']) ?></strong>? Budgets with recorded expenses or grocery lists cannot be deleted.</p>
+                                </div>
+                                <form method="post" action="<?= e(url('budgets/process.php')) ?>">
+                                    <?= csrf_field() ?>
+                                    <input type="hidden" name="action" value="delete">
+                                    <input type="hidden" name="budget_id" value="<?= (int) $budget['budget_id'] ?>">
+                                    <div class="modal-footer">
+                                        <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Cancel</button>
+                                        <button class="btn btn-danger" type="submit">Delete budget</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            <?php endif; ?>
             <div class="budgets-table-hint">
                 <span aria-hidden="true">ⓘ</span>
                 Remaining amount is calculated from the budget limit minus recorded expenses. Budgets with recorded expenses are locked from editing to protect purchase history.

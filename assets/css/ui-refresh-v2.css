@@ -1929,3 +1929,122 @@ details[open] > summary .household-settings-toggle::after { content: " −"; }
 .sidebar-nav::-webkit-scrollbar-thumb:hover {
     background: #314a3c;
 }
+
+
+/* ---------- Dashboard clarity refresh ---------- */
+/* Fewer competing cards; keep the key household figures easy to scan. */
+.dashboard-welcome {
+    align-items: center;
+    margin-bottom: 1rem;
+    padding: clamp(1.35rem, 2.6vw, 2rem);
+    border-radius: 24px;
+}
+.dashboard-welcome h1 {
+    margin: .35rem 0 .55rem;
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+    letter-spacing: -.045em;
+}
+.dashboard-welcome p { margin: 0; max-width: 620px; line-height: 1.65; }
+.dashboard-welcome-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .55rem .8rem;
+    font-size: .78rem;
+}
+.dashboard-household-switch {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    margin: 0 0 1.1rem;
+    padding: .7rem .9rem;
+    border: 1px solid #e5ebe2;
+    border-radius: 14px;
+    background: rgba(255,255,255,.82);
+}
+.dashboard-household-switch label {
+    flex: 0 0 auto;
+    color: #657368;
+    font-size: .75rem;
+    font-weight: 750;
+}
+.dashboard-household-switch .form-select {
+    flex: 1 1 220px;
+    max-width: 360px;
+    min-height: 40px;
+    padding-top: .45rem;
+    padding-bottom: .45rem;
+    font-size: .8rem;
+}
+.dashboard-household-switch .btn { min-height: 40px; padding: .45rem 1rem; font-size: .78rem; }
+.dashboard-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .8rem;
+    margin: 0 0 1rem;
+}
+.dashboard-summary .dashboard-stat-card {
+    gap: .28rem;
+    padding: 1rem 1.15rem;
+    border-radius: 17px;
+    box-shadow: 0 3px 12px rgba(24,48,31,.035);
+}
+.dashboard-summary .dashboard-stat-card > span {
+    color: #68766c;
+    font-size: .72rem;
+    font-weight: 750;
+}
+.dashboard-summary .dashboard-stat-card > strong {
+    color: #214b35;
+    font-size: clamp(1.35rem, 2vw, 1.75rem);
+    line-height: 1.2;
+}
+.dashboard-summary .dashboard-stat-card > small {
+    color: #89948a;
+    font-size: .68rem;
+}
+.dashboard-summary .dashboard-stat-spending { background: #edf5e8; border-color: #e0ead9; }
+.dashboard-summary .dashboard-stock-summary { background: #fff; }
+.dashboard-content-grid { gap: .85rem; }
+.dashboard-panel {
+    padding: 1.2rem;
+    border-radius: 18px;
+    box-shadow: 0 3px 14px rgba(24,48,31,.035);
+}
+.dashboard-panel-heading { align-items: center; margin-bottom: 1rem; }
+.dashboard-panel-heading h2 { font-size: 1.03rem; }
+.dashboard-panel-heading > a { font-size: .72rem; white-space: nowrap; }
+.dashboard-budget-title { align-items: center; }
+.dashboard-budget-numbers { margin-top: .95rem; }
+.dashboard-budget-numbers > div {
+    padding: .65rem .7rem;
+    border-radius: 12px;
+    background: #f7f9f5;
+}
+.dashboard-budget-numbers small { font-size: .65rem; }
+.dashboard-budget-numbers strong { font-size: .82rem; }
+.dashboard-stock-panel { background: #fbfcf9; }
+.dashboard-pantry-count strong { font-size: 2.2rem; }
+.dashboard-pantry-note { max-width: 430px; font-size: .74rem; }
+.dashboard-table td { padding-top: .7rem; padding-bottom: .7rem; }
+.dashboard-recent-row { padding: .65rem 0; }
+.dashboard-panel-empty {
+    padding: .85rem 0 .1rem;
+    color: #748176;
+    line-height: 1.6;
+}
+.dashboard-panel-empty p { max-width: 460px; }
+@media (max-width: 767.98px) {
+    .dashboard-summary { grid-template-columns: 1fr 1fr; }
+    .dashboard-summary .dashboard-stat-spending { grid-column: 1 / -1; }
+    .dashboard-household-switch { align-items: stretch; flex-wrap: wrap; }
+    .dashboard-household-switch label { width: 100%; }
+    .dashboard-household-switch .form-select { max-width: none; }
+}
+@media (max-width: 420px) {
+    .dashboard-summary { gap: .55rem; }
+    .dashboard-summary .dashboard-stat-card { padding: .85rem; }
+    .dashboard-summary .dashboard-stat-card > strong { font-size: 1.25rem; }
+    .dashboard-budget-numbers { grid-template-columns: 1fr 1fr; }
+    .dashboard-budget-numbers > div:last-child { grid-column: 1 / -1; }
+}

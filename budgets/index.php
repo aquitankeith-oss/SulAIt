@@ -427,8 +427,8 @@ require __DIR__ . '/../includes/header.php';
                 </form>
             </div>
         </div>
-<?php endif; ?>
     </div>
+<?php endif; ?>
 <?php if ($isOwner && $showCreateForm): ?>
 <script>
 document.addEventListener('DOMContentLoaded', function () {

@@ -373,13 +373,8 @@ try {
     }
 
     /* ---------------------------------------------------------------
-       STEP 6: Complete the grocery list. Purchase header, purchase
-       items, item statuses, and list status are committed together.
-       --------------------------------------------------------------- */
-
-    /* ---------------------------------------------------------------
-       STEP 6: Complete the grocery list
-       The WHERE clause repeats the safety checks. Exactly one row must change.
+       STEP 6: Complete the grocery list. The WHERE clause repeats the
+       safety checks and requires exactly one row to change.
        --------------------------------------------------------------- */
     $stmt = $pdo->prepare(
         "UPDATE grocery_lists

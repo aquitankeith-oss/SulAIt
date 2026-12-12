@@ -384,16 +384,18 @@ if ($isOwner && $isDraft) {
                 <?php endif; ?>
             </div>
         <?php else: ?>
-        <div class="table-responsive list-detail-table-wrap">
-            <table class="table align-middle list-detail-table mb-0">
-                <thead><tr>
-                    <th>Product</th>
-                    <th>Quantity</th>
-                    <th>Unit price</th>
-                    <th>Subtotal</th>
-                    <th>Priority</th>
-                    <?php if ($isOwner && $isDraft): ?><th class="text-end">Actions</th><?php endif; ?>
-                </tr></thead>
+        <div class="list-detail-table-wrap">
+            <table class="table list-detail-table mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col" class="list-detail-col-product">Product</th>
+                        <th scope="col">Quantity</th>
+                        <th scope="col">Unit price</th>
+                        <th scope="col">Subtotal</th>
+                        <th scope="col">Priority</th>
+                        <?php if ($isOwner && $isDraft): ?><th scope="col" class="text-end">Actions</th><?php endif; ?>
+                    </tr>
+                </thead>
                 <tbody>
                 <?php foreach ($items as $item): ?>
                     <?php
@@ -402,52 +404,85 @@ if ($isOwner && $isDraft) {
                     $canEditItem = $isOwner && $isDraft && $item['item_status'] === 'pending';
                     ?>
                     <tr>
-                        <td>
-                            <div class="list-detail-product-name"><?= e($item['product_name']) ?></div>
-                            <?php if ($pantryMatch !== null): ?>
-                                <div class="list-detail-pantry-note<?= (float) $pantryMatch['quantity'] > 0 ? ' has-stock' : ' no-stock' ?>">
-                                    <?= (float) $pantryMatch['quantity'] > 0
-                                        ? 'Pantry: ' . e(format_qty($pantryMatch['quantity'])) . ' ' . e($item['default_unit']) . ' · ' . e($pantryMatch['storage_location'])
-                                        : 'Pantry record exists · currently out of stock' ?>
+                        <td data-label="Product" class="list-detail-product-cell">
+                            <div class="list-detail-product-main">
+                                <span class="list-detail-product-marker" aria-hidden="true">▦</span>
+                                <div class="list-detail-product-copy">
+                                    <div class="list-detail-product-name"><?= e($item['product_name']) ?></div>
+                                    <span class="list-detail-product-unit">Measured in <?= e($item['default_unit']) ?></span>
+                                    <?php if ($pantryMatch !== null): ?>
+                                        <div class="list-detail-pantry-note<?= (float) $pantryMatch['quantity'] > 0 ? ' has-stock' : ' no-stock' ?>">
+                                            <span aria-hidden="true"><?= (float) $pantryMatch['quantity'] > 0 ? '✓' : '!' ?></span>
+                                            <?= (float) $pantryMatch['quantity'] > 0
+                                                ? 'In pantry: ' . e(format_qty($pantryMatch['quantity'])) . ' ' . e($item['default_unit']) . ' · ' . e($pantryMatch['storage_location'])
+                                                : 'Pantry record exists · currently out of stock' ?>
+                                        </div>
+                                    <?php endif; ?>
                                 </div>
+                            </div>
+                        </td>
+                        <td data-label="Quantity">
+                            <span class="list-detail-quantity"><?= e(format_qty($item['planned_qty'])) ?></span>
+                            <span class="list-detail-unit"><?= e($item['default_unit']) ?></span>
+                        </td>
+                        <td data-label="Unit price">
+                            <?php if ($item['estimated_price'] === null): ?>
+                                <span class="list-detail-price-missing">Not set</span>
+                            <?php else: ?>
+                                <span class="list-detail-money"><?= e(format_money($item['estimated_price'])) ?></span>
                             <?php endif; ?>
                         </td>
-                        <td><strong><?= e(format_qty($item['planned_qty'])) ?></strong> <span class="list-detail-unit"><?= e($item['default_unit']) ?></span></td>
-                        <td><?= e(format_money($item['estimated_price'])) ?></td>
-                        <td><strong><?= e(format_money($lineTotal)) ?></strong></td>
-                        <td><?= status_badge($item['priority']) ?></td>
+                        <td data-label="Subtotal">
+                            <?php if ($lineTotal === null): ?>
+                                <span class="list-detail-price-missing">—</span>
+                            <?php else: ?>
+                                <strong class="list-detail-subtotal"><?= e(format_money($lineTotal)) ?></strong>
+                            <?php endif; ?>
+                        </td>
+                        <td data-label="Priority">
+                            <span class="list-detail-priority-pill<?= $item['priority'] === 'essential' ? ' is-essential' : ' is-optional' ?>">
+                                <span aria-hidden="true"><?= $item['priority'] === 'essential' ? '●' : '○' ?></span>
+                                <?= e(ucfirst($item['priority'])) ?>
+                            </span>
+                        </td>
                         <?php if ($isOwner && $isDraft): ?>
-                        <td class="text-end">
+                        <td data-label="Actions" class="list-detail-actions-cell">
                             <?php if ($canEditItem): ?>
-                                <details class="list-detail-item-actions">
-                                    <summary class="btn btn-sm btn-outline-primary">Edit</summary>
-                                    <form method="post" action="<?= e(url('lists/process.php')) ?>" class="list-detail-edit-form">
+                                <div class="list-detail-actions">
+                                    <details class="list-detail-item-actions">
+                                        <summary class="btn btn-sm list-detail-edit-button">
+                                            <span aria-hidden="true">✎</span> Edit
+                                        </summary>
+                                        <form method="post" action="<?= e(url('lists/process.php')) ?>" class="list-detail-edit-form">
+                                            <?= csrf_field() ?>
+                                            <input type="hidden" name="action" value="update_item">
+                                            <input type="hidden" name="list_id" value="<?= e($listId) ?>">
+                                            <input type="hidden" name="list_item_id" value="<?= e($item['list_item_id']) ?>">
+                                            <label class="form-label">Planned quantity</label>
+                                            <input class="form-control form-control-sm mb-2" type="number" name="planned_qty"
+                                                   min="0.01" max="99999999.99" step="0.01" value="<?= e($item['planned_qty']) ?>" required>
+                                            <label class="form-label">Estimated unit price (₱)</label>
+                                            <input class="form-control form-control-sm mb-2" type="number" name="estimated_price"
+                                                   min="0" max="99999999.99" step="0.01" value="<?= e($item['estimated_price']) ?>" placeholder="No estimate">
+                                            <label class="form-label">Priority</label>
+                                            <select class="form-select form-select-sm mb-3" name="priority" required>
+                                                <option value="essential" <?= selected_attr($item['priority'], 'essential') ?>>Essential</option>
+                                                <option value="optional" <?= selected_attr($item['priority'], 'optional') ?>>Optional</option>
+                                            </select>
+                                            <button class="btn btn-primary btn-sm w-100" type="submit">Save changes</button>
+                                        </form>
+                                    </details>
+                                    <form method="post" action="<?= e(url('lists/process.php')) ?>" class="list-detail-delete-item"
+                                          onsubmit="return confirm('Remove this item from the grocery list?');">
                                         <?= csrf_field() ?>
-                                        <input type="hidden" name="action" value="update_item">
+                                        <input type="hidden" name="action" value="delete_item">
                                         <input type="hidden" name="list_id" value="<?= e($listId) ?>">
                                         <input type="hidden" name="list_item_id" value="<?= e($item['list_item_id']) ?>">
-                                        <label class="form-label">Planned quantity</label>
-                                        <input class="form-control form-control-sm mb-2" type="number" name="planned_qty"
-                                               min="0.01" max="99999999.99" step="0.01" value="<?= e($item['planned_qty']) ?>" required>
-                                        <label class="form-label">Estimated unit price (₱)</label>
-                                        <input class="form-control form-control-sm mb-2" type="number" name="estimated_price"
-                                               min="0" max="99999999.99" step="0.01" value="<?= e($item['estimated_price']) ?>" placeholder="No estimate">
-                                        <label class="form-label">Priority</label>
-                                        <select class="form-select form-select-sm mb-3" name="priority" required>
-                                            <option value="essential" <?= selected_attr($item['priority'], 'essential') ?>>Essential</option>
-                                            <option value="optional" <?= selected_attr($item['priority'], 'optional') ?>>Optional</option>
-                                        </select>
-                                        <button class="btn btn-primary btn-sm w-100" type="submit">Save changes</button>
+                                        <button class="btn btn-sm list-detail-remove-button" type="submit">
+                                            <span aria-hidden="true">×</span> Remove
+                                        </button>
                                     </form>
-                                </details>
-                                <form method="post" action="<?= e(url('lists/process.php')) ?>" class="list-detail-delete-item"
-                                      onsubmit="return confirm('Remove this item from the grocery list?');">
-                                    <?= csrf_field() ?>
-                                    <input type="hidden" name="action" value="delete_item">
-                                    <input type="hidden" name="list_id" value="<?= e($listId) ?>">
-                                    <input type="hidden" name="list_item_id" value="<?= e($item['list_item_id']) ?>">
-                                    <button class="btn btn-sm btn-outline-danger" type="submit">Remove</button>
-                                </form>
+                                </div>
                             <?php else: ?>
                                 <span class="list-detail-readonly">Locked</span>
                             <?php endif; ?>
@@ -458,8 +493,8 @@ if ($isOwner && $isDraft) {
                 </tbody>
                 <tfoot>
                     <tr>
-                        <td colspan="3" class="text-end">Estimated grocery total</td>
-                        <td><strong><?= e(format_money($estimatedTotal)) ?></strong></td>
+                        <td colspan="3" class="list-detail-total-label">Estimated grocery total</td>
+                        <td data-label="Total"><strong class="list-detail-subtotal"><?= e(format_money($estimatedTotal)) ?></strong></td>
                         <?php if ($isOwner && $isDraft): ?><td colspan="2"></td><?php else: ?><td></td><?php endif; ?>
                     </tr>
                 </tfoot>

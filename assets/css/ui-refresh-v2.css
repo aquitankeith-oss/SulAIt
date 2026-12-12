@@ -1477,3 +1477,39 @@ details[open] > summary .household-settings-toggle::after { content: " −"; }
         box-shadow: 0 4px 14px rgba(24,48,31,.045);
     }
 }
+
+
+/* ---------- Budget table actions and pantry-style modals ---------- */
+.budgets-table-wrap { overflow-x: auto; border: 1px solid var(--sulait-table-border); }
+.budgets-table { min-width: 850px; }
+.budgets-table thead th { padding: .85rem .9rem; }
+.budgets-table tbody td { padding: .9rem; }
+.budgets-row-actions { display: inline-flex; align-items: center; justify-content: flex-end; gap: .4rem; }
+.budgets-row-actions .btn { white-space: nowrap; }
+.budgets-action-modal { z-index: 1090; }
+.budgets-action-modal .modal-dialog { max-width: 560px; }
+.budgets-modal-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; }
+.budgets-modal-field { min-width: 0; }
+.budgets-modal-field .form-label { display: block; margin-bottom: .4rem; color: #536257; font-size: .7rem; font-weight: 800; }
+.budgets-modal-field .form-control, .budgets-modal-field .form-select { min-height: 44px; border-color: #e1e9df; border-radius: 11px; font-size: .78rem; }
+.budgets-action-modal .modal-footer { gap: .5rem; }
+.budgets-action-modal .modal-footer .btn { min-width: 110px; }
+@media (max-width: 767.98px) {
+    .budgets-table-wrap { overflow: visible; border: 0; border-radius: 0; background: transparent; }
+    .budgets-table { display: block; min-width: 0; }
+    .budgets-table thead { display: none; }
+    .budgets-table tbody { display: grid; gap: .75rem; }
+    .budgets-table tbody tr { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .1rem .8rem; padding: .75rem; border: 1px solid var(--sulait-table-border); border-radius: 14px; background: #fff; box-shadow: 0 4px 14px rgba(24,48,31,.045); }
+    .budgets-table tbody td { display: flex; align-items: center; justify-content: space-between; gap: .6rem; min-width: 0; padding: .58rem .25rem; border: 0; background: transparent; text-align: right; overflow-wrap: anywhere; }
+    .budgets-table tbody td::before { content: attr(data-label); flex: 0 0 auto; color: #89948c; font-size: .61rem; font-weight: 850; letter-spacing: .03em; text-align: left; text-transform: uppercase; }
+    .budgets-table tbody td:first-child { grid-column: 1 / -1; border-bottom: 1px solid #edf1eb; }
+    .budgets-table tbody td.budgets-actions-cell { grid-column: 1 / -1; border-top: 1px solid #edf1eb; }
+    .budgets-row-actions { flex-wrap: wrap; }
+}
+@media (max-width: 575.98px) {
+    .budgets-modal-fields { grid-template-columns: 1fr; }
+    .budgets-action-modal .modal-dialog { margin: .5rem auto; padding: .35rem; }
+    .budgets-action-modal .modal-header, .budgets-action-modal .modal-body { padding-right: 1rem; padding-left: 1rem; }
+    .budgets-action-modal .modal-footer { align-items: stretch; flex-direction: column-reverse; padding-right: 1rem; padding-left: 1rem; }
+    .budgets-action-modal .modal-footer .btn { width: 100%; }
+}

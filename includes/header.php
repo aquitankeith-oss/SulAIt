@@ -111,7 +111,7 @@ $headerNavItem = function (string $key, string $path, string $label) use ($heade
             <span class="sidebar-avatar" aria-hidden="true"><?= e(strtoupper(substr($headerUser['full_name'], 0, 1))) ?></span>
             <span class="sidebar-user-copy"><strong><?= e($headerUser['full_name']) ?></strong><small><?= e($headerUser['email']) ?></small></span>
         </div>
-        <form method="post" action="<?= e(url('logout.php')) ?>">
+        <form method="post" action="<?= e(url('logout.php')) ?>" data-confirm="Are you sure you want to log out?">
             <?= csrf_field() ?>
             <button type="submit" class="sidebar-logout"><span aria-hidden="true">↪</span> <span>Log out</span></button>
         </form>

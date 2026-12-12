@@ -1,7 +1,7 @@
 <?php
 /**
  * SulAIt! - lists/index.php
- * Phase 9: Grocery List Management
+ * Grocery list overview and household list management.
  */
 require_once __DIR__ . '/../includes/bootstrap.php';
 require_login();
@@ -58,100 +58,227 @@ try {
     $stmt = $pdo->prepare($sql);
     $stmt->execute($params);
     $lists = $stmt->fetchAll();
-
 } catch (PDOException $ex) {
     log_exception($ex, 'load grocery lists');
     flash_error('Grocery lists could not be loaded.');
 }
 
+$totalLists = count($lists);
+$draftLists = 0;
+$readyLists = 0;
+$completedLists = 0;
+$totalEstimated = 0.0;
+
+foreach ($lists as $list) {
+    if ($list['status'] === 'draft') {
+        $draftLists++;
+    } elseif ($list['status'] === 'ready') {
+        $readyLists++;
+    } elseif ($list['status'] === 'completed') {
+        $completedLists++;
+    }
+    $totalEstimated += (float) $list['estimated_total'];
+}
+
+$showCreateForm = old('list_name') !== '';
 $pageTitle = 'Grocery Lists';
 $activeNav = 'lists';
 require __DIR__ . '/../includes/header.php';
 ?>
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-    <div>
-        <h1 class="page-title mb-1">Grocery Lists</h1>
-        <p class="text-muted mb-0">Plan household groceries and keep spending within budget.</p>
-    </div>
-    <?= status_badge((string) $household['role']) ?>
-</div>
+<div class="lists-page">
+    <section class="lists-hero mb-4">
+        <div class="lists-hero-copy">
+            <span class="lists-eyebrow">HOUSEHOLD SHOPPING</span>
+            <h1 class="page-title mb-2"><?= $isOwner ? 'Grocery lists' : 'Your shopping lists' ?></h1>
+            <p class="mb-0"><?= $isOwner
+                ? 'Organize upcoming grocery trips, keep estimated costs visible, and assign a household shopper.'
+                : 'See the grocery trips assigned to you, review the items, and get ready to shop.' ?></p>
+        </div>
+        <div class="lists-hero-side">
+            <?= status_badge((string) $household['role']) ?>
+            <?php if ($isOwner): ?>
+                <button class="btn lists-create-button" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#createListPanel"
+                        aria-expanded="<?= $showCreateForm ? 'true' : 'false' ?>"
+                        aria-controls="createListPanel">
+                    <span aria-hidden="true">＋</span> Create grocery list
+                </button>
+            <?php endif; ?>
+        </div>
+    </section>
 
-<?php if ($isOwner): ?>
-<div class="card list-create-card mb-4">
-    <div class="card-body p-4">
-        <div class="auth-kicker">Plan your next trip</div><h2 class="h5">Create a Grocery List</h2>
-        <p class="text-muted small">Choose an active household budget. You can add products and assign a shopper after creating the list.</p>
-
-        <?php if (empty($budgets)): ?>
-            <div class="alert alert-warning mb-0">Create an active household budget before creating a grocery list.</div>
-        <?php else: ?>
-        <form method="post" action="<?= e(url('lists/process.php')) ?>">
-            <?= csrf_field() ?>
-            <input type="hidden" name="action" value="create_list">
-            <div class="row g-3">
-                <div class="col-md-6">
-                    <label for="list_name" class="form-label">List Name</label>
-                    <input class="form-control" type="text" id="list_name" name="list_name"
-                           maxlength="100" value="<?= e(old('list_name')) ?>"
-                           placeholder="e.g. Weekly Grocery Shopping" required>
+    <?php if ($isOwner): ?>
+    <section class="collapse<?= $showCreateForm ? ' show' : '' ?> mb-4" id="createListPanel">
+        <div class="lists-form-card">
+            <div class="lists-section-heading">
+                <div>
+                    <span class="lists-eyebrow">PLAN A SHOPPING TRIP</span>
+                    <h2>Create a grocery list</h2>
+                    <p>Give the list a name and connect it to a household budget. You can add products and assign a shopper next.</p>
                 </div>
-                <div class="col-md-6">
-                    <label for="budget_id" class="form-label">Household Budget</label>
-                    <select class="form-select" id="budget_id" name="budget_id" required>
-                        <option value="">Select a budget</option>
-                        <?php foreach ($budgets as $budget): ?>
-                            <option value="<?= e($budget['budget_id']) ?>"
-                                <?= selected_attr(old('budget_id'), $budget['budget_id']) ?>>
-                                <?= e($budget['budget_name']) ?> — <?= e(format_money($budget['amount'])) ?> (<?= e(ucfirst($budget['status'])) ?>)
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
+                <button type="button" class="btn-close" data-bs-toggle="collapse"
+                        data-bs-target="#createListPanel" aria-label="Close create grocery list form"></button>
             </div>
-            <button class="btn btn-primary mt-3" type="submit">Create Grocery List</button>
-        </form>
-        <?php endif; ?>
-    </div>
-</div>
-<?php else: ?>
-<div class="alert alert-info mb-4">
-    These are the grocery lists assigned to you. You can open a ready list to review its items.
-</div>
-<?php endif; ?>
 
-<div class="card">
-    <div class="card-body p-4">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h2 class="h5 mb-0"><?= $isOwner ? 'Household Lists' : 'Lists Assigned to Me' ?></h2>
-            <span class="text-muted small"><?= count($lists) ?> list<?= count($lists) === 1 ? '' : 's' ?></span>
+            <?php if (empty($budgets)): ?>
+                <div class="lists-inline-notice">
+                    <strong>No household budgets found.</strong>
+                    <span>Create a household budget first, then return here to start a grocery list.</span>
+                    <a href="<?= e(url('budgets/')) ?>" class="btn btn-sm btn-outline-primary">Go to budgets</a>
+                </div>
+            <?php else: ?>
+            <form method="post" action="<?= e(url('lists/process.php')) ?>">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="create_list">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="list_name" class="form-label">List name</label>
+                        <input class="form-control" type="text" id="list_name" name="list_name"
+                               maxlength="100" value="<?= e(old('list_name')) ?>"
+                               placeholder="e.g. Weekly grocery shopping" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="budget_id" class="form-label">Household budget</label>
+                        <select class="form-select" id="budget_id" name="budget_id" required>
+                            <option value="">Select a budget</option>
+                            <?php foreach ($budgets as $budget): ?>
+                                <option value="<?= e($budget['budget_id']) ?>"
+                                    <?= selected_attr(old('budget_id'), $budget['budget_id']) ?>>
+                                    <?= e($budget['budget_name']) ?> — <?= e(format_money($budget['amount'])) ?> (<?= e(ucfirst($budget['status'])) ?>)
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                </div>
+                <div class="lists-form-footer">
+                    <p class="mb-0">You can add products and assign a shopper after the list is created.</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#createListPanel">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Create list</button>
+                    </div>
+                </div>
+            </form>
+            <?php endif; ?>
+        </div>
+    </section>
+    <?php else: ?>
+        <div class="lists-member-note mb-4">
+            <span class="lists-note-icon" aria-hidden="true">i</span>
+            <p class="mb-0"><strong>Lists assigned to you.</strong> Open a ready list to review its items and continue with your shopping task.</p>
+        </div>
+    <?php endif; ?>
+
+    <section class="lists-summary-grid mb-4" aria-label="Grocery list summary">
+        <article class="lists-summary-card">
+            <span class="lists-summary-label">Total lists</span>
+            <strong><?= number_format($totalLists) ?></strong>
+            <small><?= $isOwner ? 'Across this household' : 'Assigned to your account' ?></small>
+        </article>
+        <article class="lists-summary-card">
+            <span class="lists-summary-label">Draft lists</span>
+            <strong><?= number_format($draftLists) ?></strong>
+            <small>Still being prepared</small>
+        </article>
+        <article class="lists-summary-card">
+            <span class="lists-summary-label">Ready to shop</span>
+            <strong><?= number_format($readyLists) ?></strong>
+            <small>Ready for the shopping trip</small>
+        </article>
+        <article class="lists-summary-card">
+            <span class="lists-summary-label">Estimated total</span>
+            <strong><?= e(format_money($totalEstimated)) ?></strong>
+            <small>Based on item price estimates</small>
+        </article>
+    </section>
+
+    <section class="lists-board-card">
+        <div class="lists-board-heading">
+            <div>
+                <span class="lists-eyebrow">YOUR SHOPPING WORKSPACE</span>
+                <h2><?= $isOwner ? 'Household lists' : 'Lists assigned to me' ?></h2>
+                <p class="mb-0"><?= $isOwner
+                    ? 'Open a list to add items, assign a shopper, or review its progress.'
+                    : 'Choose a list to check its items and shopping details.' ?></p>
+            </div>
+            <span class="lists-count"><?= number_format($totalLists) ?> <?= $totalLists === 1 ? 'list' : 'lists' ?></span>
         </div>
 
         <?php if (!$lists): ?>
-            <div class="list-empty"><div class="list-empty-mark" aria-hidden="true">+</div><h3 class="h6">No grocery lists yet</h3>
-                <p class="text-muted mb-0"><?= $isOwner ? 'Create your first grocery list above.' : 'Your Household Owner has not assigned a list to you yet.' ?></p>
+            <div class="lists-empty-state">
+                <span class="lists-empty-icon" aria-hidden="true">☷</span>
+                <h3><?= $isOwner ? 'Start your first grocery list' : 'No lists assigned yet' ?></h3>
+                <p><?= $isOwner
+                    ? 'Create a list for your next grocery trip. Add products and estimated prices to keep the plan organized.'
+                    : 'When your Household Owner assigns a grocery list to you, it will appear here.' ?></p>
+                <?php if ($isOwner && !empty($budgets)): ?>
+                    <button class="btn btn-primary" type="button" data-bs-toggle="collapse"
+                            data-bs-target="#createListPanel" aria-controls="createListPanel">
+                        Create your first list
+                    </button>
+                <?php elseif ($isOwner): ?>
+                    <a href="<?= e(url('budgets/')) ?>" class="btn btn-primary">Create a budget first</a>
+                <?php endif; ?>
             </div>
         <?php else: ?>
-        <div class="list-grid">
-            <?php foreach ($lists as $list): ?>
-                <article class="grocery-list-card">
-                    <div class="list-card-body">
-                        <div class="list-card-top">
-                            <div><h3 class="list-card-title"><?= e($list['list_name']) ?></h3><div class="small text-muted mt-1"><?= e($list['budget_name']) ?></div></div>
-                            <?= status_badge($list['status']) ?>
+            <div class="lists-grid">
+                <?php foreach ($lists as $list): ?>
+                    <?php
+                    $estimated = (float) $list['estimated_total'];
+                    $budgetLimit = (float) $list['budget_amount'];
+                    $estimatePercent = $budgetLimit > 0 ? min(100, max(0, ($estimated / $budgetLimit) * 100)) : 0;
+                    $isOverEstimate = $estimated > $budgetLimit && $budgetLimit > 0;
+                    $listStatus = (string) $list['status'];
+                    $statusLabel = ucwords(str_replace('_', ' ', $listStatus));
+                    ?>
+                    <article class="lists-item-card<?= $isOverEstimate ? ' is-over-estimate' : '' ?>">
+                        <div class="lists-item-top">
+                            <div class="lists-item-icon" aria-hidden="true">☷</div>
+                            <?= status_badge($listStatus) ?>
                         </div>
-                        <div class="list-card-budget"><span class="small text-muted">Estimated grocery total</span><strong><?= e(format_money($list['estimated_total'])) ?></strong><span class="small text-muted">Budget limit: <?= e(format_money($list['budget_amount'])) ?></span></div>
-                        <div class="list-card-meta">
-                            <div>Items<strong><?= e((string) $list['item_count']) ?></strong></div>
-                            <div>Shopper<strong><?= e($list['shopper_name'] ?? 'Not assigned') ?></strong></div>
+                        <h3 class="lists-item-title"><?= e($list['list_name']) ?></h3>
+                        <p class="lists-item-budget"><?= e($list['budget_name']) ?></p>
+
+                        <div class="lists-estimate-block">
+                            <div class="lists-estimate-top">
+                                <span>Estimated grocery total</span>
+                                <strong><?= e(format_money($estimated)) ?></strong>
+                            </div>
+                            <div class="progress lists-estimate-progress" role="progressbar"
+                                 aria-label="<?= e($list['list_name']) ?> estimated cost compared with budget"
+                                 aria-valuenow="<?= (int) round($estimatePercent) ?>" aria-valuemin="0" aria-valuemax="100">
+                                <div class="progress-bar<?= $isOverEstimate ? ' bg-danger' : '' ?>"
+                                     style="width: <?= e((string) $estimatePercent) ?>%"></div>
+                            </div>
+                            <small><?= $isOverEstimate ? 'Estimate is above the budget limit' : 'Budget limit: ' . e(format_money($budgetLimit)) ?></small>
                         </div>
-                        <div class="list-card-actions"><a class="btn btn-sm btn-outline-primary" href="<?= e(url('lists/view.php?id=' . (int) $list['list_id'])) ?>">View list</a></div>
-                    </div>
-                </article>
-            <?php endforeach; ?>
-        </div>
+
+                        <div class="lists-item-details">
+                            <div>
+                                <span>Items</span>
+                                <strong><?= number_format((int) $list['item_count']) ?></strong>
+                            </div>
+                            <div>
+                                <span>Shopper</span>
+                                <strong><?= e($list['shopper_name'] ?? 'Not assigned') ?></strong>
+                            </div>
+                            <div>
+                                <span>Created</span>
+                                <strong><?= e(format_date(substr((string) $list['created_at'], 0, 10))) ?></strong>
+                            </div>
+                        </div>
+
+                        <div class="lists-item-footer">
+                            <span class="lists-item-status-copy"><?= e($statusLabel) ?></span>
+                            <a class="btn btn-sm btn-primary" href="<?= e(url('lists/view.php?id=' . (int) $list['list_id'])) ?>">
+                                <?= $isOwner ? 'Manage list' : 'Open list' ?> <span aria-hidden="true">→</span>
+                            </a>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
+            </div>
         <?php endif; ?>
-    </div>
+    </section>
 </div>
 
 <?php require __DIR__ . '/../includes/footer.php'; ?>

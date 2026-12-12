@@ -1873,34 +1873,40 @@ details[open] > summary .household-settings-toggle::after { content: " −"; }
     opacity: .72;
 }
 .badge.text-bg-success, .badge.bg-success {
-    color: #246443 !important;
-    background: #e8f5ec !important;
-    border-color: #cfe8d7 !important;
+    color: #fff !important;
+    background: #218653 !important;
+    border-color: #176d41 !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 2px 5px rgba(33,134,83,.16);
 }
 .badge.text-bg-primary, .badge.bg-primary {
-    color: #315f91 !important;
-    background: #eaf2fc !important;
-    border-color: #d2e2f7 !important;
+    color: #fff !important;
+    background: #3478c8 !important;
+    border-color: #2864ad !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 2px 5px rgba(52,120,200,.16);
 }
 .badge.text-bg-info, .badge.bg-info {
-    color: #286a72 !important;
-    background: #e7f5f5 !important;
-    border-color: #cce9e8 !important;
+    color: #fff !important;
+    background: #168b9a !important;
+    border-color: #117584 !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 2px 5px rgba(22,139,154,.16);
 }
 .badge.text-bg-warning, .badge.bg-warning {
-    color: #8a5a1f !important;
-    background: #fff4df !important;
-    border-color: #f3dfb9 !important;
+    color: #573600 !important;
+    background: #ffd166 !important;
+    border-color: #e7b94e !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 2px 5px rgba(180,126,24,.14);
 }
 .badge.text-bg-danger, .badge.bg-danger {
-    color: #a04440 !important;
-    background: #fff0ee !important;
-    border-color: #f1d5d1 !important;
+    color: #fff !important;
+    background: #d94b4b !important;
+    border-color: #bd3737 !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 2px 5px rgba(217,75,75,.16);
 }
 .badge.text-bg-secondary, .badge.bg-secondary {
-    color: #647168 !important;
-    background: #eff2ef !important;
-    border-color: #dfe6e0 !important;
+    color: #fff !important;
+    background: #687782 !important;
+    border-color: #56646e !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 2px 5px rgba(80,96,108,.14);
 }
 
 /* ---------- Dark, low-visibility navigation scrollbar ---------- */

@@ -1797,3 +1797,47 @@ details[open] > summary .household-settings-toggle::after { content: " −"; }
     .household-member-email { text-align: right; }
     .household-joined-date { white-space: normal; text-align: right; }
 }
+
+
+/* Keep household actions anchored to the right without overflowing at zoomed layouts. */
+.households-hero {
+    flex-wrap: wrap;
+}
+.households-hero-copy {
+    flex: 1 1 320px;
+    min-width: 0;
+}
+.households-page .household-page-actions {
+    display: flex;
+    flex: 0 1 220px;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: .65rem;
+    width: 220px;
+    max-width: 100%;
+    margin-left: auto;
+}
+.households-page .household-page-actions .btn {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: .7rem .85rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+@media (max-width: 767.98px) {
+    .households-page .household-page-actions {
+        align-self: flex-end;
+        flex: 0 1 220px;
+        width: 220px;
+        max-width: 100%;
+        margin-left: auto;
+    }
+}
+@media (max-width: 380px) {
+    .households-page .household-page-actions {
+        width: 100%;
+        flex-basis: 100%;
+    }
+}

@@ -1,7 +1,7 @@
 <?php
 /**
  * SulAIt! - reports/index.php
- * Phase 14: Household reports and pantry inventory.
+ * Household purchase, expense, budget, and price reports.
  */
 require_once __DIR__ . '/../includes/bootstrap.php';
 require_login();
@@ -107,7 +107,6 @@ $purchaseActualTotal = 0.0;
 foreach ($purchases as $purchaseSummary) {
     $purchaseActualTotal += (float) $purchaseSummary['total_amount'];
 }
-$trackedPantryCount = count($pantryItems);
 $reportTabs = [
     'purchases' => ['label' => 'Purchases', 'icon' => '↗'],
     'expenses' => ['label' => 'Expenses', 'icon' => '₱'],
@@ -157,9 +156,6 @@ $reportTabs = [
                <?= $tab === $tabKey ? 'aria-current="page"' : '' ?>>
                 <span aria-hidden="true"><?= e($tabInfo['icon']) ?></span>
                 <?= e($tabInfo['label']) ?>
-                <?php if ($tabKey === 'pantry' && $lowStockCount > 0): ?>
-                    <span class="reports-tab-count"><?= number_format($lowStockCount) ?></span>
-                <?php endif; ?>
             </a>
         <?php endforeach; ?>
     </nav>

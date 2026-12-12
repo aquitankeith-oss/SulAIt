@@ -62,40 +62,47 @@ $budgetStmt = $pdo->prepare(
 $budgetStmt->execute([':household_id' => $householdId]);
 $budgets = $budgetStmt->fetchAll();
 
-$priceStmt = $pdo->prepare(
-    "SELECT ph.price_id, ph.product_id, pr.product_name, pr.default_unit,
-            ph.store_name, ph.store_type, ph.unit_price, ph.recorded_at,
-            stats.lowest_price, stats.highest_price, stats.average_price,
-            previous.previous_price
-       FROM price_history ph
-       JOIN products pr ON pr.product_id = ph.product_id AND pr.household_id = :household_id_product
-       JOIN (
-            SELECT product_id, MIN(unit_price) AS lowest_price,
-                   MAX(unit_price) AS highest_price, AVG(unit_price) AS average_price
-              FROM price_history GROUP BY product_id
-       ) stats ON stats.product_id = ph.product_id
-       LEFT JOIN (
-            SELECT newer.price_id, older.unit_price AS previous_price
-              FROM price_history newer
-              LEFT JOIN price_history older
-                ON older.product_id = newer.product_id
-               AND (older.recorded_at < newer.recorded_at
-                    OR (older.recorded_at = newer.recorded_at AND older.price_id < newer.price_id))
-               AND NOT EXISTS (
-                    SELECT 1 FROM price_history between_rows
-                     WHERE between_rows.product_id = newer.product_id
-                       AND (between_rows.recorded_at < newer.recorded_at
-                            OR (between_rows.recorded_at = newer.recorded_at AND between_rows.price_id < newer.price_id))
-                       AND (between_rows.recorded_at > older.recorded_at
-                            OR (between_rows.recorded_at = older.recorded_at AND between_rows.price_id > older.price_id))
-               )
-             WHERE older.price_id IS NOT NULL
-       ) previous ON previous.price_id = ph.price_id
-      WHERE pr.household_id = :household_id_filter
-      ORDER BY ph.recorded_at DESC, ph.price_id DESC"
-);
-$priceStmt->execute([':household_id_product' => $householdId, ':household_id_filter' => $householdId]);
-$prices = $priceStmt->fetchAll();
+$prices = [];
+if ($tab === 'prices') {
+    $priceStmt = $pdo->prepare(
+        "SELECT ph.price_id, ph.product_id, pr.product_name, pr.default_unit,
+                ph.store_name, ph.store_type, ph.unit_price, ph.recorded_at,
+                stats.lowest_price, stats.highest_price, stats.average_price,
+                (
+                    SELECT older.unit_price
+                      FROM price_history older
+                     WHERE older.product_id = ph.product_id
+                       AND (
+                            older.recorded_at < ph.recorded_at
+                            OR (older.recorded_at = ph.recorded_at AND older.price_id < ph.price_id)
+                       )
+                     ORDER BY older.recorded_at DESC, older.price_id DESC
+                     LIMIT 1
+                ) AS previous_price
+           FROM price_history ph
+           JOIN products pr ON pr.product_id = ph.product_id
+                           AND pr.household_id = :household_id_filter
+           JOIN (
+                SELECT history.product_id,
+                       MIN(history.unit_price) AS lowest_price,
+                       MAX(history.unit_price) AS highest_price,
+                       AVG(history.unit_price) AS average_price
+                  FROM price_history history
+                  JOIN products household_products
+                    ON household_products.product_id = history.product_id
+                   AND household_products.household_id = :household_id_stats
+                 GROUP BY history.product_id
+           ) stats ON stats.product_id = ph.product_id
+          WHERE pr.household_id = :household_id_product
+          ORDER BY ph.recorded_at DESC, ph.price_id DESC"
+    );
+    $priceStmt->execute([
+        ':household_id_filter' => $householdId,
+        ':household_id_stats' => $householdId,
+        ':household_id_product' => $householdId,
+    ]);
+    $prices = $priceStmt->fetchAll();
+}
 
 $pageTitle = 'Reports';
 $activeNav = 'reports';

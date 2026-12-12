@@ -360,6 +360,7 @@ require __DIR__ . '/../includes/header.php';
     </section>
 </div>
 
+<?php if ($isOwner): ?>
     <div class="modal fade pantry-modal budgets-action-modal" id="createBudgetModal" tabindex="-1"
          aria-labelledby="createBudgetModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg">
@@ -426,6 +427,7 @@ require __DIR__ . '/../includes/header.php';
                 </form>
             </div>
         </div>
+<?php endif; ?>
     </div>
 <?php if ($isOwner && $showCreateForm): ?>
 <script>

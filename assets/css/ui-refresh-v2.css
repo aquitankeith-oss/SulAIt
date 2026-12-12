@@ -1320,3 +1320,57 @@ details[open] > summary .household-settings-toggle::after { content: " −"; }
     .reports-table tbody td:first-child, .reports-table tbody td.reports-actions-cell { grid-column: 1; }
     .reports-panel { padding: 1rem; }
 }
+
+
+/* ---------- Pantry action modals ---------- */
+.pantry-add-heading { align-items: center; }
+.pantry-add-heading > button { flex: 0 0 auto; }
+.pantry-add-hint { margin-top: .25rem; color: #87938a; font-size: .72rem; }
+.pantry-modal { z-index: 1090; }
+.pantry-modal .modal-dialog { max-width: 560px; padding: .75rem; }
+.pantry-modal .modal-content {
+    overflow: hidden;
+    border: 1px solid #e1e9de;
+    border-radius: 22px;
+    background: #fff;
+    box-shadow: 0 24px 70px rgba(16,26,20,.22);
+}
+.pantry-modal .modal-header {
+    align-items: flex-start;
+    padding: 1.35rem 1.45rem 1rem;
+    border-bottom: 1px solid #edf1eb;
+}
+.pantry-modal .modal-title {
+    margin: .2rem 0 .25rem;
+    color: #263e2d;
+    font-size: 1.25rem;
+    font-weight: 850;
+    letter-spacing: -.035em;
+}
+.pantry-modal-description { margin: 0; color: #7d8980; font-size: .74rem; line-height: 1.5; }
+.pantry-modal .modal-body { padding: 1.25rem 1.45rem; }
+.pantry-modal .modal-footer { gap: .5rem; padding: 1rem 1.45rem 1.25rem; border-top: 1px solid #edf1eb; }
+.pantry-modal .modal-footer .btn { min-width: 110px; }
+.pantry-modal .reports-pantry-form-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.pantry-modal .reports-form-field.product-field { grid-column: 1 / -1; }
+.pantry-modal-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; }
+.pantry-modal-fields > div { min-width: 0; }
+.pantry-modal .form-label { display: block; margin-bottom: .4rem; color: #536257; font-size: .7rem; font-weight: 800; }
+.pantry-modal .form-control, .pantry-modal .form-select { min-height: 44px; border-color: #e1e9df; border-radius: 11px; font-size: .78rem; }
+.pantry-modal-footnote { margin: 1rem 0 0; color: #89948c; font-size: .67rem; }
+.pantry-remove-modal .modal-dialog { max-width: 390px; }
+.pantry-remove-modal .modal-body { color: #657168; font-size: .82rem; line-height: 1.6; }
+.pantry-remove-modal .btn-danger { border-radius: 999px; font-weight: 750; }
+.pantry-modal-host-row > td { padding: 0 !important; border: 0 !important; }
+.pantry-modal-host-row .modal { text-align: left; }
+@media (max-width: 575.98px) {
+    .pantry-add-heading { align-items: flex-start; flex-direction: column; }
+    .pantry-add-heading > button { width: 100%; }
+    .pantry-modal .modal-dialog { margin: .5rem auto; padding: .35rem; }
+    .pantry-modal .modal-header, .pantry-modal .modal-body { padding-right: 1rem; padding-left: 1rem; }
+    .pantry-modal .modal-footer { padding-right: 1rem; padding-left: 1rem; }
+    .pantry-modal-fields, .pantry-modal .reports-pantry-form-grid { grid-template-columns: 1fr; }
+    .pantry-modal .reports-form-field.product-field { grid-column: 1; }
+    .pantry-modal .modal-footer { align-items: stretch; flex-direction: column-reverse; }
+    .pantry-modal .modal-footer .btn { width: 100%; }
+}

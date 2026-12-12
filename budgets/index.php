@@ -537,19 +537,16 @@ require __DIR__ . '/../includes/header.php';
                                 <div>
                                     <h3 class="h6 text-danger mb-1">Delete this budget</h3>
                                     <p class="text-muted small mb-0">
-                                        Deleting permanently removes this budget. This cannot be undone.
+                                        Deletion is handled separately from editing. Use the Delete action
+                                        in this budget's table row to review the confirmation before removing it.
+                                        <?php if (!$canDelete): ?>
+                                            This budget is currently protected because it has linked records.
+                                        <?php endif; ?>
                                     </p>
                                 </div>
-                                <?php if ($canDelete): ?>
-                                    <button type="button" class="btn btn-outline-danger btn-sm"
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#deleteBudgetModal<?= $budgetId ?>"
-                                            data-bs-dismiss="modal">
-                                        Delete
-                                    </button>
-                                <?php else: ?>
-                                    <span class="badge text-bg-secondary">Deletion protected</span>
-                                <?php endif; ?>
+                                <span class="badge <?= $canDelete ? 'text-bg-light' : 'text-bg-secondary' ?>">
+                                    <?= $canDelete ? 'Separate confirmation' : 'Deletion protected' ?>
+                                </span>
                             </div>
                         </div>
                     </div>

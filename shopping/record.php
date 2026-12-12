@@ -419,137 +419,94 @@ $activeNav = 'shopping';
 require __DIR__ . '/../includes/header.php';
 ?>
 
-<div class="mb-4">
-    <a class="small text-decoration-none" href="<?= e(url('shopping/')) ?>">&larr; Back to My Shopping Lists</a>
-    <h1 class="page-title mt-2 mb-1"><?= e($list['list_name']) ?></h1>
-    <p class="text-muted mb-0">
-        Prepared by <?= e($list['owner_name']) ?>
-        &middot; Budget: <?= e($list['budget_name']) ?> (<?= e(format_money($list['budget_amount'])) ?>)
-        &middot; <?= status_badge($list['status']) ?>
-    </p>
-</div>
-
 <?php if ($isReceipt): ?>
-<!-- =====================================================================
-     RECEIPT (completed list): estimated versus actual spending
-     ===================================================================== -->
+<?php
+    $diff = $recActual - $recEstimated;
+    $diffLabel = $diff > 0 ? 'Above estimate' : ($diff < 0 ? 'Below estimate' : 'On estimate');
+    $diffClass = $diff > 0 ? 'is-over' : ($diff < 0 ? 'is-under' : 'is-even');
+?>
+<section class="shopping-receipt">
+    <a class="shopping-receipt-back" href="<?= e(url('shopping/')) ?>"><span aria-hidden="true">←</span> Back to My Shopping Lists</a>
 
-    <?php
-    $diff      = $recActual - $recEstimated;
-    $diffLabel = $diff > 0 ? 'Over the estimate' : ($diff < 0 ? 'Under the estimate' : 'Exactly on the estimate');
-    $diffClass = $diff > 0 ? 'text-danger' : ($diff < 0 ? 'text-success' : '');
-    ?>
+    <header class="shopping-receipt-heading">
+        <div>
+            <span class="shopping-page-eyebrow">PURCHASE SUMMARY</span>
+            <h1 class="page-title"><?= e($list['list_name']) ?></h1>
+            <p>Receipt from <?= e($purchase['store_name']) ?> · <?= e(format_date($purchase['purchase_date'])) ?></p>
+        </div>
+        <span class="shopping-receipt-confirmed"><span aria-hidden="true">✓</span> Purchase confirmed</span>
+    </header>
 
-    <div class="alert alert-success">
-        <h2 class="h5 mb-1">Purchase confirmed. Thank you!</h2>
-        You bought these groceries at <strong><?= e($purchase['store_name']) ?></strong>
-        (<?= e($storeTypes[$purchase['store_type']] ?? 'Other') ?>) on
-        <?= e(format_date($purchase['purchase_date'])) ?>.
-        Confirmed <?= e(format_datetime($purchase['confirmed_at'])) ?>.
-        The expense was recorded against your household budget and the bought items were added to the pantry.
-    </div>
+    <section class="shopping-receipt-total">
+        <div>
+            <span>Actual amount spent</span>
+            <strong><?= e(shop_money($recActual)) ?></strong>
+            <small><?= e($storeTypes[$purchase['store_type']] ?? 'Other') ?> · <?= e($purchase['store_name']) ?></small>
+        </div>
+        <div class="shopping-receipt-comparison <?= $diffClass ?>">
+            <span><?= e($diffLabel) ?></span>
+            <strong><?= $diff > 0 ? '+' : ($diff < 0 ? '−' : '') ?><?= e(shop_money(abs($diff))) ?></strong>
+            <small>Compared with the full estimated list</small>
+        </div>
+    </section>
 
     <?php if ($budgetRemaining < 0): ?>
-        <div class="alert alert-warning">
-            <strong>Over budget:</strong>
-            the budget &ldquo;<?= e($list['budget_name']) ?>&rdquo; is now over its limit by
-            <?= e(shop_money(abs($budgetRemaining))) ?>.
-            The purchase was still recorded.
+        <div class="shopping-receipt-warning" role="status">
+            <strong>Budget exceeded</strong>
+            <span><?= e($list['budget_name']) ?> is over its limit by <?= e(shop_money(abs($budgetRemaining))) ?>. The purchase was still recorded.</span>
         </div>
     <?php endif; ?>
 
-    <div class="row g-3 mb-4 shopping-summary-row">
-        <div class="col-md-4">
-            <div class="card h-100"><div class="card-body">
-                <div class="small text-muted">Estimated Spending (full plan)</div>
-                <div class="fs-4 fw-semibold"><?= e(shop_money($recEstimated)) ?></div>
-                <div class="small text-muted">
-                    <?= e(shop_money($recEstimatedBought)) ?> of it was for items you actually bought.
-                </div>
-            </div></div>
-        </div>
-        <div class="col-md-4">
-            <div class="card h-100"><div class="card-body">
-                <div class="small text-muted">Actual Spending</div>
-                <div class="fs-4 fw-semibold"><?= e(shop_money($recActual)) ?></div>
-                <div class="small <?= e($diffClass) ?>">
-                    <?= e($diffLabel) ?><?= $diff !== 0 ? ' by ' . e(shop_money(abs($diff))) : '' ?>
-                </div>
-            </div></div>
-        </div>
-        <div class="col-md-4">
-            <div class="card h-100"><div class="card-body">
-                <div class="small text-muted">Budget Remaining</div>
-                <div class="fs-4 fw-semibold <?= $budgetRemaining < 0 ? 'text-danger' : 'text-success' ?>">
-                    <?= e($budgetRemaining < 0 ? '-' . shop_money(abs($budgetRemaining)) : shop_money($budgetRemaining)) ?>
-                </div>
-                <div class="small text-muted">
-                    <?= e(shop_money($budgetSpent)) ?> spent of <?= e(shop_money($budgetCents)) ?>
-                    (all purchases and expenses on this budget)
-                </div>
-            </div></div>
-        </div>
-    </div>
+    <section class="shopping-receipt-budget" aria-label="Budget summary">
+        <div><span>Estimated list total</span><strong><?= e(shop_money($recEstimated)) ?></strong></div>
+        <div><span>Budget remaining</span><strong class="<?= $budgetRemaining < 0 ? 'is-over' : '' ?>"><?= e($budgetRemaining < 0 ? '−' . shop_money(abs($budgetRemaining)) : shop_money($budgetRemaining)) ?></strong></div>
+        <div><span>Spent from this budget</span><strong><?= e(shop_money($budgetSpent)) ?></strong><small>of <?= e(shop_money($budgetCents)) ?></small></div>
+    </section>
 
-    <div class="card mb-4">
-        <div class="card-body p-4">
-            <h2 class="h5 mb-3">Receipt Details</h2>
-            <div class="table-responsive">
-                <table class="table table-hover align-middle">
-                    <thead>
-                        <tr>
-                            <th>Product</th>
-                            <th>Status</th>
-                            <th>Planned Qty</th>
-                            <th>Est. Price</th>
-                            <th class="text-end">Est. Subtotal</th>
-                            <th>Actual Qty</th>
-                            <th>Actual Price</th>
-                            <th class="text-end">Actual Subtotal</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                    <?php foreach ($receiptRows as $r): ?>
-                        <?php $bought = ($r['item_status'] === 'purchased'); ?>
-                        <tr>
-                            <td class="fw-semibold">
-                                <?= e($r['product_name']) ?>
-                                <div><?= status_badge($r['priority']) ?></div>
-                            </td>
-                            <td><?= status_badge($r['item_status']) ?></td>
-                            <td><?= e(format_qty($r['planned_qty'])) ?> <?= e($r['default_unit']) ?></td>
-                            <td><?= e(format_money($r['estimated_price'])) ?></td>
-                            <td class="text-end text-nowrap">
-                                <?= $r['est_subtotal_cents'] === null ? '&mdash;' : e(shop_money((int) $r['est_subtotal_cents'])) ?>
-                            </td>
-                            <td><?= $bought ? e(format_qty($r['actual_qty'])) . ' ' . e($r['default_unit']) : '&mdash;' ?></td>
-                            <td><?= $bought ? e(format_money($r['actual_price'])) : '&mdash;' ?></td>
-                            <td class="text-end text-nowrap fw-semibold">
-                                <?= $bought ? e(format_money($r['actual_subtotal'])) : '<span class="text-muted">Skipped</span>' ?>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                    </tbody>
-                    <tfoot>
-                        <tr class="fw-semibold">
-                            <td colspan="4" class="text-end">Totals</td>
-                            <td class="text-end text-nowrap"><?= e(shop_money($recEstimated)) ?></td>
-                            <td colspan="2"></td>
-                            <td class="text-end text-nowrap"><?= e(shop_money($recActual)) ?></td>
-                        </tr>
-                    </tfoot>
-                </table>
-            </div>
-            <div class="small text-muted">
-                The estimate counts every item that had an estimated price, including skipped ones.
-                Items without an estimated price are not part of the estimate. Skipped items add nothing to the actual total.
-            </div>
+    <section class="shopping-receipt-items" aria-labelledby="shopping-receipt-items-title">
+        <div class="shopping-receipt-section-heading">
+            <div><span class="shopping-page-eyebrow">ITEMIZED BREAKDOWN</span><h2 id="shopping-receipt-items-title">Purchased items</h2></div>
+            <span><?= count($receiptRows) ?> <?= count($receiptRows) === 1 ? 'item' : 'items' ?></span>
         </div>
-    </div>
 
-    <a href="<?= e(url('shopping/')) ?>" class="btn btn-primary">Back to My Shopping Lists</a>
+        <div class="shopping-receipt-list">
+            <?php foreach ($receiptRows as $r): ?>
+                <?php
+                    $bought = ($r['item_status'] === 'purchased');
+                    $estimatedItem = $r['est_subtotal_cents'] === null ? null : (int) $r['est_subtotal_cents'];
+                ?>
+                <article class="shopping-receipt-item <?= $bought ? '' : 'is-skipped' ?>">
+                    <div class="shopping-receipt-item-main">
+                        <span class="shopping-receipt-item-mark" aria-hidden="true"><?= $bought ? '✓' : '–' ?></span>
+                        <div>
+                            <strong><?= e($r['product_name']) ?></strong>
+                            <span><?= $bought ? e(format_qty($r['actual_qty'])) . ' ' . e($r['default_unit']) . ' × ' . e(format_money($r['actual_price'])) : 'Not purchased' ?></span>
+                        </div>
+                    </div>
+                    <div class="shopping-receipt-item-values">
+                        <span><?= $bought ? 'Actual subtotal' : 'Skipped' ?></span>
+                        <strong><?= $bought ? e(format_money($r['actual_subtotal'])) : '—' ?></strong>
+                        <?php if ($estimatedItem !== null): ?><small>Est. <?= e(shop_money($estimatedItem)) ?></small><?php endif; ?>
+                    </div>
+                </article>
+            <?php endforeach; ?>
+        </div>
+
+        <div class="shopping-receipt-grand-total"><span>Actual purchase total</span><strong><?= e(shop_money($recActual)) ?></strong></div>
+        <p class="shopping-receipt-footnote">Estimated subtotals are based on planned quantities and estimated prices. Skipped items are not included in the actual purchase total.</p>
+    </section>
+
+    <section class="shopping-receipt-meta">
+        <div><span>Prepared by</span><strong><?= e($list['owner_name']) ?></strong></div>
+        <div><span>Budget</span><strong><?= e($list['budget_name']) ?></strong></div>
+        <div><span>Confirmed</span><strong><?= e(format_datetime($purchase['confirmed_at'])) ?></strong></div>
+    </section>
+
+    <a href="<?= e(url('shopping/')) ?>" class="btn btn-primary shopping-receipt-return">Back to My Shopping Lists</a>
+</section>
 
 <?php else: ?>
+
 <!-- =====================================================================
      ENTRY FORM (ready list)
      ===================================================================== -->

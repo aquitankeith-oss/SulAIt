@@ -97,80 +97,13 @@ require __DIR__ . '/../includes/header.php';
         </div>
     </section>
 
-    <?php if ($isOwner): ?>
-    <div class="modal fade pantry-modal budgets-action-modal" id="createBudgetModal" tabindex="-1"
-         aria-labelledby="createBudgetModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <div>
-                        <span class="budgets-eyebrow">GET STARTED</span>
-                        <h2 class="modal-title" id="createBudgetModalLabel">Create a household budget</h2>
-                        <p class="pantry-modal-description mb-0">Choose a spending limit and the dates it should cover.</p>
-                    </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <form method="post" action="<?= e(url('budgets/process.php')) ?>">
-            <div class="modal-body">
-                <?= csrf_field() ?>
-                <input type="hidden" name="action" value="create">
-
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <label for="budget_name" class="form-label">Budget name</label>
-                        <input type="text" class="form-control" id="budget_name" name="budget_name"
-                               maxlength="100" value="<?= e(old('budget_name')) ?>"
-                               placeholder="e.g. December Grocery Budget" required>
-                    </div>
-                    <div class="col-md-6">
-                        <label for="period_type" class="form-label">Budget period</label>
-                        <select class="form-select" id="period_type" name="period_type" required>
-                            <option value="">Choose a period</option>
-                            <option value="weekly" <?= selected_attr(old('period_type', 'weekly'), 'weekly') ?>>Weekly</option>
-                            <option value="monthly" <?= selected_attr(old('period_type', 'weekly'), 'monthly') ?>>Monthly</option>
-                            <option value="custom" <?= selected_attr(old('period_type', 'weekly'), 'custom') ?>>Custom dates</option>
-                        </select>
-                    </div>
-                    <div class="col-md-6">
-                        <label for="amount" class="form-label">Spending limit (₱)</label>
-                        <input type="number" class="form-control" id="amount" name="amount"
-                               min="0.01" max="99999999.99" step="0.01"
-                               value="<?= e(old('amount')) ?>" placeholder="e.g. 5000.00" required>
-                    </div>
-                    <div class="col-md-6">
-                        <label for="status" class="form-label">Initial status</label>
-                        <select class="form-select" id="status" name="status" required>
-                            <option value="active" <?= selected_attr(old('status', 'active'), 'active') ?>>Active</option>
-                            <option value="closed" <?= selected_attr(old('status', 'active'), 'closed') ?>>Closed</option>
-                        </select>
-                    </div>
-                    <div class="col-md-6">
-                        <label for="period_start" class="form-label">Start date</label>
-                        <input type="date" class="form-control" id="period_start" name="period_start"
-                               value="<?= e(old('period_start')) ?>" required>
-                    </div>
-                    <div class="col-md-6">
-                        <label for="period_end" class="form-label">End date</label>
-                        <input type="date" class="form-control" id="period_end" name="period_end"
-                               value="<?= e(old('period_end')) ?>" required>
-                    </div>
-                </div>
-
-                <div class="modal-footer">
-                    <p class="me-auto mb-0"><strong>Tip:</strong> Remaining budget updates automatically as expenses are recorded.</p>
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Save budget</button>
-                </div>
-                </form>
-            </div>
-        </div>
-    </div>
-    <?php else: ?>
+    <?php if (!$isOwner): ?>
         <div class="budgets-member-note mb-4">
             <span class="budgets-note-icon" aria-hidden="true">i</span>
             <p class="mb-0"><strong>Viewing household budgets.</strong> Your Household Owner manages budget creation and changes. You can still track the available limits here.</p>
         </div>
     <?php endif; ?>
+
 
     <section class="budgets-summary-grid mb-4" aria-label="Active budget summary">
         <article class="budgets-summary-card">
@@ -427,6 +360,73 @@ require __DIR__ . '/../includes/header.php';
     </section>
 </div>
 
+    <div class="modal fade pantry-modal budgets-action-modal" id="createBudgetModal" tabindex="-1"
+         aria-labelledby="createBudgetModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div>
+                        <span class="budgets-eyebrow">GET STARTED</span>
+                        <h2 class="modal-title" id="createBudgetModalLabel">Create a household budget</h2>
+                        <p class="pantry-modal-description mb-0">Choose a spending limit and the dates it should cover.</p>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form method="post" action="<?= e(url('budgets/process.php')) ?>">
+            <div class="modal-body">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="create">
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="budget_name" class="form-label">Budget name</label>
+                        <input type="text" class="form-control" id="budget_name" name="budget_name"
+                               maxlength="100" value="<?= e(old('budget_name')) ?>"
+                               placeholder="e.g. December Grocery Budget" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="period_type" class="form-label">Budget period</label>
+                        <select class="form-select" id="period_type" name="period_type" required>
+                            <option value="">Choose a period</option>
+                            <option value="weekly" <?= selected_attr(old('period_type', 'weekly'), 'weekly') ?>>Weekly</option>
+                            <option value="monthly" <?= selected_attr(old('period_type', 'weekly'), 'monthly') ?>>Monthly</option>
+                            <option value="custom" <?= selected_attr(old('period_type', 'weekly'), 'custom') ?>>Custom dates</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="amount" class="form-label">Spending limit (₱)</label>
+                        <input type="number" class="form-control" id="amount" name="amount"
+                               min="0.01" max="99999999.99" step="0.01"
+                               value="<?= e(old('amount')) ?>" placeholder="e.g. 5000.00" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="status" class="form-label">Initial status</label>
+                        <select class="form-select" id="status" name="status" required>
+                            <option value="active" <?= selected_attr(old('status', 'active'), 'active') ?>>Active</option>
+                            <option value="closed" <?= selected_attr(old('status', 'active'), 'closed') ?>>Closed</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="period_start" class="form-label">Start date</label>
+                        <input type="date" class="form-control" id="period_start" name="period_start"
+                               value="<?= e(old('period_start')) ?>" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="period_end" class="form-label">End date</label>
+                        <input type="date" class="form-control" id="period_end" name="period_end"
+                               value="<?= e(old('period_end')) ?>" required>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <p class="me-auto mb-0"><strong>Tip:</strong> Remaining budget updates automatically as expenses are recorded.</p>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save budget</button>
+                </div>
+                </form>
+            </div>
+        </div>
+    </div>
 <?php if ($isOwner && $showCreateForm): ?>
 <script>
 document.addEventListener('DOMContentLoaded', function () {

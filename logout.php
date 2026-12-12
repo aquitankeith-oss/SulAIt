@@ -2,7 +2,7 @@
 /**
  * SulAIt! - logout.php
  * Phase 5: Log the user out. This is a PROCESS file (no HTML).
- * Location: C:\xampp\htdocs\sulait\logout.php
+ * Location: C:\\xampp\\htdocs\\sulait\\logout.php
  *
  * Logging out changes state, so it only accepts a POST with a valid CSRF
  * token (the "Log out" button in includes/header.php is a small POST form).
@@ -21,7 +21,6 @@ csrf_require('dashboard.php');
 // logout_user() clears session data and regenerates the session ID,
 // invalidating the old authenticated session before the next visitor request.
 logout_user();
-flash_set('success', 'You have been logged out.');
 
-// Return to the public landing page after logout.
+// Return to the public landing page after logout, without a success alert.
 redirect('index.php');

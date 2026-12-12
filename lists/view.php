@@ -298,6 +298,7 @@ if ($isOwner && $isDraft) {
             </div>
         </div>
     </div>
+    </div>
 
     <div class="modal fade list-action-modal" id="addItemPanel" tabindex="-1" aria-labelledby="addItemModalTitle" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg">

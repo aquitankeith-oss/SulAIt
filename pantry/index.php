@@ -62,18 +62,7 @@ require __DIR__ . '/../includes/header.php';
         <article><span class="reports-pantry-metric-icon">＋</span><div><small>Available to add</small><strong><?= number_format(count($availableProducts)) ?></strong><span>Active products not tracked yet</span></div></article>
     </section>
 
-        <section class="reports-pantry-hero mb-4">
-            <div class="reports-pantry-copy">
-                <span class="reports-section-kicker">KNOW WHAT YOU HAVE</span>
-                <h2>Pantry inventory</h2>
-                <p>Keep your household stock organized, spot low quantities early, and check expiration dates before your next grocery trip.</p>
-            </div>
-            <div class="reports-pantry-stat">
-                <span>Needs attention</span>
-                <strong><?= number_format($lowStockCount) ?></strong>
-                <small>Items at or below reorder level</small>
-            </div>
-        </section>
+    
 
 
 

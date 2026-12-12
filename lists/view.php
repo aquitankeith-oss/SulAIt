@@ -146,15 +146,13 @@ if ($isOwner && $isDraft) {
         <div class="list-detail-hero-actions">
             <?php if ($isOwner && $isDraft): ?>
                 <button class="btn list-detail-manage-button" type="button"
-                        data-bs-toggle="collapse" data-bs-target="#listManagePanel"
-                        aria-expanded="false" aria-controls="listManagePanel">
+                        data-bs-toggle="modal" data-bs-target="#listManagePanel">
                     <span aria-hidden="true">⚙</span> Manage list
                 </button>
             <?php endif; ?>
             <?php if ($isOwner && $isDraft): ?>
                 <button class="btn btn-light" type="button"
-                        data-bs-toggle="collapse" data-bs-target="#addItemPanel"
-                        aria-expanded="false" aria-controls="addItemPanel">
+                        data-bs-toggle="modal" data-bs-target="#addItemPanel">
                     <span aria-hidden="true">＋</span> Add item
                 </button>
             <?php endif; ?>
@@ -215,8 +213,7 @@ if ($isOwner && $isDraft) {
             </div>
             <?php if ($isOwner && $isDraft): ?>
                 <button class="btn btn-sm btn-outline-primary" type="button"
-                        data-bs-toggle="collapse" data-bs-target="#listManagePanel"
-                        aria-controls="listManagePanel">Edit details</button>
+                        data-bs-toggle="modal" data-bs-target="#listManagePanel">Edit details</button>
             <?php endif; ?>
         </div>
         <div class="list-detail-info-grid">
@@ -236,16 +233,17 @@ if ($isOwner && $isDraft) {
     </section>
 
     <?php if ($isOwner && $isDraft): ?>
-    <section class="collapse mb-4" id="listManagePanel">
-        <div class="list-detail-manage-panel">
+    <div class="modal fade list-action-modal" id="listManagePanel" tabindex="-1" aria-labelledby="listManageModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content list-action-modal-content">
+                <div class="list-detail-manage-panel">
             <div class="list-detail-panel-heading">
                 <div>
                     <span class="list-detail-section-kicker">LIST SETTINGS</span>
-                    <h2>Manage grocery list</h2>
+                    <h2 id="listManageModalTitle">Manage grocery list</h2>
                     <p class="mb-0">Update the list details and choose the household member who will shop.</p>
                 </div>
-                <button type="button" class="btn-close" data-bs-toggle="collapse"
-                        data-bs-target="#listManagePanel" aria-label="Close list settings"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close list settings"></button>
             </div>
             <div class="list-detail-manage-grid">
                 <div class="list-detail-manage-section">
@@ -298,16 +296,17 @@ if ($isOwner && $isDraft) {
         </div>
     </section>
 
-    <section class="collapse mb-4" id="addItemPanel">
-        <div class="list-detail-add-panel">
+    <div class="modal fade list-action-modal" id="addItemPanel" tabindex="-1" aria-labelledby="addItemModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content list-action-modal-content">
+                <div class="list-detail-add-panel">
             <div class="list-detail-panel-heading">
                 <div>
                     <span class="list-detail-section-kicker">BUILD YOUR SHOPPING PLAN</span>
-                    <h2>Add grocery item</h2>
+                    <h2 id="addItemModalTitle">Add grocery item</h2>
                     <p class="mb-0">Choose a product, set the quantity, and add an estimated price to track spending.</p>
                 </div>
-                <button type="button" class="btn-close" data-bs-toggle="collapse"
-                        data-bs-target="#addItemPanel" aria-label="Close add item form"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close add item form"></button>
             </div>
             <?php if (!$products): ?>
                 <div class="list-detail-inline-note">There are no active products in your household catalog. Add products first in the <a href="<?= e(url('products/')) ?>">Products</a> module.</div>
@@ -356,7 +355,10 @@ if ($isOwner && $isDraft) {
             </form>
             <?php endif; ?>
         </div>
-    </section>
+                </div>
+            </div>
+        </div>
+    </div>
     <?php endif; ?>
 
     <section class="list-detail-items-card mb-4">
@@ -378,7 +380,7 @@ if ($isOwner && $isDraft) {
                 <h3>No grocery items yet</h3>
                 <p>Add products to build the shopping plan and see how the estimated total compares with the household budget.</p>
                 <?php if ($isOwner && $isDraft && $products): ?>
-                    <button class="btn btn-primary" type="button" data-bs-toggle="collapse" data-bs-target="#addItemPanel">Add the first item</button>
+                    <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#addItemPanel">Add the first item</button>
                 <?php elseif ($isOwner && $isDraft): ?>
                     <a class="btn btn-outline-primary" href="<?= e(url('products/')) ?>">Go to products</a>
                 <?php endif; ?>
@@ -449,11 +451,19 @@ if ($isOwner && $isDraft) {
                         <td data-label="Actions" class="list-detail-actions-cell">
                             <?php if ($canEditItem): ?>
                                 <div class="list-detail-actions">
-                                    <details class="list-detail-item-actions">
-                                        <summary class="btn btn-sm list-detail-edit-button">
+                                    <button class="btn btn-sm list-detail-edit-button" type="button"
+                                            data-bs-toggle="modal" data-bs-target="#editItemModal<?= (int) $item['list_item_id'] ?>">
                                             <span aria-hidden="true">✎</span> Edit
-                                        </summary>
-                                        <form method="post" action="<?= e(url('lists/process.php')) ?>" class="list-detail-edit-form">
+                                        </button>
+                                        <div class="modal fade list-action-modal" id="editItemModal<?= (int) $item['list_item_id'] ?>" tabindex="-1" aria-labelledby="editItemModalTitle<?= (int) $item['list_item_id'] ?>" aria-hidden="true">
+                                            <div class="modal-dialog modal-dialog-centered">
+                                                <div class="modal-content list-action-modal-content">
+                                                    <div class="modal-header">
+                                                        <h2 class="modal-title fs-5" id="editItemModalTitle<?= (int) $item['list_item_id'] ?>">Edit <?= e($item['product_name']) ?></h2>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <form method="post" action="<?= e(url('lists/process.php')) ?>" class="list-detail-edit-form">
                                             <?= csrf_field() ?>
                                             <input type="hidden" name="action" value="update_item">
                                             <input type="hidden" name="list_id" value="<?= e($listId) ?>">
@@ -469,11 +479,15 @@ if ($isOwner && $isDraft) {
                                                 <option value="essential" <?= selected_attr($item['priority'], 'essential') ?>>Essential</option>
                                                 <option value="optional" <?= selected_attr($item['priority'], 'optional') ?>>Optional</option>
                                             </select>
-                                            <button class="btn btn-primary btn-sm w-100" type="submit">Save changes</button>
+                                            <button class="btn btn-primary" type="submit">Save changes</button>
                                         </form>
-                                    </details>
+                                    
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
                                     <form method="post" action="<?= e(url('lists/process.php')) ?>" class="list-detail-delete-item"
-                                          onsubmit="return confirm('Remove this item from the grocery list?');">
+                                          data-confirm="Remove this item from the grocery list?">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="action" value="delete_item">
                                         <input type="hidden" name="list_id" value="<?= e($listId) ?>">
@@ -513,14 +527,14 @@ if ($isOwner && $isDraft) {
         <div class="list-detail-ready-action">
             <?php if (empty($list['assigned_shopper_id'])): ?>
                 <div class="list-detail-inline-note">Assign a household shopper first.</div>
-                <button class="btn btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#listManagePanel">Manage assignment</button>
+                <button class="btn btn-outline-primary" type="button" data-bs-toggle="modal" data-bs-target="#listManagePanel">Manage assignment</button>
             <?php elseif (!$items): ?>
                 <div class="list-detail-inline-note">Add at least one grocery item before continuing.</div>
                 <button class="btn btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#addItemPanel">Add an item</button>
             <?php else: ?>
                 <span class="list-detail-ready-shopper">Assigned to <strong><?= e($list['shopper_name']) ?></strong></span>
                 <form method="post" action="<?= e(url('lists/process.php')) ?>"
-                      onsubmit="return confirm('Mark this grocery list as ready?');">
+                      data-confirm="Mark this grocery list as ready?">
                     <?= csrf_field() ?>
                     <input type="hidden" name="action" value="mark_ready">
                     <input type="hidden" name="list_id" value="<?= e($listId) ?>">
@@ -543,7 +557,7 @@ if ($isOwner && $isDraft) {
             <p class="mb-0">Only draft or cancelled lists without a confirmed purchase can be deleted. Associated pending items will also be removed.</p>
         </div>
         <form method="post" action="<?= e(url('lists/process.php')) ?>"
-              onsubmit="return confirm('Permanently delete this grocery list and its items?');">
+              data-confirm="Permanently delete this grocery list and its items?">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="delete_list">
             <input type="hidden" name="list_id" value="<?= e($listId) ?>">

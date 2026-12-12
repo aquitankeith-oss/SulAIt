@@ -99,9 +99,7 @@ require __DIR__ . '/../includes/header.php';
             <?= status_badge((string) $household['role']) ?>
             <?php if ($isOwner): ?>
                 <button class="btn lists-create-button" type="button"
-                        data-bs-toggle="collapse" data-bs-target="#createListPanel"
-                        aria-expanded="<?= $showCreateForm ? 'true' : 'false' ?>"
-                        aria-controls="createListPanel">
+                        data-bs-toggle="modal" data-bs-target="#createListModal">
                     <span aria-hidden="true">＋</span> Create grocery list
                 </button>
             <?php endif; ?>
@@ -109,16 +107,17 @@ require __DIR__ . '/../includes/header.php';
     </section>
 
     <?php if ($isOwner): ?>
-    <section class="collapse<?= $showCreateForm ? ' show' : '' ?> mb-4" id="createListPanel">
+    <div class="modal fade list-action-modal" id="createListModal" tabindex="-1" aria-labelledby="createListModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content list-action-modal-content">
         <div class="lists-form-card">
             <div class="lists-section-heading">
                 <div>
                     <span class="lists-eyebrow">PLAN A SHOPPING TRIP</span>
-                    <h2>Create a grocery list</h2>
+                    <h2 id="createListModalTitle">Create a grocery list</h2>
                     <p>Give the list a name and connect it to a household budget. You can add products and assign a shopper next.</p>
                 </div>
-                <button type="button" class="btn-close" data-bs-toggle="collapse"
-                        data-bs-target="#createListPanel" aria-label="Close create grocery list form"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close create grocery list form"></button>
             </div>
 
             <?php if (empty($budgets)): ?>
@@ -154,14 +153,15 @@ require __DIR__ . '/../includes/header.php';
                 <div class="lists-form-footer">
                     <p class="mb-0">You can add products and assign a shopper after the list is created.</p>
                     <div class="d-flex flex-wrap gap-2">
-                        <button type="button" class="btn btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#createListPanel">Cancel</button>
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
                         <button type="submit" class="btn btn-primary">Create list</button>
                     </div>
                 </div>
             </form>
             <?php endif; ?>
+            </div>
         </div>
-    </section>
+    </div>
     <?php else: ?>
         <div class="lists-member-note mb-4">
             <span class="lists-note-icon" aria-hidden="true">i</span>
@@ -212,8 +212,8 @@ require __DIR__ . '/../includes/header.php';
                     ? 'Create a list for your next grocery trip. Add products and estimated prices to keep the plan organized.'
                     : 'When your Household Owner assigns a grocery list to you, it will appear here.' ?></p>
                 <?php if ($isOwner && !empty($budgets)): ?>
-                    <button class="btn btn-primary" type="button" data-bs-toggle="collapse"
-                            data-bs-target="#createListPanel" aria-controls="createListPanel">
+                    <button class="btn btn-primary" type="button" data-bs-toggle="modal"
+                            data-bs-target="#createListModal">
                         Create your first list
                     </button>
                 <?php elseif ($isOwner): ?>

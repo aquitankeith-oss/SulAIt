@@ -1181,7 +1181,7 @@ details[open] > summary .household-settings-toggle::after { content: " −"; }
 .reports-hero-aside strong { color: #fff; font-size: .95rem; overflow-wrap: anywhere; }
 .reports-live-indicator { display: flex; align-items: center; gap: .4rem; color: #c9d9cd; font-size: .67rem; }
 .reports-live-indicator i { width: 7px; height: 7px; border-radius: 50%; background: #c6e77b; }
-.reports-metric-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 1rem; }
+.reports-metric-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem; }
 .reports-metric-card { display: grid; grid-template-columns: 42px minmax(0,1fr); grid-template-rows: auto auto auto; align-items: center; column-gap: .8rem; padding: 1.05rem 1.15rem; border: 1px solid var(--ui-line); border-radius: 17px; background: #fff; box-shadow: var(--ui-shadow); }
 .reports-metric-icon { display: grid; grid-row: 1 / 4; width: 42px; height: 42px; place-items: center; border-radius: 13px; font-size: 1.15rem; font-weight: 850; }
 .reports-metric-icon.is-green { background: #eaf4e9; color: #36714a; }

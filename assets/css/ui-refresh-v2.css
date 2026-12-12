@@ -2362,3 +2362,95 @@ body.system-dialog-open { overflow: hidden; }
     .system-alert, .system-toast { animation: none; }
     .system-confirm-backdrop, .system-confirm-dialog { transition: none; }
 }
+
+
+/* Grocery list actions: keep forms inside centered popup modals, never inline panels. */
+.list-action-modal .modal-dialog {
+    width: min(680px, calc(100% - 2rem));
+    max-width: 680px;
+}
+.list-action-modal .modal-dialog.modal-lg {
+    max-width: 900px;
+}
+.list-action-modal .modal-content {
+    max-height: min(88vh, 820px);
+    overflow: hidden;
+}
+.list-action-modal .modal-body {
+    overflow-y: auto;
+}
+.list-action-modal-content {
+    border: 1px solid var(--ui-line);
+    border-radius: 22px;
+    background: #fff;
+    box-shadow: 0 24px 70px rgba(16, 26, 20, .24);
+}
+.list-action-modal-content .lists-form-card,
+.list-action-modal-content .list-detail-manage-panel,
+.list-action-modal-content .list-detail-add-panel {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+.list-action-modal-content .lists-section-heading,
+.list-action-modal-content .list-detail-panel-heading {
+    padding: 1.35rem 1.5rem 1rem;
+    border-bottom: 1px solid var(--ui-line);
+}
+.list-action-modal-content .lists-form-card > form,
+.list-action-modal-content .list-detail-manage-grid,
+.list-action-modal-content .list-detail-add-panel > form {
+    padding: 1.25rem 1.5rem 1.5rem;
+}
+.list-action-modal-content .list-detail-manage-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+}
+.list-action-modal-content .list-detail-manage-section {
+    min-width: 0;
+}
+.list-action-modal-content .list-detail-form-footer,
+.list-action-modal-content .lists-form-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1.25rem;
+}
+.list-action-modal-content .list-detail-edit-form {
+    position: static;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+@media (max-width: 767.98px) {
+    .list-action-modal .modal-dialog,
+    .list-action-modal .modal-dialog.modal-lg {
+        width: calc(100% - 1rem);
+        margin: .5rem auto;
+    }
+    .list-action-modal .modal-content {
+        max-height: calc(100dvh - 1rem);
+    }
+    .list-action-modal-content .list-detail-manage-grid {
+        grid-template-columns: 1fr;
+    }
+    .list-action-modal-content .lists-section-heading,
+    .list-action-modal-content .list-detail-panel-heading,
+    .list-action-modal-content .lists-form-card > form,
+    .list-action-modal-content .list-detail-manage-grid,
+    .list-action-modal-content .list-detail-add-panel > form {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+    .list-action-modal-content .lists-form-footer,
+    .list-action-modal-content .list-detail-form-footer {
+        align-items: stretch;
+        flex-direction: column;
+    }
+}

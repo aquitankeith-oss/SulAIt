@@ -1685,3 +1685,115 @@ details[open] > summary .household-settings-toggle::after { content: " −"; }
     .household-member-count { align-self: flex-start; }
     .household-other-list .list-group-item { align-items: flex-start; flex-direction: column; }
 }
+
+
+/* Household members table — clearer hierarchy and mobile-friendly member cards. */
+.household-members-table-wrap {
+    overflow: hidden;
+    border: 1px solid #e4ebe1;
+    border-radius: 16px;
+    background: #fff;
+}
+.household-table { width: 100%; min-width: 0; }
+.household-table thead th {
+    padding: .95rem 1.1rem;
+    border-bottom: 1px solid #e5ece2;
+    background: #f5f8f2;
+    color: #68776b;
+    font-size: .66rem;
+    font-weight: 850;
+    letter-spacing: .075em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+.household-table tbody td {
+    padding: 1rem 1.1rem;
+    border-bottom: 1px solid #edf1eb;
+    color: #46564a;
+    font-size: .78rem;
+}
+.household-table tbody tr:last-child td { border-bottom: 0; }
+.household-member-identity { display: flex; align-items: center; gap: .8rem; min-width: 190px; }
+.household-member-avatar {
+    display: grid;
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    border: 1px solid #dce9d5;
+    border-radius: 13px;
+    background: #edf5e8;
+    color: #24583a;
+    font-size: .9rem;
+    font-weight: 850;
+}
+.household-member-name { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; color: #203b2b; }
+.household-member-name strong { font-size: .8rem; font-weight: 800; }
+.household-you-label {
+    padding: .18rem .48rem;
+    border-radius: 999px;
+    background: #edf5e8;
+    color: #356341;
+    font-size: .61rem;
+    font-weight: 850;
+}
+.household-member-email { color: #52695a; text-decoration: none; overflow-wrap: anywhere; }
+.household-member-email:hover { color: #174b36; text-decoration: underline; }
+.household-role-cell { display: inline-flex; align-items: center; }
+.household-joined-date { color: #657368; white-space: nowrap; }
+@media (min-width: 768px) {
+    .household-table th:first-child, .household-table td:first-child { padding-left: 1.35rem !important; }
+    .household-table th:last-child, .household-table td:last-child { padding-right: 1.35rem !important; }
+}
+@media (max-width: 767.98px) {
+    .household-members-table-wrap {
+        margin: 0 .85rem .85rem;
+        width: calc(100% - 1.7rem);
+        overflow: visible;
+        border: 0;
+        background: transparent;
+    }
+    .household-table { display: block; }
+    .household-table thead { display: none; }
+    .household-table tbody { display: grid; gap: .7rem; }
+    .household-table tbody tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+        padding: .55rem .9rem;
+        border: 1px solid #e4ebe1;
+        border-radius: 15px;
+        background: #fff;
+        box-shadow: 0 4px 14px rgba(24,48,31,.045);
+    }
+    .household-table tbody td {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .9rem;
+        min-width: 0;
+        padding: .65rem .1rem;
+        border: 0;
+        background: transparent;
+        text-align: right;
+    }
+    .household-table tbody td::before {
+        content: attr(data-label);
+        flex: 0 0 auto;
+        color: #89958b;
+        font-size: .61rem;
+        font-weight: 850;
+        letter-spacing: .045em;
+        text-align: left;
+        text-transform: uppercase;
+    }
+    .household-table tbody td:first-child {
+        justify-content: flex-start;
+        border-bottom: 1px solid #edf1eb;
+    }
+    .household-table tbody td:first-child::before { display: none; }
+    .household-table tbody td:first-child .household-member-identity { min-width: 0; }
+    .household-table tbody td:last-child { padding-bottom: .75rem; }
+    .household-member-email { text-align: right; }
+    .household-joined-date { white-space: normal; text-align: right; }
+}

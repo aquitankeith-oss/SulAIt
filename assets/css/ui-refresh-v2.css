@@ -1361,8 +1361,6 @@ details[open] > summary .household-settings-toggle::after { content: " −"; }
 .pantry-remove-modal .modal-dialog { max-width: 390px; }
 .pantry-remove-modal .modal-body { color: #657168; font-size: .82rem; line-height: 1.6; }
 .pantry-remove-modal .btn-danger { border-radius: 999px; font-weight: 750; }
-.pantry-modal-host-row > td { padding: 0 !important; border: 0 !important; }
-.pantry-modal-host-row .modal { text-align: left; }
 @media (max-width: 575.98px) {
     .pantry-add-heading { align-items: flex-start; flex-direction: column; }
     .pantry-add-heading > button { width: 100%; }

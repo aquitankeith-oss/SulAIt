@@ -161,6 +161,7 @@ require __DIR__ . '/../includes/header.php';
             <?php endif; ?>
             </div>
         </div>
+        </div>
     </div>
     <?php else: ?>
         <div class="lists-member-note mb-4">

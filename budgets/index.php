@@ -90,9 +90,7 @@ require __DIR__ . '/../includes/header.php';
             <?= status_badge($role) ?>
             <?php if ($isOwner): ?>
                 <button class="btn budgets-create-button" type="button"
-                        data-bs-toggle="collapse" data-bs-target="#createBudgetPanel"
-                        aria-expanded="<?= $showCreateForm ? 'true' : 'false' ?>"
-                        aria-controls="createBudgetPanel">
+                        data-bs-toggle="modal" data-bs-target="#createBudgetModal">
                     <span aria-hidden="true">＋</span> Create budget
                 </button>
             <?php endif; ?>
@@ -100,19 +98,20 @@ require __DIR__ . '/../includes/header.php';
     </section>
 
     <?php if ($isOwner): ?>
-    <section class="collapse<?= $showCreateForm ? ' show' : '' ?> mb-4" id="createBudgetPanel">
-        <div class="budgets-form-card">
-            <div class="budgets-section-heading">
-                <div>
-                    <span class="budgets-eyebrow">GET STARTED</span>
-                    <h2>Create a household budget</h2>
-                    <p>Choose a spending limit and the dates it should cover.</p>
+    <div class="modal fade pantry-modal budgets-action-modal" id="createBudgetModal" tabindex="-1"
+         aria-labelledby="createBudgetModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div>
+                        <span class="budgets-eyebrow">GET STARTED</span>
+                        <h2 class="modal-title" id="createBudgetModalLabel">Create a household budget</h2>
+                        <p class="pantry-modal-description mb-0">Choose a spending limit and the dates it should cover.</p>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <button type="button" class="btn-close" data-bs-toggle="collapse"
-                        data-bs-target="#createBudgetPanel" aria-label="Close create budget form"></button>
-            </div>
-
-            <form method="post" action="<?= e(url('budgets/process.php')) ?>">
+                <form method="post" action="<?= e(url('budgets/process.php')) ?>">
+            <div class="modal-body">
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="create">
 
@@ -157,16 +156,15 @@ require __DIR__ . '/../includes/header.php';
                     </div>
                 </div>
 
-                <div class="budgets-form-footer">
-                    <p class="mb-0"><strong>Tip:</strong> Remaining budget updates automatically as expenses are recorded.</p>
-                    <div class="d-flex flex-wrap gap-2">
-                        <button type="button" class="btn btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#createBudgetPanel">Cancel</button>
-                        <button type="submit" class="btn btn-primary">Save budget</button>
-                    </div>
+                <div class="modal-footer">
+                    <p class="me-auto mb-0"><strong>Tip:</strong> Remaining budget updates automatically as expenses are recorded.</p>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save budget</button>
                 </div>
-            </form>
+                </form>
+            </div>
         </div>
-    </section>
+    </div>
     <?php else: ?>
         <div class="budgets-member-note mb-4">
             <span class="budgets-note-icon" aria-hidden="true">i</span>
@@ -238,8 +236,8 @@ require __DIR__ . '/../includes/header.php';
                     ? 'Create your first budget to set a clear spending limit for your household.'
                     : 'Your Household Owner has not created a budget yet. It will appear here once available.' ?></p>
                 <?php if ($isOwner): ?>
-                    <button class="btn btn-primary" type="button" data-bs-toggle="collapse"
-                            data-bs-target="#createBudgetPanel" aria-controls="createBudgetPanel">
+                    <button class="btn btn-primary" type="button" data-bs-toggle="modal"
+                            data-bs-target="#createBudgetModal">
                         Create your first budget
                     </button>
                 <?php endif; ?>
@@ -428,5 +426,16 @@ require __DIR__ . '/../includes/header.php';
         <?php endif; ?>
     </section>
 </div>
+
+<?php if ($isOwner && $showCreateForm): ?>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const createBudgetModal = document.getElementById('createBudgetModal');
+    if (createBudgetModal && window.bootstrap) {
+        window.bootstrap.Modal.getOrCreateInstance(createBudgetModal).show();
+    }
+});
+</script>
+<?php endif; ?>
 
 <?php require __DIR__ . '/../includes/footer.php'; ?>

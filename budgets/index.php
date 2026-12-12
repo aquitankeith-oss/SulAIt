@@ -1,37 +1,22 @@
-
 <?php
 /**
  * SulAIt! - budgets/index.php
- * Phase 8: Household Budget Management
+ * Household budget overview and management.
  *
- * Household Owners can create and view budgets.
- * Household Members can view budgets.
- *
- * Remaining budget is calculated from expenses and is never stored.
+ * Remaining budget is calculated from recorded expenses; it is never stored.
  */
-
 require_once __DIR__ . '/../includes/bootstrap.php';
 
 require_login();
 
-/* ===================== ACTIVE HOUSEHOLD ===================== */
-
 $household = require_active_household();
-
 $householdId = (int) $household['household_id'];
-$role        = (string) $household['role'];
-$isOwner     = ($role === 'owner');
-
-/* ===================== LOAD BUDGETS ===================== */
+$role = (string) $household['role'];
+$isOwner = ($role === 'owner');
 
 $budgets = [];
 
 try {
-    /*
-     * Calculate total expenses for each budget using a correlated
-     * SQL aggregate. The household condition ensures that expenses
-     * are associated with the correct household.
-     */
     $stmt = $pdo->prepare(
         'SELECT
             b.budget_id,
@@ -42,15 +27,18 @@ try {
             b.period_end,
             b.status,
             b.created_at,
-            COALESCE(
-                (
-                    SELECT SUM(e.amount)
-                    FROM expenses e
-                    WHERE e.budget_id = b.budget_id
-                      AND e.household_id = b.household_id
-                ),
-                0
-            ) AS total_expenses
+            COALESCE((
+                SELECT SUM(e.amount)
+                FROM expenses e
+                WHERE e.budget_id = b.budget_id
+                  AND e.household_id = b.household_id
+            ), 0) AS total_expenses,
+            (
+                SELECT COUNT(*)
+                FROM expenses e
+                WHERE e.budget_id = b.budget_id
+                  AND e.household_id = b.household_id
+            ) AS expense_count
          FROM budgets b
          WHERE b.household_id = :household_id
          ORDER BY
@@ -58,365 +46,317 @@ try {
             b.period_start DESC,
             b.created_at DESC'
     );
-
-    $stmt->execute([
-        ':household_id' => $householdId
-    ]);
-
+    $stmt->execute([':household_id' => $householdId]);
     $budgets = $stmt->fetchAll();
-
 } catch (PDOException $ex) {
     log_exception($ex, 'load household budgets');
     flash_error('Budgets could not be loaded. Please try again.');
 }
 
-/* ===================== PAGE DISPLAY ===================== */
+$activeBudgets = 0;
+$totalAllocated = 0.0;
+$totalSpent = 0.0;
+$totalRemaining = 0.0;
+
+foreach ($budgets as $budget) {
+    if ($budget['status'] === 'active') {
+        $activeBudgets++;
+        $amount = (float) $budget['amount'];
+        $spent = (float) $budget['total_expenses'];
+        $totalAllocated += $amount;
+        $totalSpent += $spent;
+        $totalRemaining += ($amount - $spent);
+    }
+}
+
+$overallPercent = $totalAllocated > 0
+    ? min(100, max(0, ($totalSpent / $totalAllocated) * 100))
+    : 0;
+$showCreateForm = old('budget_name') !== '';
 
 $pageTitle = 'Budgets';
 $activeNav = 'budgets';
-
 require __DIR__ . '/../includes/header.php';
 ?>
 
-<div class="management-page budgets-page">
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-    <div>
-        <h1 class="page-title mb-1">Household Budgets</h1>
-        <p class="text-muted mb-0">
-            Monitor your household budget and track expenses.
-        </p>
-    </div>
+<div class="budgets-page">
+    <section class="budgets-hero mb-4">
+        <div class="budgets-hero-copy">
+            <span class="budgets-eyebrow">HOUSEHOLD FINANCES</span>
+            <h1 class="page-title mb-2">Budget overview</h1>
+            <p class="mb-0">See where your household budget stands, understand what is left to spend, and keep every grocery trip on track.</p>
+        </div>
+        <div class="budgets-hero-side">
+            <?= status_badge($role) ?>
+            <?php if ($isOwner): ?>
+                <button class="btn budgets-create-button" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#createBudgetPanel"
+                        aria-expanded="<?= $showCreateForm ? 'true' : 'false' ?>"
+                        aria-controls="createBudgetPanel">
+                    <span aria-hidden="true">＋</span> Create budget
+                </button>
+            <?php endif; ?>
+        </div>
+    </section>
 
-    <div>
-        <?= status_badge($role) ?>
-    </div>
-</div>
-
-
-<?php if ($isOwner): ?>
-
-    <!-- ===================== CREATE BUDGET ===================== -->
-
-    <div class="card mb-4">
-        <div class="card-body p-4">
-
-            <h2 class="h5 mb-2">Create a Budget</h2>
-
-            <p class="text-muted small">
-                Set a spending limit for your household and choose
-                the period covered by the budget.
-            </p>
+    <?php if ($isOwner): ?>
+    <section class="collapse<?= $showCreateForm ? ' show' : '' ?> mb-4" id="createBudgetPanel">
+        <div class="budgets-form-card">
+            <div class="budgets-section-heading">
+                <div>
+                    <span class="budgets-eyebrow">GET STARTED</span>
+                    <h2>Create a household budget</h2>
+                    <p>Choose a spending limit and the dates it should cover.</p>
+                </div>
+                <button type="button" class="btn-close" data-bs-toggle="collapse"
+                        data-bs-target="#createBudgetPanel" aria-label="Close create budget form"></button>
+            </div>
 
             <form method="post" action="<?= e(url('budgets/process.php')) ?>">
-
                 <?= csrf_field() ?>
-
                 <input type="hidden" name="action" value="create">
 
                 <div class="row g-3">
-
-                    <!-- Budget Name -->
                     <div class="col-md-6">
-                        <label for="budget_name" class="form-label">
-                            Budget Name
-                        </label>
-
-                        <input
-                            type="text"
-                            class="form-control"
-                            id="budget_name"
-                            name="budget_name"
-                            maxlength="100"
-                            value="<?= e(old('budget_name')) ?>"
-                            placeholder="Example: Weekly Grocery Budget"
-                            required
-                        >
+                        <label for="budget_name" class="form-label">Budget name</label>
+                        <input type="text" class="form-control" id="budget_name" name="budget_name"
+                               maxlength="100" value="<?= e(old('budget_name')) ?>"
+                               placeholder="e.g. December Grocery Budget" required>
                     </div>
-
-                    <!-- Period Type -->
                     <div class="col-md-6">
-                        <label for="period_type" class="form-label">
-                            Period Type
-                        </label>
-
-                        <select
-                            class="form-select"
-                            id="period_type"
-                            name="period_type"
-                            required
-                        >
-                            <option value="">Select a period</option>
-
-                            <option value="weekly"
-                                <?= selected_attr(old('period_type', 'weekly'), 'weekly') ?>>
-                                Weekly
-                            </option>
-
-                            <option value="monthly"
-                                <?= selected_attr(old('period_type', 'weekly'), 'monthly') ?>>
-                                Monthly
-                            </option>
-
-                            <option value="custom"
-                                <?= selected_attr(old('period_type', 'weekly'), 'custom') ?>>
-                                Custom
-                            </option>
+                        <label for="period_type" class="form-label">Budget period</label>
+                        <select class="form-select" id="period_type" name="period_type" required>
+                            <option value="">Choose a period</option>
+                            <option value="weekly" <?= selected_attr(old('period_type', 'weekly'), 'weekly') ?>>Weekly</option>
+                            <option value="monthly" <?= selected_attr(old('period_type', 'weekly'), 'monthly') ?>>Monthly</option>
+                            <option value="custom" <?= selected_attr(old('period_type', 'weekly'), 'custom') ?>>Custom dates</option>
                         </select>
                     </div>
-
-                    <!-- Budget Amount -->
                     <div class="col-md-6">
-                        <label for="amount" class="form-label">
-                            Budget Amount (₱)
-                        </label>
-
-                        <input
-                            type="number"
-                            class="form-control"
-                            id="amount"
-                            name="amount"
-                            min="0.01"
-                            max="99999999.99"
-                            step="0.01"
-                            value="<?= e(old('amount')) ?>"
-                            placeholder="Example: 5000.00"
-                            required
-                        >
+                        <label for="amount" class="form-label">Spending limit (₱)</label>
+                        <input type="number" class="form-control" id="amount" name="amount"
+                               min="0.01" max="99999999.99" step="0.01"
+                               value="<?= e(old('amount')) ?>" placeholder="e.g. 5000.00" required>
                     </div>
-
-                    <!-- Budget Status -->
                     <div class="col-md-6">
-                        <label for="status" class="form-label">
-                            Budget Status
-                        </label>
-
-                        <select
-                            class="form-select"
-                            id="status"
-                            name="status"
-                            required
-                        >
-                            <option value="active"
-                                <?= selected_attr(old('status', 'active'), 'active') ?>>
-                                Active
-                            </option>
-
-                            <option value="closed"
-                                <?= selected_attr(old('status', 'active'), 'closed') ?>>
-                                Closed
-                            </option>
+                        <label for="status" class="form-label">Initial status</label>
+                        <select class="form-select" id="status" name="status" required>
+                            <option value="active" <?= selected_attr(old('status', 'active'), 'active') ?>>Active</option>
+                            <option value="closed" <?= selected_attr(old('status', 'active'), 'closed') ?>>Closed</option>
                         </select>
                     </div>
-
-                    <!-- Period Start -->
                     <div class="col-md-6">
-                        <label for="period_start" class="form-label">
-                            Period Start
-                        </label>
-
-                        <input
-                            type="date"
-                            class="form-control"
-                            id="period_start"
-                            name="period_start"
-                            value="<?= e(old('period_start')) ?>"
-                            required
-                        >
+                        <label for="period_start" class="form-label">Start date</label>
+                        <input type="date" class="form-control" id="period_start" name="period_start"
+                               value="<?= e(old('period_start')) ?>" required>
                     </div>
-
-                    <!-- Period End -->
                     <div class="col-md-6">
-                        <label for="period_end" class="form-label">
-                            Period End
-                        </label>
-
-                        <input
-                            type="date"
-                            class="form-control"
-                            id="period_end"
-                            name="period_end"
-                            value="<?= e(old('period_end')) ?>"
-                            required
-                        >
+                        <label for="period_end" class="form-label">End date</label>
+                        <input type="date" class="form-control" id="period_end" name="period_end"
+                               value="<?= e(old('period_end')) ?>" required>
                     </div>
-
                 </div>
 
-                <div class="mt-4">
-                    <button type="submit" class="btn btn-primary">
-                        Create Budget
-                    </button>
+                <div class="budgets-form-footer">
+                    <p class="mb-0"><strong>Tip:</strong> Remaining budget updates automatically as expenses are recorded.</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#createBudgetPanel">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save budget</button>
+                    </div>
                 </div>
-
             </form>
-
         </div>
-    </div>
+    </section>
+    <?php else: ?>
+        <div class="budgets-member-note mb-4">
+            <span class="budgets-note-icon" aria-hidden="true">i</span>
+            <p class="mb-0"><strong>Viewing household budgets.</strong> Your Household Owner manages budget creation and changes. You can still track the available limits here.</p>
+        </div>
+    <?php endif; ?>
 
-<?php else: ?>
+    <section class="budgets-summary-grid mb-4" aria-label="Active budget summary">
+        <article class="budgets-summary-card">
+            <span class="budgets-summary-label">Active budgets</span>
+            <strong><?= number_format($activeBudgets) ?></strong>
+            <small><?= $activeBudgets === 1 ? 'budget currently running' : 'budgets currently running' ?></small>
+        </article>
+        <article class="budgets-summary-card">
+            <span class="budgets-summary-label">Total budget</span>
+            <strong><?= e(format_money($totalAllocated)) ?></strong>
+            <small>Combined limits of active budgets</small>
+        </article>
+        <article class="budgets-summary-card">
+            <span class="budgets-summary-label">Total spent</span>
+            <strong><?= e(format_money($totalSpent)) ?></strong>
+            <small>Recorded expenses in active budgets</small>
+        </article>
+        <article class="budgets-summary-card<?= $totalRemaining < 0 ? ' is-over-budget' : '' ?>">
+            <span class="budgets-summary-label"><?= $totalRemaining < 0 ? 'Over budget' : 'Budget remaining' ?></span>
+            <strong><?= e(format_money(abs($totalRemaining))) ?></strong>
+            <small><?= $totalRemaining < 0 ? 'Combined spending is above the active limits' : 'Available across active budgets' ?></small>
+        </article>
+    </section>
 
-    <div class="alert alert-info mb-4">
-        You are viewing your household's budgets.
-        Only the Household Owner can create budgets.
-    </div>
+    <?php if ($activeBudgets > 0): ?>
+    <section class="budgets-overall-card mb-4">
+        <div class="budgets-overall-top">
+            <div>
+                <span class="budgets-eyebrow">YOUR HOUSEHOLD AT A GLANCE</span>
+                <h2>Overall budget usage</h2>
+                <p class="mb-0">A combined view of spending across all active budgets.</p>
+            </div>
+            <strong class="budgets-overall-percent"><?= number_format($overallPercent, 1) ?>%</strong>
+        </div>
+        <div class="progress budgets-overall-progress" role="progressbar"
+             aria-label="Overall active budget usage" aria-valuenow="<?= (int) round($overallPercent) ?>"
+             aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-bar<?= $overallPercent >= 100 ? ' bg-danger' : '' ?>"
+                 style="width: <?= e((string) $overallPercent) ?>%"></div>
+        </div>
+        <div class="budgets-overall-legend">
+            <span><i class="budgets-legend-dot spent"></i> Spent: <strong><?= e(format_money($totalSpent)) ?></strong></span>
+            <span><i class="budgets-legend-dot remaining"></i> Total limit: <strong><?= e(format_money($totalAllocated)) ?></strong></span>
+        </div>
+    </section>
+    <?php endif; ?>
 
-<?php endif; ?>
-
-
-<!-- ===================== BUDGET DISPLAY ===================== -->
-
-<div class="card">
-    <div class="card-body p-4">
-
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <h2 class="h5 mb-0">Budget Overview</h2>
-
-            <span class="text-muted small">
-                <?= count($budgets) ?>
-                budget<?= count($budgets) === 1 ? '' : 's' ?>
-            </span>
+    <section class="budgets-list-card">
+        <div class="budgets-list-heading">
+            <div>
+                <span class="budgets-eyebrow">MANAGE YOUR LIMITS</span>
+                <h2>Your budgets</h2>
+                <p class="mb-0">Compare spending, check what remains, and manage each budget.</p>
+            </div>
+            <span class="budgets-count"><?= count($budgets) ?> total</span>
         </div>
 
         <?php if (empty($budgets)): ?>
-
-            <div class="text-center py-5">
-                <h3 class="h6">No budgets available</h3>
-
-                <p class="text-muted mb-0">
-                    <?php if ($isOwner): ?>
-                        Create your first household budget using the form above.
-                    <?php else: ?>
-                        Your Household Owner has not created a budget yet.
-                    <?php endif; ?>
-                </p>
+            <div class="budgets-empty-state">
+                <span class="budgets-empty-icon" aria-hidden="true">₱</span>
+                <h3>No budgets yet</h3>
+                <p><?= $isOwner
+                    ? 'Create your first budget to set a clear spending limit for your household.'
+                    : 'Your Household Owner has not created a budget yet. It will appear here once available.' ?></p>
+                <?php if ($isOwner): ?>
+                    <button class="btn btn-primary" type="button" data-bs-toggle="collapse"
+                            data-bs-target="#createBudgetPanel" aria-controls="createBudgetPanel">
+                        Create your first budget
+                    </button>
+                <?php endif; ?>
             </div>
-
         <?php else: ?>
-
-            <div class="table-responsive">
-                <table class="table table-hover align-middle management-table budget-table">
-
+            <div class="table-responsive budgets-table-wrap">
+                <table class="table align-middle budgets-table mb-0">
                     <thead>
                         <tr>
-                            <th>Budget Name</th>
-                            <th>Period</th>
-                            <th>Coverage</th>
-                            <th>Budget Amount</th>
-                            <th>Total Expenses</th>
-                            <th>Remaining Budget</th>
-                            <th>Status</th>
-                            <?php if ($isOwner): ?><th>Actions</th><?php endif; ?>
+                            <th scope="col">Budget</th>
+                            <th scope="col">Period</th>
+                            <th scope="col" class="budgets-spending-column">Spending progress</th>
+                            <th scope="col">Remaining</th>
+                            <th scope="col">Status</th>
+                            <?php if ($isOwner): ?><th scope="col" class="text-end">Actions</th><?php endif; ?>
                         </tr>
                     </thead>
-
                     <tbody>
-
-                        <?php foreach ($budgets as $budget): ?>
-
-                            <?php
-                            $budgetAmount = (float) $budget['amount'];
-                            $totalExpenses = (float) $budget['total_expenses'];
-
-                            // Calculated at page load; never stored in the database.
-                            $remainingBudget = $budgetAmount - $totalExpenses;
-                            ?>
-
-                            <tr>
-
-                                <td class="fw-semibold">
-                                    <?= e($budget['budget_name']) ?>
-                                </td>
-
-                                <td>
-                                    <?= e(ucfirst($budget['period_type'])) ?>
-                                </td>
-
-                                <td>
-                                    <div class="small">
-                                        <?= e(format_date($budget['period_start'])) ?>
-                                        <span class="text-muted">to</span>
-                                        <?= e(format_date($budget['period_end'])) ?>
-                                    </div>
-                                </td>
-
-                                <td class="text-nowrap">
-                                    <?= e(format_money($budgetAmount)) ?>
-                                </td>
-
-                                <td class="text-nowrap">
-                                    <?= e(format_money($totalExpenses)) ?>
-                                </td>
-
-                                <td class="text-nowrap">
-                                    <span class="<?= $remainingBudget < 0
-                                        ? 'text-danger fw-semibold'
-                                        : 'fw-semibold' ?>">
-                                        <?= e(format_money($remainingBudget)) ?>
-                                    </span>
-
-                                    <?php if ($remainingBudget < 0): ?>
-                                        <div class="small text-danger">
-                                            Over budget
-                                        </div>
-                                    <?php endif; ?>
-                                </td>
-
-                                <td>
-                                    <?= status_badge($budget['status']) ?>
-                                </td>
-                                <?php if ($isOwner): ?>
-                                <td>
-                                    <details>
+                    <?php foreach ($budgets as $budget): ?>
+                        <?php
+                        $budgetAmount = (float) $budget['amount'];
+                        $totalExpenses = (float) $budget['total_expenses'];
+                        $remainingBudget = $budgetAmount - $totalExpenses;
+                        $spentPercent = $budgetAmount > 0
+                            ? min(100, max(0, ($totalExpenses / $budgetAmount) * 100))
+                            : 0;
+                        $hasExpenses = (int) $budget['expense_count'] > 0;
+                        ?>
+                        <tr>
+                            <td>
+                                <div class="budgets-name-cell">
+                                    <strong><?= e($budget['budget_name']) ?></strong>
+                                    <small><?= e(ucfirst($budget['period_type'])) ?> budget</small>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="budgets-date-cell">
+                                    <strong><?= e(format_date($budget['period_start'])) ?></strong>
+                                    <small>to <?= e(format_date($budget['period_end'])) ?></small>
+                                </div>
+                            </td>
+                            <td class="budgets-spending-column">
+                                <div class="budgets-spending-values">
+                                    <strong><?= e(format_money($totalExpenses)) ?></strong>
+                                    <span><?= number_format($spentPercent, 1) ?>% of <?= e(format_money($budgetAmount)) ?></span>
+                                </div>
+                                <div class="progress budgets-row-progress" role="progressbar"
+                                     aria-label="<?= e($budget['budget_name']) ?> spending progress"
+                                     aria-valuenow="<?= (int) round($spentPercent) ?>" aria-valuemin="0" aria-valuemax="100">
+                                    <div class="progress-bar<?= $remainingBudget < 0 ? ' bg-danger' : '' ?>"
+                                         style="width: <?= e((string) $spentPercent) ?>%"></div>
+                                </div>
+                                <?php if ($remainingBudget < 0): ?>
+                                    <small class="budgets-over-label">Spending limit exceeded</small>
+                                <?php endif; ?>
+                            </td>
+                            <td>
+                                <strong class="budgets-remaining<?= $remainingBudget < 0 ? ' is-negative' : '' ?>">
+                                    <?= e(format_money($remainingBudget)) ?>
+                                </strong>
+                                <?php if ($remainingBudget < 0): ?><small class="budgets-over-label">Over budget</small><?php endif; ?>
+                            </td>
+                            <td><?= status_badge($budget['status']) ?></td>
+                            <?php if ($isOwner): ?>
+                            <td class="text-end budgets-actions-cell">
+                                <?php if (!$hasExpenses): ?>
+                                    <details class="budgets-edit-disclosure">
                                         <summary class="btn btn-sm btn-outline-primary">Edit</summary>
-                                        <form method="post" action="<?= e(url('budgets/process.php')) ?>" class="border rounded p-3 mt-2 bg-light" style="min-width:280px">
+                                        <form method="post" action="<?= e(url('budgets/process.php')) ?>" class="budgets-edit-form">
                                             <?= csrf_field() ?>
                                             <input type="hidden" name="action" value="update">
                                             <input type="hidden" name="budget_id" value="<?= e($budget['budget_id']) ?>">
-                                            <label class="form-label">Budget Name</label>
+                                            <label class="form-label">Budget name</label>
                                             <input class="form-control mb-2" name="budget_name" maxlength="100" value="<?= e($budget['budget_name']) ?>" required>
                                             <label class="form-label">Period</label>
                                             <select class="form-select mb-2" name="period_type" required>
-                                                <?php foreach (['weekly'=>'Weekly','monthly'=>'Monthly','custom'=>'Custom'] as $v=>$label): ?>
-                                                    <option value="<?= e($v) ?>" <?= selected_attr($budget['period_type'],$v) ?>><?= e($label) ?></option>
+                                                <?php foreach (['weekly' => 'Weekly', 'monthly' => 'Monthly', 'custom' => 'Custom dates'] as $value => $label): ?>
+                                                    <option value="<?= e($value) ?>" <?= selected_attr($budget['period_type'], $value) ?>><?= e($label) ?></option>
                                                 <?php endforeach; ?>
                                             </select>
-                                            <label class="form-label">Amount (₱)</label>
+                                            <label class="form-label">Spending limit (₱)</label>
                                             <input class="form-control mb-2" type="number" name="amount" min="0.01" max="99999999.99" step="0.01" value="<?= e($budget['amount']) ?>" required>
-                                            <label class="form-label">Start Date</label>
+                                            <label class="form-label">Start date</label>
                                             <input class="form-control mb-2" type="date" name="period_start" value="<?= e($budget['period_start']) ?>" required>
-                                            <label class="form-label">End Date</label>
+                                            <label class="form-label">End date</label>
                                             <input class="form-control mb-2" type="date" name="period_end" value="<?= e($budget['period_end']) ?>" required>
                                             <label class="form-label">Status</label>
-                                            <select class="form-select mb-2" name="status" required>
-                                                <option value="active" <?= selected_attr($budget['status'],'active') ?>>Active</option>
-                                                <option value="closed" <?= selected_attr($budget['status'],'closed') ?>>Closed</option>
+                                            <select class="form-select mb-3" name="status" required>
+                                                <option value="active" <?= selected_attr($budget['status'], 'active') ?>>Active</option>
+                                                <option value="closed" <?= selected_attr($budget['status'], 'closed') ?>>Closed</option>
                                             </select>
-                                            <button class="btn btn-primary btn-sm" type="submit">Save Changes</button>
+                                            <button class="btn btn-primary btn-sm w-100" type="submit">Save changes</button>
                                         </form>
                                     </details>
-                                    <form method="post" action="<?= e(url('budgets/process.php')) ?>" class="mt-2"
-                                          onsubmit="return confirm('Delete this budget? Budgets with expenses or grocery lists cannot be deleted.');">
-                                        <?= csrf_field() ?>
-                                        <input type="hidden" name="action" value="delete">
-                                        <input type="hidden" name="budget_id" value="<?= e($budget['budget_id']) ?>">
-                                        <button class="btn btn-sm btn-outline-danger" type="submit">Delete Budget</button>
-                                    </form>
-                                </td>
+                                <?php else: ?>
+                                    <span class="budgets-locked-label" title="Budgets with recorded expenses cannot be edited">Locked</span>
                                 <?php endif; ?>
-
-                            </tr>
-
-                        <?php endforeach; ?>
-
+                                <form method="post" action="<?= e(url('budgets/process.php')) ?>" class="budgets-delete-form"
+                                      onsubmit="return confirm('Delete this budget? Budgets with expenses or grocery lists cannot be deleted.');">
+                                    <?= csrf_field() ?>
+                                    <input type="hidden" name="action" value="delete">
+                                    <input type="hidden" name="budget_id" value="<?= e($budget['budget_id']) ?>">
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                                </form>
+                            </td>
+                            <?php endif; ?>
+                        </tr>
+                    <?php endforeach; ?>
                     </tbody>
-
                 </table>
             </div>
-
+            <div class="budgets-table-hint">
+                <span aria-hidden="true">ⓘ</span>
+                Remaining amount is calculated from the budget limit minus recorded expenses. Budgets with recorded expenses are locked from editing to protect purchase history.
+            </div>
         <?php endif; ?>
-
-    </div>
+    </section>
 </div>
 
-</div>
 <?php require __DIR__ . '/../includes/footer.php'; ?>

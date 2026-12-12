@@ -96,15 +96,30 @@ function flash_get_all(): array
 }
 
 /**
- * Print the flash messages as Bootstrap alerts. Called by includes/header.php.
+ * Print one-time messages using SulAIt's shared system notification design.
+ * Called by includes/header.php.
  */
 function flash_display(): void
 {
+    $icons = ['success' => '✓', 'danger' => '!', 'warning' => '!', 'info' => 'i'];
+    $titles = [
+        'success' => 'Success',
+        'danger'  => 'Something went wrong',
+        'warning' => 'Please note',
+        'info'    => 'Information',
+    ];
+
     foreach (flash_get_all() as $flash) {
-        echo '<div class="alert alert-' . e($flash['type']) . ' alert-dismissible fade show" '
-           . 'role="alert" data-auto-dismiss>'
-           . e($flash['message'])
-           . '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>'
+        $type = in_array($flash['type'], ['success', 'danger', 'warning', 'info'], true)
+            ? $flash['type']
+            : 'info';
+
+        echo '<div class="system-alert system-alert--' . e($type) . '" role="'
+           . ($type === 'danger' ? 'alert' : 'status') . '" data-auto-dismiss>'
+           . '<span class="system-alert__icon" aria-hidden="true">' . e($icons[$type]) . '</span>'
+           . '<span class="system-alert__content"><strong>' . e($titles[$type]) . '</strong>'
+           . '<span>' . e($flash['message']) . '</span></span>'
+           . '<button type="button" class="system-alert__close" data-system-alert-close aria-label="Dismiss notification">&times;</button>'
            . '</div>';
     }
 }

@@ -150,18 +150,22 @@
         }
     });
 
-    /* 3. AUTO-DISMISS FLASH MESSAGES
-       Success, info and warning alerts close after 6 seconds.
-       Error (red) alerts stay until the user closes them. */
+    /* 5. DISMISS SYSTEM ALERTS
+       Success, info and warning messages close after 6 seconds.
+       Error messages remain until the user dismisses them. */
+    document.addEventListener('click', function (event) {
+        var closeButton = event.target.closest('[data-system-alert-close]');
+        if (closeButton) {
+            var alertBox = closeButton.closest('.system-alert');
+            if (alertBox) alertBox.remove();
+        }
+    });
+
     document.addEventListener('DOMContentLoaded', function () {
-        document.querySelectorAll('.alert[data-auto-dismiss]').forEach(function (alertBox) {
-            if (alertBox.classList.contains('alert-danger')) {
-                return;
-            }
+        document.querySelectorAll('.system-alert[data-auto-dismiss]').forEach(function (alertBox) {
+            if (alertBox.classList.contains('system-alert--danger')) return;
             window.setTimeout(function () {
-                if (window.bootstrap && document.body.contains(alertBox)) {
-                    window.bootstrap.Alert.getOrCreateInstance(alertBox).close();
-                }
+                if (document.body.contains(alertBox)) alertBox.remove();
             }, 6000);
         });
     });

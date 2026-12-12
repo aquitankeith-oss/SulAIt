@@ -403,7 +403,6 @@ if ($isOwner && $isDraft) {
                                 <div class="list-detail-product-copy">
                                     <div class="list-detail-product-name"><?= e($item['product_name']) ?></div>
                                     <span class="list-detail-product-unit">Measured in <?= e($item['default_unit']) ?></span>
-                                    <?php endif; ?>
                                 </div>
                             </div>
                         </td>

@@ -373,8 +373,7 @@ if ($isOwner && $isDraft) {
                 <p class="mb-0"><?= number_format(count($items)) ?> planned item<?= count($items) === 1 ? '' : 's' ?> · <?= number_format($essentialCount) ?> essential · <?= number_format($optionalCount) ?> optional</p>
             </div>
             <?php if ($isOwner && $isDraft): ?>
-                <button class="btn btn-primary" type="button" data-bs-toggle="collapse"
-                        data-bs-target="#addItemPanel" aria-controls="addItemPanel">＋ Add item</button>
+                <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#addItemPanel">＋ Add item</button>
             <?php endif; ?>
         </div>
 
@@ -534,7 +533,7 @@ if ($isOwner && $isDraft) {
                 <button class="btn btn-outline-primary" type="button" data-bs-toggle="modal" data-bs-target="#listManagePanel">Manage assignment</button>
             <?php elseif (!$items): ?>
                 <div class="list-detail-inline-note">Add at least one grocery item before continuing.</div>
-                <button class="btn btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#addItemPanel">Add an item</button>
+                <button class="btn btn-outline-primary" type="button" data-bs-toggle="modal" data-bs-target="#addItemPanel">Add an item</button>
             <?php else: ?>
                 <span class="list-detail-ready-shopper">Assigned to <strong><?= e($list['shopper_name']) ?></strong></span>
                 <form method="post" action="<?= e(url('lists/process.php')) ?>"

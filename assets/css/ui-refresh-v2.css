@@ -1372,3 +1372,108 @@ details[open] > summary .household-settings-toggle::after { content: " −"; }
     .pantry-modal .modal-footer { align-items: stretch; flex-direction: column-reverse; }
     .pantry-modal .modal-footer .btn { width: 100%; }
 }
+
+
+/* =====================================================================
+   GLOBAL TABLE SYSTEM
+   One shared table appearance across Products, Households, Budgets,
+   Grocery Lists, Shopping, Dashboard, Reports, and Pantry.
+   Page-specific classes may still control columns and responsive layout.
+   ===================================================================== */
+:root {
+    --sulait-table-border: #e5ece3;
+    --sulait-table-head: #f4f7f2;
+    --sulait-table-text: #4b5b50;
+    --sulait-table-muted: #77847b;
+    --sulait-table-hover: #f8fbf6;
+}
+.app-main .table {
+    --bs-table-bg: #fff;
+    --bs-table-color: var(--sulait-table-text);
+    --bs-table-hover-bg: var(--sulait-table-hover);
+    --bs-table-border-color: var(--sulait-table-border);
+    width: 100%;
+    margin-bottom: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    color: var(--sulait-table-text);
+    font-size: .76rem;
+}
+.app-main .table > thead > tr > th {
+    padding: .85rem .9rem;
+    border: 0;
+    border-bottom: 1px solid var(--sulait-table-border);
+    background: var(--sulait-table-head);
+    color: var(--sulait-table-muted);
+    font-size: .65rem;
+    font-weight: 850;
+    letter-spacing: .065em;
+    line-height: 1.4;
+    text-align: left;
+    text-transform: uppercase;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+.app-main .table > tbody > tr > td {
+    padding: .9rem;
+    border: 0;
+    border-bottom: 1px solid #edf1eb;
+    background: #fff;
+    color: var(--sulait-table-text);
+    font-size: .76rem;
+    line-height: 1.5;
+    vertical-align: middle;
+}
+.app-main .table > tbody > tr:last-child > td { border-bottom: 0; }
+.app-main .table.table-hover > tbody > tr:hover > *,
+.app-main .table > tbody > tr:hover > td {
+    --bs-table-bg-state: var(--sulait-table-hover);
+    background: var(--sulait-table-hover);
+}
+.app-main .table > tfoot > tr > th,
+.app-main .table > tfoot > tr > td {
+    padding: .95rem .9rem;
+    border-top: 1px solid var(--sulait-table-border);
+    background: #f7faf5;
+    color: #34483a;
+    font-size: .77rem;
+    vertical-align: middle;
+}
+.app-main .table .btn { white-space: nowrap; }
+
+/* Shared table container treatment. Keep horizontal scrolling where needed. */
+.app-main .table-responsive,
+.app-main .reports-table-wrap,
+.app-main .list-detail-table-wrap,
+.app-main .budgets-table-wrap,
+.app-main .dashboard-table-wrap {
+    max-width: 100%;
+    border: 1px solid var(--sulait-table-border);
+    border-radius: 15px;
+    background: #fff;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd8ca #f4f7f2;
+}
+.app-main .table-responsive,
+.app-main .reports-table-wrap,
+.app-main .budgets-table-wrap,
+.app-main .dashboard-table-wrap { overflow-x: auto; }
+.app-main .list-detail-table-wrap { overflow-x: auto; }
+
+/* Consistent card treatment for tables that become stacked rows on phones. */
+@media (max-width: 767.98px) {
+    .app-main .reports-table-wrap,
+    .app-main .list-detail-table-wrap {
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+    }
+    .app-main .reports-table tbody tr,
+    .app-main .list-detail-table tbody tr,
+    .app-main .management-table tbody tr {
+        border: 1px solid var(--sulait-table-border);
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: 0 4px 14px rgba(24,48,31,.045);
+    }
+}

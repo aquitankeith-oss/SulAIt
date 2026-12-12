@@ -236,6 +236,7 @@ if ($isOwner && $isDraft) {
     <div class="modal fade list-action-modal" id="listManagePanel" tabindex="-1" aria-labelledby="listManageModalTitle" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content list-action-modal-content">
+                <div class="modal-body p-0">
                 <div class="list-detail-manage-panel">
             <div class="list-detail-panel-heading">
                 <div>
@@ -292,13 +293,15 @@ if ($isOwner && $isDraft) {
                     </form>
                     <?php endif; ?>
                 </div>
+                </div>
             </div>
         </div>
-    </section>
+    </div>
 
     <div class="modal fade list-action-modal" id="addItemPanel" tabindex="-1" aria-labelledby="addItemModalTitle" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content list-action-modal-content">
+                <div class="modal-body p-0">
                 <div class="list-detail-add-panel">
             <div class="list-detail-panel-heading">
                 <div>

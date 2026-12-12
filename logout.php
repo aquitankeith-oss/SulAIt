@@ -22,5 +22,6 @@ csrf_require('dashboard.php');
 // invalidating the old authenticated session before the next visitor request.
 logout_user();
 
-// Return to the public landing page after logout, without a success alert.
+// Set the confirmation message after clearing the authenticated session.
+flash_success('You have been logged out successfully.');
 redirect('index.php');

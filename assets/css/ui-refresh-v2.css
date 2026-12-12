@@ -637,3 +637,143 @@ details[open] > summary .household-settings-toggle::after { content: " −"; }
     .product-modal-danger-zone { align-items: stretch; flex-direction: column; margin-left: 1rem; margin-right: 1rem; }
     .product-modal-danger-zone form .btn { width: 100%; }
 }
+
+
+/* =====================================================================
+   BUDGET MANAGEMENT
+   Reuses the Products page visual language and modal patterns.
+   ===================================================================== */
+
+.budgets-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+}
+.budgets-summary-grid .products-summary-card strong {
+    overflow-wrap: anywhere;
+    font-size: clamp(1.25rem, 2vw, 1.8rem);
+}
+.budgets-negative { color: #bd3e32 !important; }
+.budgets-positive { color: #28633b; }
+
+.budgets-filter-form {
+    display: grid;
+    grid-template-columns: minmax(220px, 1.6fr) minmax(180px, 1fr) auto;
+    align-items: end;
+    gap: .85rem;
+}
+.budgets-filter-form .form-control,
+.budgets-filter-form .form-select {
+    min-height: 44px;
+}
+.budgets-filter-actions { display: flex; gap: .5rem; }
+
+.budgets-table-card {
+    overflow: hidden;
+    border: 1px solid var(--ui-line);
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: var(--ui-shadow);
+}
+.budgets-table {
+    min-width: 1040px;
+    margin-bottom: 0;
+}
+.budgets-table thead th {
+    padding: 1rem .9rem;
+    white-space: nowrap;
+}
+.budgets-table tbody td {
+    padding: 1rem .9rem;
+    font-size: .84rem;
+}
+.budgets-name-cell,
+.budgets-remaining-cell,
+.budgets-expense-cell {
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+}
+.budgets-name-cell { min-width: 150px; }
+.budgets-name-cell strong { color: #20382a; }
+.budgets-name-cell small,
+.budgets-remaining-cell small,
+.budgets-expense-cell small {
+    color: #7a867f;
+    font-size: .7rem;
+}
+.budgets-period {
+    display: inline-block;
+    padding: .35rem .65rem;
+    border-radius: 9px;
+    background: #eaf3e8;
+    color: #315b40;
+    font-size: .75rem;
+    font-weight: 700;
+}
+.budgets-coverage {
+    display: flex;
+    flex-direction: column;
+    gap: .15rem;
+    white-space: nowrap;
+    font-size: .77rem;
+}
+.budgets-money,
+.budgets-remaining-cell strong {
+    color: #263a2d;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.budgets-expense-cell { min-width: 110px; }
+.budgets-expense-cell strong { font-size: .82rem; }
+.budgets-progress-track {
+    overflow: hidden;
+    width: 100%;
+    height: 5px;
+    border-radius: 999px;
+    background: #e9efe8;
+}
+.budgets-progress-track span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: #6c9a68;
+}
+.budgets-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: .4rem;
+    white-space: nowrap;
+}
+.budgets-actions .btn { min-width: 64px; }
+.budgets-table-help {
+    padding: .8rem 1rem;
+    border-top: 1px solid var(--ui-line);
+    background: #f8faf7;
+    color: #718078;
+    font-size: .75rem;
+}
+.budgets-table-help span {
+    margin-right: .35rem;
+    color: #315b40;
+}
+
+.budget-modal-content { overflow: hidden; }
+.budget-modal-content .form-control,
+.budget-modal-content .form-select { min-height: 43px; }
+
+@media (max-width: 991.98px) {
+    .budgets-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 767.98px) {
+    .budgets-filter-form { grid-template-columns: 1fr 1fr; }
+    .budgets-search-field { grid-column: 1 / -1; }
+    .budgets-filter-actions { grid-column: 1 / -1; }
+}
+@media (max-width: 575.98px) {
+    .budgets-summary-grid { grid-template-columns: 1fr; }
+    .budgets-filter-form { grid-template-columns: 1fr; }
+    .budgets-search-field,
+    .budgets-filter-actions { grid-column: auto; }
+    .budgets-filter-actions .btn { flex: 1; }
+}

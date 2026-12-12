@@ -95,14 +95,16 @@ require __DIR__ . '/../includes/header.php';
     <div class="households-hero-copy">
         <span class="households-eyebrow">HOUSEHOLD WORKSPACE</span>
         <h1 class="page-title mb-2">Your Household</h1>
-        <p class="mb-0">Manage your household, invite members, and organize your grocery activities together.</p>
+        <p class="mb-0"><?= $householdDetails !== null && $householdDetails !== false
+            ? 'View your household members, check your role, and keep your shared grocery activities organized.'
+            : 'Create a household for your groceries or join one using an invitation code from its owner.' ?></p>
     </div>
     <div class="household-page-actions">
         <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createHouseholdModal">
-            <span aria-hidden="true">+</span> Create Household
+            <span aria-hidden="true">+</span> <?= $householdDetails !== null && $householdDetails !== false ? 'Create Another Household' : 'Create Household' ?>
         </button>
         <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#joinHouseholdModal">
-            Join Household
+            <?= $householdDetails !== null && $householdDetails !== false ? 'Join Another Household' : 'Join Household' ?>
         </button>
     </div>
 </div>
@@ -342,7 +344,9 @@ require __DIR__ . '/../includes/header.php';
             <div>
                 <span class="households-section-kicker">YOUR HOUSEHOLD</span>
                 <h2 class="h4 mb-1">Household Members</h2>
-                <p class="text-muted mb-0">People who share this household and its grocery activities.</p>
+                <p class="text-muted mb-0"><?= $isOwner
+                    ? 'As the owner, you can share the invitation code above so others can join.'
+                    : 'These are the people you share this household with. Contact the owner if someone needs an invitation.' ?></p>
             </div>
             <span class="household-member-count"><?= count($members) ?> <?= count($members) === 1 ? 'member' : 'members' ?></span>
         </div>

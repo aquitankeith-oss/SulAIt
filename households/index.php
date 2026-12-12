@@ -349,68 +349,48 @@ require __DIR__ . '/../includes/header.php';
 
         <div class="reports-table-wrap household-members-table-wrap">
             <table class="table table-hover align-middle mb-0 reports-table household-table">
-
-                <thead class="table-light">
-
+                <caption class="visually-hidden">Members of <?= e($householdDetails['household_name']) ?>, including their email address, household role, and join date.</caption>
+                <thead>
                     <tr>
-                        <th>Member</th>
-                        <th>Email Address</th>
-                        <th>Role</th>
-                        <th>Date Joined</th>
+                        <th scope="col">Member</th>
+                        <th scope="col">Email Address</th>
+                        <th scope="col">Household Role</th>
+                        <th scope="col">Date Joined</th>
                     </tr>
-
                 </thead>
-
                 <tbody>
-
                     <?php if (empty($members)): ?>
-
                         <tr>
-                            <td colspan="4" class="text-center text-muted py-4">
-                                No household members found.
-                            </td>
+                            <td colspan="4" class="text-center text-muted py-4">No household members found.</td>
                         </tr>
-
                     <?php else: ?>
-
                         <?php foreach ($members as $member): ?>
-
                             <tr>
-
                                 <td data-label="Member">
-
-                                    <div class="fw-semibold">
-                                        <?= e($member['full_name']) ?>
-
-                                        <?php if ((int) $member['user_id'] === current_user_id()): ?>
-                                            <span class="text-muted small">(You)</span>
-                                        <?php endif; ?>
+                                    <div class="household-member-identity">
+                                        <span class="household-member-avatar" aria-hidden="true"><?= e(strtoupper(substr(trim($member['full_name']), 0, 1))) ?></span>
+                                        <span class="household-member-name">
+                                            <strong><?= e($member['full_name']) ?></strong>
+                                            <?php if ((int) $member['user_id'] === current_user_id()): ?>
+                                                <span class="household-you-label">You</span>
+                                            <?php endif; ?>
+                                        </span>
                                     </div>
-
                                 </td>
-
                                 <td data-label="Email Address">
-                                    <?= e($member['email']) ?>
+                                    <a class="household-member-email" href="mailto:<?= e($member['email']) ?>"><?= e($member['email']) ?></a>
                                 </td>
-
-                                <td data-label="Role">
-                                    <?= status_badge((string) $member['role']) ?>
+                                <td data-label="Household Role">
+                                    <span class="household-role-cell"><?= status_badge((string) $member['role']) ?></span>
                                 </td>
-
                                 <td data-label="Date Joined">
-                                    <?= e(format_datetime($member['joined_at'])) ?>
+                                    <span class="household-joined-date"><?= e(format_datetime($member['joined_at'])) ?></span>
                                 </td>
-
                             </tr>
-
                         <?php endforeach; ?>
-
                     <?php endif; ?>
-
                 </tbody>
-
             </table>
-
         </div>
 
     </section>

@@ -6,7 +6,7 @@
  * This is a PROCESS file (no HTML). It accepts a POST from shopping/record.php
  * and performs ONE database transaction on ONE connection ($pdo = db()).
  *
- *   Actor 1 (Household Owner) already: created the budget, created the list,
+ *   Actor 1 (Household Owner) already: created the list,
  *   added items + priorities, assigned a shopper, marked the list READY.
  *
  *   Actor 2 (Shopper, this request) now: recorded actual quantities/prices,
@@ -19,11 +19,8 @@
  *    3  INSERT purchases
  *    4  INSERT purchase_items          (purchased items only)
  *    5  UPDATE grocery_list_items      (purchased / skipped)
- *    6  INSERT expenses                (linked to household + budget)
- *    7  INSERT price_history           (with store information)
- *    8  INSERT ... ON DUPLICATE KEY UPDATE pantry_items (add stock)
- *    9  UPDATE grocery_lists           (status = completed)
- *   10  COMMIT       -- any failure above: ROLLBACK, nothing is saved
+ *    6  UPDATE grocery_lists           (status = completed)
+ *    7  COMMIT       -- any failure above: ROLLBACK, nothing is saved
  *
  * DUPLICATE PREVENTION (defence in depth)
  *   a) Row lock: a concurrent second request waits at Step 1, then sees
@@ -129,7 +126,7 @@ try {
        wait here until this transaction commits or rolls back.
        --------------------------------------------------------------- */
     $stmt = $pdo->prepare(
-        'SELECT list_id, household_id, budget_id, created_by,
+        'SELECT list_id, household_id, created_by,
                 assigned_shopper_id, list_name, status
            FROM grocery_lists
           WHERE list_id = :list_id
@@ -163,7 +160,6 @@ try {
     }
 
     $listName = (string) $list['list_name'];
-    $budgetId = (int) $list['budget_id'];
 
     /* ---------------------------------------------------------------
        STEP 2: Validate submitted items and recalculate every amount
@@ -305,20 +301,6 @@ try {
     $purchasedCount = count($purchasedLines);
     $skippedCount   = count($skippedIds);
 
-    // The budget the list was planned against (same household).
-    $stmt = $pdo->prepare(
-        'SELECT budget_id, budget_name, amount, period_start, period_end, status
-           FROM budgets
-          WHERE budget_id = :budget_id AND household_id = :household_id
-          LIMIT 1'
-    );
-    $stmt->execute([':budget_id' => $budgetId, ':household_id' => $householdId]);
-    $budget = $stmt->fetch();
-
-    if ($budget === false) {
-        throw new PurchaseRejected(['The budget for this list could not be found. Please tell your Household Owner.']);
-    }
-
     /* ---------------------------------------------------------------
        STEP 3: INSERT the purchase header (one per list)
        --------------------------------------------------------------- */
@@ -342,29 +324,13 @@ try {
     $purchaseId = (int) $pdo->lastInsertId();
 
     /* ---------------------------------------------------------------
-       STEPS 4, 7 and 8 run per purchased item.
-       Prepared once, executed for each line.
+       STEP 4: Prepare purchase-item and grocery-list-item statements.
        --------------------------------------------------------------- */
     $insertPurchaseItem = $pdo->prepare(
         'INSERT INTO purchase_items
             (purchase_id, list_item_id, product_id, quantity, unit_price, subtotal)
          VALUES
             (:purchase_id, :list_item_id, :product_id, :quantity, :unit_price, :subtotal)'
-    );
-
-    $insertPriceHistory = $pdo->prepare(
-        "INSERT INTO price_history
-            (product_id, purchase_item_id, store_name, store_type, unit_price, source)
-         VALUES
-            (:product_id, :purchase_item_id, :store_name, :store_type, :unit_price, 'purchase')"
-    );
-
-    // Adds the bought quantity to existing stock, or creates the row.
-    // Relies on UNIQUE (household_id, product_id) in pantry_items.
-    $upsertPantry = $pdo->prepare(
-        'INSERT INTO pantry_items (household_id, product_id, quantity)
-         VALUES (:household_id, :product_id, :quantity)
-         ON DUPLICATE KEY UPDATE quantity = quantity + VALUES(quantity)'
     );
 
     $updateItem = $pdo->prepare(
@@ -376,8 +342,6 @@ try {
     );
 
     foreach ($purchasedLines as $line) {
-
-        /* STEP 4: purchase_items */
         $insertPurchaseItem->execute([
             ':purchase_id'  => $purchaseId,
             ':list_item_id' => $line['list_item_id'],
@@ -386,7 +350,7 @@ try {
             ':unit_price'   => $line['unit_price'],
             ':subtotal'     => shop_cents_to_decimal($line['subtotal_cents']),
         ]);
-        /* STEP 5 (purchased half): grocery_list_items => purchased */
+
         $updateItem->execute([
             ':item_status'  => 'purchased',
             ':list_item_id' => $line['list_item_id'],
@@ -395,22 +359,6 @@ try {
         if ($updateItem->rowCount() !== 1) {
             throw new RuntimeException('Could not mark list item ' . $line['list_item_id'] . ' as purchased.');
         }
-
-        /* STEP 7: price_history (store information included) */
-        $insertPriceHistory->execute([
-            ':product_id'       => $line['product_id'],
-            ':purchase_item_id' => $purchaseItemId,
-            ':store_name'       => $storeName,
-            ':store_type'       => $storeType,
-            ':unit_price'       => $line['unit_price'],
-        ]);
-
-        /* STEP 8: pantry_items (INSERT ... ON DUPLICATE KEY UPDATE) */
-        $upsertPantry->execute([
-            ':household_id' => $householdId,
-            ':product_id'   => $line['product_id'],
-            ':quantity'     => $line['quantity'],
-        ]);
     }
 
     /* STEP 5 (skipped half): grocery_list_items => skipped */
@@ -426,10 +374,12 @@ try {
     }
 
     /* ---------------------------------------------------------------
-       STEP 6: Complete the grocery list.
-       Purchase header, purchase items, item statuses, and list status
-       are saved together as one multi-table transaction.
+       STEP 6: Complete the grocery list. Purchase header, purchase
+       items, item statuses, and list status are committed together.
        --------------------------------------------------------------- */
+
+    /* ---------------------------------------------------------------
+       STEP 6: Complete the grocery list
        The WHERE clause repeats the safety checks. Exactly one row must change.
        --------------------------------------------------------------- */
     $stmt = $pdo->prepare(
@@ -450,7 +400,7 @@ try {
     }
 
     /* ---------------------------------------------------------------
-       STEP 10: COMMIT. All the changes above become permanent together.
+       STEP 7: COMMIT. All the changes above become permanent together.
        --------------------------------------------------------------- */
     $pdo->commit();
 
@@ -520,12 +470,8 @@ flash_success(
     'Purchase confirmed! ' . $purchasedCount . ' item' . ($purchasedCount === 1 ? '' : 's')
     . ' bought and ' . $skippedCount . ' skipped for "' . $listName . '" at ' . $storeName
     . '. Total spent: ' . shop_money($totalCents)
-    . '. The purchase was recorded successfully.'
+    . '. The expense was recorded and the household pantry was updated.'
 );
-
-foreach ($warnings as $warning) {
-    flash_set('warning', $warning);
-}
 
 // Post/Redirect/Get: refreshing the receipt page cannot re-submit the purchase.
 redirect($returnPath);

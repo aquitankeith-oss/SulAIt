@@ -68,69 +68,102 @@ $activeNav = 'shopping';
 require __DIR__ . '/../includes/header.php';
 ?>
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-    <div>
-        <div class="auth-kicker mb-1">Your next grocery trip</div><h1 class="page-title mb-1">My Shopping Lists</h1>
-        <p class="text-muted mb-0">
-            Grocery lists that
-            <?= e($household['household_name']) ?>
-            has assigned to you.
-        </p>
+<?php
+$readyCount = 0;
+$completedCount = 0;
+foreach ($lists as $shoppingList) {
+    if ($shoppingList['status'] === 'ready') {
+        $readyCount++;
+    } elseif ($shoppingList['status'] === 'completed') {
+        $completedCount++;
+    }
+}
+?>
+
+<section class="shopping-workspace">
+    <header class="shopping-page-hero">
+        <div>
+            <span class="shopping-page-eyebrow">YOUR NEXT GROCERY TRIP</span>
+            <h1 class="page-title">Shopping</h1>
+            <p>Stay on track with the grocery lists assigned to you in <strong><?= e($household['household_name']) ?></strong>.</p>
+        </div>
+        <div class="shopping-role-chip"><?= status_badge('member') ?><span>Household shopper</span></div>
+    </header>
+
+    <div class="shopping-overview" aria-label="Shopping list summary">
+        <article class="shopping-overview-card is-ready">
+            <span class="shopping-overview-icon" aria-hidden="true">↗</span>
+            <div><span>Ready to shop</span><strong><?= $readyCount ?></strong></div>
+        </article>
+        <article class="shopping-overview-card">
+            <span class="shopping-overview-icon" aria-hidden="true">✓</span>
+            <div><span>Completed</span><strong><?= $completedCount ?></strong></div>
+        </article>
+        <article class="shopping-overview-card">
+            <span class="shopping-overview-icon" aria-hidden="true">▤</span>
+            <div><span>All assigned lists</span><strong><?= count($lists) ?></strong></div>
+        </article>
     </div>
-    <?= status_badge('member') ?>
-</div>
 
-<div class="card">
-    <div class="card-body p-4">
-
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h2 class="h5 mb-0">Assigned to Me</h2>
-            <span class="text-muted small">
-                <?= count($lists) ?> list<?= count($lists) === 1 ? '' : 's' ?>
-            </span>
+    <section class="shopping-assigned-section" aria-labelledby="shopping-assigned-title">
+        <div class="shopping-section-heading">
+            <div>
+                <span class="shopping-page-eyebrow">YOUR TASKS</span>
+                <h2 id="shopping-assigned-title">Assigned to me</h2>
+                <p>Lists prepared by your Household Owner.</p>
+            </div>
+            <span class="shopping-list-count"><?= count($lists) ?> <?= count($lists) === 1 ? 'list' : 'lists' ?></span>
         </div>
 
         <?php if (empty($lists)): ?>
-
-            <div class="list-empty"><div class="list-empty-mark" aria-hidden="true">✓</div><h3 class="h6">No lists to shop for yet</h3>
-                <p class="text-muted mb-0">
-                    When your Household Owner assigns a list to you and marks it
-                    ready, it will appear here.
-                </p>
+            <div class="shopping-empty-state">
+                <span class="shopping-empty-icon" aria-hidden="true">✓</span>
+                <h3>You're all caught up</h3>
+                <p>There are no grocery lists assigned to you yet. When your Household Owner assigns a list and marks it ready, it will appear here.</p>
             </div>
-
         <?php else: ?>
-
-            <div class="list-grid">
+            <div class="shopping-list-grid">
                 <?php foreach ($lists as $list): ?>
                     <?php $listId = (int) $list['list_id']; $hasDraft = isset($_SESSION['shopping_drafts'][$listId]); ?>
-                    <article class="grocery-list-card shopping-list-card <?= $list['status'] === 'completed' ? 'is-completed' : '' ?>">
-                        <div class="list-card-body">
-                            <div class="list-card-top">
-                                <div><h3 class="list-card-title"><?= e($list['list_name']) ?></h3><div class="small text-muted mt-1">Prepared by <?= e($list['owner_name']) ?></div></div>
-                                <?= status_badge($list['status']) ?>
-                            </div>
-                            <div class="list-card-budget"><span class="small text-muted">Estimated total</span><strong><?= e(format_money($list['estimated_total'])) ?></strong><span class="small text-muted">Budget: <?= e($list['budget_name']) ?> · <?= e(format_money($list['budget_amount'])) ?></span></div>
-                            <div class="list-card-meta">
-                                <div>Items<strong><?= e((string) $list['item_count']) ?></strong></div>
-                                <div>List created<strong><?= e(format_date($list['created_at'])) ?></strong></div>
-                            </div>
-                            <?php if ($hasDraft && $list['status'] === 'ready'): ?><div class="mb-3"><span class="shopping-draft-note">Draft saved · continue where you left off</span></div><?php endif; ?>
-                            <div class="list-card-actions">
-                                <?php if ($list['status'] === 'ready'): ?>
-                                    <a class="btn btn-primary shopping-start" href="<?= e(url('shopping/record.php?id=' . $listId)) ?>"><?= $hasDraft ? 'Continue Shopping' : 'Start Shopping' ?></a>
-                                <?php else: ?>
-                                    <a class="btn btn-outline-success shopping-start" href="<?= e(url('shopping/record.php?id=' . $listId)) ?>">View Receipt</a>
-                                <?php endif; ?>
-                            </div>
+                    <article class="shopping-task-card <?= $list['status'] === 'completed' ? 'is-completed' : 'is-ready' ?>">
+                        <div class="shopping-task-top">
+                            <span class="shopping-task-status <?= $list['status'] === 'completed' ? 'is-completed' : 'is-ready' ?>">
+                                <span aria-hidden="true"><?= $list['status'] === 'completed' ? '✓' : '●' ?></span>
+                                <?= $list['status'] === 'completed' ? 'Completed' : 'Ready to shop' ?>
+                            </span>
+                            <?php if ($hasDraft && $list['status'] === 'ready'): ?>
+                                <span class="shopping-draft-note">Draft saved</span>
+                            <?php endif; ?>
                         </div>
+
+                        <h3><?= e($list['list_name']) ?></h3>
+                        <p class="shopping-task-owner">Prepared by <?= e($list['owner_name']) ?></p>
+
+                        <div class="shopping-task-budget">
+                            <span>Estimated list total</span>
+                            <strong><?= e(format_money($list['estimated_total'])) ?></strong>
+                            <small><?= e($list['budget_name']) ?> · Budget <?= e(format_money($list['budget_amount'])) ?></small>
+                        </div>
+
+                        <div class="shopping-task-meta">
+                            <div><span>Items</span><strong><?= e((string) $list['item_count']) ?></strong></div>
+                            <div><span>Created</span><strong><?= e(format_date($list['created_at'])) ?></strong></div>
+                        </div>
+
+                        <a class="btn <?= $list['status'] === 'ready' ? 'btn-primary' : 'btn-outline-primary' ?> shopping-task-action"
+                           href="<?= e(url('shopping/record.php?id=' . $listId)) ?>">
+                            <?php if ($list['status'] === 'ready'): ?>
+                                <?= $hasDraft ? 'Continue Shopping' : 'Start Shopping' ?>
+                                <span aria-hidden="true">→</span>
+                            <?php else: ?>
+                                View Receipt <span aria-hidden="true">→</span>
+                            <?php endif; ?>
+                        </a>
                     </article>
                 <?php endforeach; ?>
             </div>
-
         <?php endif; ?>
-
-    </div>
-</div>
+    </section>
+</section>
 
 <?php require __DIR__ . '/../includes/footer.php'; ?>

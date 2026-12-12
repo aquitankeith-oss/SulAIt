@@ -9,7 +9,7 @@
  *     $pageTitle  = 'Products';       // browser tab title
  *     $activeNav  = 'products';       // highlights a navbar link
  *                                     // (dashboard, households, products, budgets,
- *                                     //  lists, shopping, reports)
+ *                                     //  lists, shopping)
  */
 
 $headerTitle   = isset($pageTitle) && $pageTitle !== '' ? $pageTitle . ' | ' . APP_NAME : APP_NAME;
@@ -101,8 +101,6 @@ $headerNavItem = function (string $key, string $path, string $label) use ($heade
             <?php if ($headerRole === 'member'): ?>
                 <?= $headerNavItem('shopping', 'shopping/', 'Shopping') ?>
             <?php endif; ?>
-            <?= $headerNavItem('pantry', 'pantry/', 'Pantry') ?>
-            <?= $headerNavItem('reports', 'reports/', 'Reports') ?>
         <?php endif; ?>
         </ul>
     </nav>

@@ -155,7 +155,11 @@ require __DIR__ . '/../includes/header.php';
                                     </div>
                                 </td>
                             </tr>
-                            <tr class="pantry-modal-host-row"><td colspan="7">
+                            <?php endforeach; ?></tbody>
+                    </table>
+                </div>
+                <?php foreach ($pantryItems as $item): ?>
+
                                 <div class="modal fade pantry-modal" id="editPantryModal<?= (int) $item['pantry_id'] ?>" tabindex="-1" aria-labelledby="editPantryModalLabel<?= (int) $item['pantry_id'] ?>" aria-hidden="true">
                                     <div class="modal-dialog modal-dialog-centered">
                                         <div class="modal-content">
@@ -189,10 +193,8 @@ require __DIR__ . '/../includes/header.php';
                                         </div>
                                     </div>
                                 <?php endif; ?>
-                            </td></tr>
-                        <?php endforeach; ?></tbody>
-                    </table>
-                </div>
+                            
+                <?php endforeach; ?>
                 <p class="reports-table-note">Low stock means the available quantity is at or below the reorder level. Only household owners can remove pantry records.</p>
             <?php endif; ?>
         </section>

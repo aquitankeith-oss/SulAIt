@@ -232,7 +232,7 @@ require __DIR__ . '/../includes/header.php';
 
                 <hr>
 
-                <div class="bg-light rounded p-3">
+                <div class="household-invite-panel">
 
                     <div class="small text-muted mb-1">
                         Household Invitation Code

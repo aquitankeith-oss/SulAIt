@@ -5,8 +5,8 @@
  */
 require_once __DIR__ . '/../includes/bootstrap.php';
 require_login();
-require_post_request('reports/');
-csrf_require('reports/');
+require_post_request('pantry/');
+csrf_require('pantry/');
 
 $household = require_active_household();
 $householdId = (int) $household['household_id'];
@@ -14,7 +14,7 @@ $userId = current_user_id();
 require_household_member($householdId);
 
 $action = post_string('action');
-$redirect = 'reports/?tab=pantry';
+$redirect = 'pantry/';
 
 if ($action === 'remove') {
     // Removal is restricted to the Household Owner to prevent accidental stock deletion.
